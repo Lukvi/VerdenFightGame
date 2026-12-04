@@ -1,0 +1,293 @@
+{
+ "_nota": "Conquistas locais. stat = contador em Profile.stats; desbloqueia ao chegar em goal; xp é o prêmio. [O] nomes e descrições originais de jogo, sem afirmar fatos de lore.",
+ "achievements": [
+  {
+   "id": "first_blood",
+   "name": "Primeiro Sangue",
+   "desc": "Vença sua primeira partida.",
+   "stat": "wins",
+   "goal": 1,
+   "xp": 50
+  },
+  {
+   "id": "veteran",
+   "name": "Veterano",
+   "desc": "Vença 10 partidas.",
+   "stat": "wins",
+   "goal": 10,
+   "xp": 150
+  },
+  {
+   "id": "legend",
+   "name": "Lenda do Vestígio",
+   "desc": "Vença 50 partidas.",
+   "stat": "wins",
+   "goal": 50,
+   "xp": 500
+  },
+  {
+   "id": "regular",
+   "name": "Presença Constante",
+   "desc": "Jogue 25 partidas.",
+   "stat": "matches",
+   "goal": 25,
+   "xp": 120
+  },
+  {
+   "id": "dodge1",
+   "name": "Fio de Navalha",
+   "desc": "Faça 1 esquiva perfeita.",
+   "stat": "perfect_dodge",
+   "goal": 1,
+   "xp": 40
+  },
+  {
+   "id": "dodge25",
+   "name": "Sombra",
+   "desc": "Faça 25 esquivas perfeitas.",
+   "stat": "perfect_dodge",
+   "goal": 25,
+   "xp": 200
+  },
+  {
+   "id": "dodge100",
+   "name": "Intocável",
+   "desc": "Faça 100 esquivas perfeitas.",
+   "stat": "perfect_dodge",
+   "goal": 100,
+   "xp": 500
+  },
+  {
+   "id": "clash1",
+   "name": "Choque de Forças",
+   "desc": "Provoque um clash de golpes.",
+   "stat": "clash",
+   "goal": 1,
+   "xp": 40
+  },
+  {
+   "id": "clash15",
+   "name": "Rivais à Altura",
+   "desc": "Provoque 15 clashes de golpes.",
+   "stat": "clash",
+   "goal": 15,
+   "xp": 200
+  },
+  {
+   "id": "uclash",
+   "name": "Duas Tempestades",
+   "desc": "Provoque um clash de ultimates.",
+   "stat": "ult_clash",
+   "goal": 1,
+   "xp": 150
+  },
+  {
+   "id": "splat1",
+   "name": "Contra a Parede",
+   "desc": "Esmague o rival contra a parede.",
+   "stat": "wall_splat",
+   "goal": 1,
+   "xp": 40
+  },
+  {
+   "id": "splat20",
+   "name": "Demolidor",
+   "desc": "Prense o rival na parede 20 vezes.",
+   "stat": "wall_splat",
+   "goal": 20,
+   "xp": 250
+  },
+  {
+   "id": "ult10",
+   "name": "Clímax",
+   "desc": "Use 10 ultimates.",
+   "stat": "ults",
+   "goal": 10,
+   "xp": 100
+  },
+  {
+   "id": "fin1",
+   "name": "Fim de Linha",
+   "desc": "Execute uma finalização.",
+   "stat": "finishers",
+   "goal": 1,
+   "xp": 60
+  },
+  {
+   "id": "fin10",
+   "name": "Carrasco",
+   "desc": "Execute 10 finalizações.",
+   "stat": "finishers",
+   "goal": 10,
+   "xp": 250
+  },
+  {
+   "id": "flaw1",
+   "name": "Impecável",
+   "desc": "Vença um round sem tomar dano.",
+   "stat": "flawless_rounds",
+   "goal": 1,
+   "xp": 80
+  },
+  {
+   "id": "flaw10",
+   "name": "Intacto",
+   "desc": "Vença 10 rounds sem tomar dano.",
+   "stat": "flawless_rounds",
+   "goal": 10,
+   "xp": 300
+  },
+  {
+   "id": "comeback1",
+   "name": "Da Beira do Abismo",
+   "desc": "Vença um round com menos de 15% de vida.",
+   "stat": "comebacks",
+   "goal": 1,
+   "xp": 80
+  },
+  {
+   "id": "comeback5",
+   "name": "Teimosia",
+   "desc": "Vença 5 rounds com menos de 15% de vida.",
+   "stat": "comebacks",
+   "goal": 5,
+   "xp": 250
+  },
+  {
+   "id": "combo10",
+   "name": "Sequência",
+   "desc": "Faça um combo de 10 golpes.",
+   "stat": "max_combo",
+   "goal": 10,
+   "xp": 80
+  },
+  {
+   "id": "combo20",
+   "name": "Sem Respirar",
+   "desc": "Faça um combo de 20 golpes.",
+   "stat": "max_combo",
+   "goal": 20,
+   "xp": 250
+  },
+  {
+   "id": "roster5",
+   "name": "Muitas Faces",
+   "desc": "Vença com 5 lutadores diferentes.",
+   "stat": "chars_won",
+   "goal": 5,
+   "xp": 200
+  },
+  {
+   "id": "roster_all",
+   "name": "Todos os Rostos",
+   "desc": "Vença com todos os lutadores.",
+   "stat": "chars_won",
+   "goal": 11,
+   "xp": 600
+  },
+  {
+   "id": "daily1",
+   "name": "Desafiante",
+   "desc": "Conclua um Desafio Diário.",
+   "stat": "daily_done",
+   "goal": 1,
+   "xp": 80
+  },
+  {
+   "id": "daily7",
+   "name": "Ritual",
+   "desc": "Conclua 7 Desafios Diários.",
+   "stat": "daily_done",
+   "goal": 7,
+   "xp": 300
+  },
+  {
+   "id": "streak3",
+   "name": "Constância",
+   "desc": "Chegue a 3 dias seguidos de desafio.",
+   "stat": "best_streak",
+   "goal": 3,
+   "xp": 150
+  },
+  {
+   "id": "streak7",
+   "name": "Semana de Fogo",
+   "desc": "Chegue a 7 dias seguidos de desafio.",
+   "stat": "best_streak",
+   "goal": 7,
+   "xp": 400
+  },
+  {
+   "id": "echo1",
+   "name": "Ecos do Passado",
+   "desc": "Conclua um Eco de Verden na versão histórica.",
+   "stat": "echo_canon_done",
+   "goal": 1,
+   "xp": 120
+  },
+  {
+   "id": "echo_alt",
+   "name": "E se…?",
+   "desc": "Jogue uma realidade alternativa.",
+   "stat": "echo_alt_done",
+   "goal": 1,
+   "xp": 80
+  },
+  {
+   "id": "level5",
+   "name": "Andarilho",
+   "desc": "Alcance o nível 5.",
+   "stat": "level",
+   "goal": 5,
+   "xp": 100
+  },
+  {
+   "id": "level15",
+   "name": "Guardião",
+   "desc": "Alcance o nível 15.",
+   "stat": "level",
+   "goal": 15,
+   "xp": 300
+  },
+  {
+   "id": "mut1",
+   "name": "Regras Quebradas",
+   "desc": "Vença uma partida com modificadores.",
+   "stat": "mut_wins",
+   "goal": 1,
+   "xp": 80
+  },
+  {
+   "id": "tour_play",
+   "name": "Competidor",
+   "desc": "Dispute um Torneio dos Reinos.",
+   "stat": "tournaments_played",
+   "goal": 1,
+   "xp": 60
+  },
+  {
+   "id": "tour_win1",
+   "name": "Campeão dos Reinos",
+   "desc": "Vença um Torneio dos Reinos.",
+   "stat": "tournaments_won",
+   "goal": 1,
+   "xp": 250
+  },
+  {
+   "id": "tour_win3",
+   "name": "Tricampeão",
+   "desc": "Vença 3 Torneios dos Reinos.",
+   "stat": "tournaments_won",
+   "goal": 3,
+   "xp": 500
+  },
+  {
+   "id": "tour_flawless",
+   "name": "Chave Limpa",
+   "desc": "Vença um torneio sem perder nenhum round.",
+   "stat": "tournaments_flawless",
+   "goal": 1,
+   "xp": 400
+  }
+ ]
+}

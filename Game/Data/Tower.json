@@ -1,0 +1,134 @@
+{
+ "_nota": "Torre: ordem dos adversários e finais por personagem são ADAPTAÇÃO [A] provisória, escrita só com traços já presentes em Roster.json/IntroLines.json (sem criar canon). Reescreva os finais com o enredo oficial. 'levels' = nível da IA por luta (0 fácil, 1 normal, 2 difícil).",
+ "levels": [
+  0,
+  0,
+  1,
+  1,
+  1,
+  2,
+  2
+ ],
+ "fighters": {
+  "trinity": {
+   "ladder": [
+    "caesar",
+    "lena",
+    "dan",
+    "hethepheres",
+    "penelope",
+    "marie",
+    "razor"
+   ],
+   "ending": {
+    "title": "A ÁGUA ENCONTROU UM CAMINHO",
+    "text": "Sete adversários ficaram para trás. Trinity guarda a espada e segue em frente: a água sempre encontra um caminho."
+   }
+  },
+  "dan": {
+   "ladder": [
+    "lena",
+    "caesar",
+    "marie",
+    "penelope",
+    "trinity",
+    "hethepheres",
+    "razor"
+   ],
+   "ending": {
+    "title": "FUNCIONOU",
+    "text": "Todos os protótipos resistiram à torre. Dan anota o resultado na caderneta de patentes e já começa a rabiscar o próximo projeto."
+   }
+  },
+  "marie": {
+   "ladder": [
+    "dan",
+    "lena",
+    "caesar",
+    "hethepheres",
+    "trinity",
+    "penelope",
+    "razor"
+   ],
+   "ending": {
+    "title": "AINDA NÃO TERMINOU",
+    "text": "A névoa baixa sobre a torre. Marie venceu, mas sabe que ainda tem contas a acertar: não foi pessoal, foi necessário."
+   }
+  },
+  "lena": {
+   "ladder": [
+    "dan",
+    "caesar",
+    "marie",
+    "penelope",
+    "trinity",
+    "hethepheres",
+    "razor"
+   ],
+   "ending": {
+    "title": "O INSTANTE CERTO",
+    "text": "Lena não precisou da força, só do instante certo. Ela respira fundo e deixa o chi acalmar a torre inteira."
+   }
+  },
+  "hethepheres": {
+   "ladder": [
+    "caesar",
+    "dan",
+    "lena",
+    "marie",
+    "penelope",
+    "trinity",
+    "razor"
+   ],
+   "ending": {
+    "title": "DEVER CUMPRIDO",
+    "text": "O Marechal embainha a Virtuosa. Cada corte foi calculado, cada guarda foi firme. O dever foi cumprido."
+   }
+  },
+  "caesar": {
+   "ladder": [
+    "dan",
+    "lena",
+    "marie",
+    "penelope",
+    "hethepheres",
+    "trinity",
+    "razor"
+   ],
+   "ending": {
+    "title": "EU CONSEGUI?!",
+    "text": "Caesar mal acredita que chegou ao topo. A Capitã e o Marechal vão ficar orgulhosos."
+   }
+  },
+  "razor": {
+   "ladder": [
+    "caesar",
+    "dan",
+    "lena",
+    "marie",
+    "penelope",
+    "hethepheres",
+    "trinity"
+   ],
+   "ending": {
+    "title": "O NADA VENCE",
+    "text": "Os fios se soltam e a torre fica em silêncio. Razor sorri: o nada é a única coisa verdadeira."
+   }
+  },
+  "penelope": {
+   "ladder": [
+    "caesar",
+    "dan",
+    "lena",
+    "marie",
+    "hethepheres",
+    "trinity",
+    "razor"
+   ],
+   "ending": {
+    "title": "POR NAGDAAR",
+    "text": "Nós sobrevivemos. Penélope vence a torre por Darius, por seu pai e pelo futuro de Nagdaar."
+   }
+  }
+ }
+}

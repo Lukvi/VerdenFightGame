@@ -1,0 +1,709 @@
+{
+  "id": "razor",
+  "name": "Razor Kitsuji",
+  "origin": "Nome, golpes, ultimates, almas (Alric, Daria, Ethan, Lydia, Bronn, Lynce) e falas do briefing [C]. Mecânicas Avatar do Vestígio/Marionete Licantropa PENDENTES na simulação. Números = CRIAÇÃO ORIGINAL.",
+  "archetype": "Zoner e controle de espaço: projéteis, agarrão por comando e marionete",
+  "max_hp": 1000,
+  "walk_speed": 0.036,
+  "jump_vy": 0.19,
+  "jump_vx": 0.04,
+  "moves": {
+    "light": {
+      "startup": 6,
+      "active": 3,
+      "recovery": 10,
+      "damage": 40,
+      "hitstun": 16,
+      "blockstun": 11,
+      "range": 1.3,
+      "height": "mid",
+      "knockback": 0.05,
+      "meter": 4.4,
+      "cancels": [
+        "heavy",
+        "low",
+        "medium",
+        "special",
+        "sp_garra"
+      ],
+      "dir_cancel": true
+    },
+    "medium": {
+      "startup": 9,
+      "active": 3,
+      "recovery": 15,
+      "damage": 62,
+      "hitstun": 20,
+      "blockstun": 14,
+      "range": 1.5,
+      "height": "mid",
+      "knockback": 0.08,
+      "meter": 6.82,
+      "cancels": [
+        "heavy",
+        "special"
+      ],
+      "adv": {
+        "from": 5,
+        "to": 9,
+        "vx": 0.025
+      },
+      "dir_cancel": true
+    },
+    "heavy": {
+      "startup": 15,
+      "active": 4,
+      "recovery": 24,
+      "damage": 112,
+      "hitstun": 25,
+      "blockstun": 17,
+      "range": 1.7,
+      "height": "mid",
+      "knockback": 0.14,
+      "meter": 12.32,
+      "cancels": [
+        "special"
+      ],
+      "dir_cancel": true
+    },
+    "low": {
+      "startup": 8,
+      "active": 3,
+      "recovery": 11,
+      "damage": 38,
+      "hitstun": 15,
+      "blockstun": 11,
+      "range": 1.3,
+      "height": "low",
+      "knockback": 0.04,
+      "meter": 4.18,
+      "cancels": [
+        "heavy",
+        "low_m",
+        "special"
+      ],
+      "dir_cancel": true
+    },
+    "low_m": {
+      "startup": 10,
+      "active": 3,
+      "recovery": 16,
+      "damage": 56,
+      "hitstun": 18,
+      "blockstun": 13,
+      "range": 1.5,
+      "height": "low",
+      "knockback": 0.06,
+      "meter": 6.16,
+      "cancels": [
+        "special"
+      ],
+      "dir_cancel": true
+    },
+    "air": {
+      "startup": 7,
+      "active": 6,
+      "recovery": 7,
+      "damage": 62,
+      "hitstun": 21,
+      "blockstun": 15,
+      "range": 1.3,
+      "height": "overhead",
+      "knockback": 0.08,
+      "meter": 6.82,
+      "cancels": [
+        "air_m",
+        "air_h"
+      ],
+      "reach_y": 1.9,
+      "air_move": true
+    },
+    "grab": {
+      "startup": 8,
+      "active": 2,
+      "recovery": 27,
+      "damage": 108,
+      "hitstun": 30,
+      "blockstun": 0,
+      "range": 0.9,
+      "height": "grab",
+      "knockback": 0.2,
+      "meter": 11.88,
+      "cancels": []
+    },
+    "sp_ji": {
+      "startup": 12,
+      "active": 1,
+      "recovery": 24,
+      "damage": 0,
+      "hitstun": 0,
+      "blockstun": 0,
+      "range": 0.1,
+      "height": "mid",
+      "knockback": 0.0,
+      "meter": 0.0,
+      "cancels": [],
+      "cost": {
+        "vestigio": 15
+      },
+      "spawn": [
+        {
+          "frame": 13,
+          "x": 0.8,
+          "y": 1.1,
+          "vx": 0.14,
+          "life": 90,
+          "hits": 1,
+          "kind": "orb",
+          "radius": 0.4,
+          "ry": 0.6,
+          "name": "sp_ji_proj",
+          "move": {
+            "damage": 66,
+            "hitstun": 22,
+            "blockstun": 14,
+            "knockback": 0.1,
+            "meter": 5.28,
+            "height": "mid"
+          }
+        }
+      ]
+    },
+    "sp_kan": {
+      "startup": 12,
+      "active": 1,
+      "recovery": 26,
+      "damage": 0,
+      "hitstun": 0,
+      "blockstun": 0,
+      "range": 0.1,
+      "height": "mid",
+      "knockback": 0.0,
+      "meter": 0.0,
+      "cancels": [],
+      "cost": {
+        "vestigio": 20
+      },
+      "spawn": [
+        {
+          "frame": 13,
+          "x": 0.8,
+          "y": 1.6,
+          "vx": 0.12,
+          "life": 80,
+          "hits": 1,
+          "kind": "orb",
+          "radius": 0.4,
+          "ry": 0.6,
+          "name": "sp_kan_proj",
+          "move": {
+            "damage": 60,
+            "hitstun": 22,
+            "blockstun": 14,
+            "knockback": 0.1,
+            "meter": 4.8,
+            "height": "overhead"
+          },
+          "vy": -0.07
+        }
+      ]
+    },
+    "sp_sente": {
+      "startup": 9,
+      "active": 2,
+      "recovery": 28,
+      "damage": 128,
+      "hitstun": 34,
+      "blockstun": 0,
+      "range": 1.0,
+      "height": "grab",
+      "knockback": 0.2,
+      "meter": 14.08,
+      "cancels": [],
+      "cost": {
+        "vestigio": 25
+      }
+    },
+    "sp_garra": {
+      "startup": 12,
+      "active": 3,
+      "recovery": 22,
+      "damage": 84,
+      "hitstun": 23,
+      "blockstun": 15,
+      "range": 2.0,
+      "height": "mid",
+      "knockback": 0.12,
+      "meter": 9.24,
+      "cancels": [
+        "sp_ji"
+      ],
+      "adv": {
+        "from": 6,
+        "to": 14,
+        "vx": 0.05
+      },
+      "jump_cancel": true
+    },
+    "sp_ji_air": {
+      "startup": 7,
+      "active": 1,
+      "recovery": 16,
+      "damage": 0,
+      "hitstun": 0,
+      "blockstun": 0,
+      "range": 0.1,
+      "height": "mid",
+      "knockback": 0.0,
+      "meter": 0.0,
+      "cancels": [],
+      "cost": {
+        "vestigio": 15
+      },
+      "air_move": true,
+      "spawn": [
+        {
+          "frame": 8,
+          "x": 0.6,
+          "y": 1.0,
+          "vx": 0.14,
+          "life": 55,
+          "hits": 1,
+          "kind": "orb",
+          "radius": 0.36,
+          "ry": 0.6,
+          "name": "sp_ji_air_proj",
+          "move": {
+            "damage": 56,
+            "hitstun": 20,
+            "blockstun": 13,
+            "knockback": 0.08,
+            "meter": 4.48,
+            "height": "overhead"
+          },
+          "vy": -0.1
+        }
+      ]
+    },
+    "ult_r1": {
+      "startup": 12,
+      "active": 3,
+      "recovery": 30,
+      "damage": 0,
+      "hitstun": 0,
+      "blockstun": 0,
+      "range": 4.0,
+      "height": "mid",
+      "knockback": 0,
+      "meter": 0,
+      "unblockable": true,
+      "cost": {
+        "meter": 100
+      },
+      "cancels": [],
+      "cinematic": {
+        "id": "r1_intocavel",
+        "frames": 300,
+        "gap": 1.6,
+        "hits": [
+          {
+            "f": 130,
+            "dmg": 70,
+            "fx": "spine"
+          },
+          {
+            "f": 190,
+            "dmg": 70,
+            "fx": "throw"
+          },
+          {
+            "f": 250,
+            "dmg": 100,
+            "fx": "final"
+          }
+        ],
+        "backlash": {
+          "win": [
+            30,
+            125
+          ],
+          "dmg": 35,
+          "max": 3,
+          "cd": 18
+        },
+        "end": {
+          "knock": 0.8,
+          "stun": 55
+        }
+      },
+      "line": "Você nunca vai me vencer se não conseguir me tocar"
+    },
+    "ult_r2": {
+      "startup": 12,
+      "active": 3,
+      "recovery": 30,
+      "damage": 0,
+      "hitstun": 0,
+      "blockstun": 0,
+      "range": 4.0,
+      "height": "mid",
+      "knockback": 0,
+      "meter": 0,
+      "unblockable": true,
+      "cost": {
+        "meter": 100
+      },
+      "cancels": [],
+      "cinematic": {
+        "id": "r2_cataclismo",
+        "frames": 420,
+        "gap": 1.6,
+        "hits": [
+          {
+            "f": 160,
+            "dmg": 60,
+            "fx": "ji"
+          },
+          {
+            "f": 215,
+            "dmg": 60,
+            "fx": "ji"
+          },
+          {
+            "f": 270,
+            "dmg": 70,
+            "fx": "ji"
+          },
+          {
+            "f": 365,
+            "dmg": 120,
+            "fx": "final"
+          }
+        ],
+        "end": {
+          "knock": 1.0,
+          "stun": 60
+        }
+      },
+      "line": "Hora de ver o estrago... Kan"
+    },
+    "ult_r3": {
+      "startup": 12,
+      "active": 3,
+      "recovery": 30,
+      "damage": 0,
+      "hitstun": 0,
+      "blockstun": 0,
+      "range": 2.4,
+      "height": "mid",
+      "knockback": 0,
+      "meter": 0,
+      "unblockable": true,
+      "cost": {
+        "meter": 100
+      },
+      "cancels": [],
+      "cinematic": {
+        "id": "r3_estalo",
+        "frames": 350,
+        "gap": 1.2,
+        "hits": [
+          {
+            "f": 100,
+            "dmg": 40,
+            "fx": "ghost",
+            "defer": true
+          },
+          {
+            "f": 130,
+            "dmg": 40,
+            "fx": "ghost",
+            "defer": true
+          },
+          {
+            "f": 160,
+            "dmg": 40,
+            "fx": "ghost",
+            "defer": true
+          },
+          {
+            "f": 190,
+            "dmg": 50,
+            "fx": "ghost",
+            "defer": true
+          },
+          {
+            "f": 250,
+            "dmg": 80,
+            "fx": "snap",
+            "collect": true
+          },
+          {
+            "f": 300,
+            "dmg": 100,
+            "fx": "final"
+          }
+        ],
+        "end": {
+          "knock": 1.0,
+          "stun": 60
+        }
+      },
+      "line": "O Estalo"
+    },
+    "fin_r1": {
+      "startup": 12,
+      "active": 3,
+      "recovery": 30,
+      "damage": 0,
+      "hitstun": 0,
+      "blockstun": 0,
+      "range": 3.0,
+      "height": "mid",
+      "knockback": 0,
+      "meter": 0,
+      "unblockable": true,
+      "cost": {
+        "meter": 100
+      },
+      "cancels": [],
+      "cinematic": {
+        "id": "r4_nada",
+        "frames": 340,
+        "gap": 1.4,
+        "hits": [
+          {
+            "f": 90,
+            "dmg": 0,
+            "fx": "strings"
+          },
+          {
+            "f": 150,
+            "dmg": 0,
+            "fx": "strings"
+          },
+          {
+            "f": 210,
+            "dmg": 0,
+            "fx": "strings"
+          },
+          {
+            "f": 290,
+            "dmg": 0,
+            "fx": "final"
+          }
+        ],
+        "end": {
+          "knock": 0.1,
+          "stun": 40
+        }
+      },
+      "line": "Você vai se matar",
+      "finisher": true
+    },
+    "fin_r2": {
+      "startup": 12,
+      "active": 3,
+      "recovery": 30,
+      "damage": 0,
+      "hitstun": 0,
+      "blockstun": 0,
+      "range": 3.0,
+      "height": "mid",
+      "knockback": 0,
+      "meter": 0,
+      "unblockable": true,
+      "cost": {
+        "meter": 100
+      },
+      "cancels": [],
+      "cinematic": {
+        "id": "r5_carnificina",
+        "frames": 340,
+        "gap": 1.2,
+        "hits": [
+          {
+            "f": 90,
+            "dmg": 0,
+            "fx": "glass"
+          },
+          {
+            "f": 140,
+            "dmg": 0,
+            "fx": "glass"
+          },
+          {
+            "f": 190,
+            "dmg": 0,
+            "fx": "glass"
+          },
+          {
+            "f": 240,
+            "dmg": 0,
+            "fx": "glass"
+          },
+          {
+            "f": 300,
+            "dmg": 0,
+            "fx": "final"
+          }
+        ],
+        "end": {
+          "knock": 0.1,
+          "stun": 40
+        }
+      },
+      "line": "Carnificina Translúcida",
+      "finisher": true
+    },
+    "sp_marionete": {
+      "startup": 14,
+      "active": 3,
+      "recovery": 26,
+      "damage": 72,
+      "hitstun": 44,
+      "blockstun": 0,
+      "range": 2.6,
+      "height": "grab",
+      "knockback": 0.0,
+      "meter": 6.0,
+      "cancels": [],
+      "cost": {
+        "vestigio": 25
+      },
+      "absorb": [
+        2,
+        30
+      ],
+      "pull": true,
+      "puppet": true
+    },
+    "air_m": {
+      "startup": 9,
+      "active": 5,
+      "recovery": 10,
+      "damage": 81,
+      "hitstun": 23,
+      "blockstun": 15,
+      "range": 1.45,
+      "height": "overhead",
+      "knockback": 0.1,
+      "meter": 6.82,
+      "reach_y": 2.5,
+      "air_move": true,
+      "cancels": [
+        "air_m",
+        "air_h"
+      ]
+    },
+    "air_h": {
+      "startup": 14,
+      "active": 4,
+      "recovery": 15,
+      "damage": 118,
+      "hitstun": 26,
+      "blockstun": 18,
+      "range": 1.4000000000000001,
+      "height": "overhead",
+      "knockback": 0.06,
+      "meter": 6.82,
+      "reach_y": 2.5,
+      "air_move": true,
+      "spike": true,
+      "cancels": []
+    },
+    "fwd_m": {
+      "startup": 13,
+      "active": 3,
+      "recovery": 18,
+      "damage": 68,
+      "hitstun": 21,
+      "blockstun": 14,
+      "range": 1.65,
+      "height": "overhead",
+      "knockback": 0.08,
+      "meter": 6.82,
+      "adv": {
+        "vx": 0.05,
+        "from": 1,
+        "to": 13
+      },
+      "cancels": [
+        "special"
+      ]
+    },
+    "fwd_h": {
+      "startup": 13,
+      "active": 4,
+      "recovery": 22,
+      "damage": 95,
+      "hitstun": 29,
+      "blockstun": 17,
+      "range": 1.7,
+      "height": "mid",
+      "knockback": 0.04,
+      "meter": 12.32,
+      "juggle": true,
+      "jump_cancel": true,
+      "cancels": [
+        "special"
+      ],
+      "launch": 0.2
+    },
+    "sweep": {
+      "startup": 13,
+      "active": 4,
+      "recovery": 24,
+      "damage": 84,
+      "hitstun": 24,
+      "blockstun": 13,
+      "range": 1.6,
+      "height": "low",
+      "knockback": 0.1,
+      "meter": 6.16,
+      "kd": true,
+      "cancels": []
+    }
+  },
+  "style": "mage_blade",
+  "specials": {
+    "neutral": "sp_ji",
+    "fwd": "sp_garra",
+    "back": "sp_marionete",
+    "down": "sp_sente",
+    "air": "sp_ji_air",
+    "air_down": "sp_kan"
+  },
+  "ults": {
+    "neutral": "ult_r1",
+    "fwd": "ult_r2",
+    "down": "ult_r3"
+  },
+  "resources": {
+    "vestigio": {
+      "max": 100,
+      "start": 50,
+      "regen": 0.05
+    }
+  },
+  "finishers": {
+    "neutral": "fin_r1",
+    "down": "fin_r2"
+  },
+  "finisher_kind": "FATALITY",
+  "win_line": "O nada é a única coisa verdadeira... a única virtude sem ilusões.",
+  "combo_notes": "Rotas: normais cancelam em especiais por direção (dir_cancel); lançadores/pesados com jump_cancel (cima após acertar) para combos aéreos. [O] criação original.",
+  "awakening": {
+    "name": "Avatar do Vestígio",
+    "hp_frac": 0.3,
+    "frames": 1200,
+    "walk_mult": 1.1,
+    "dmg_mult": 1.2,
+    "armor_proj": false,
+    "color": [
+      0.55,
+      0.35,
+      0.95
+    ]
+  }
+}

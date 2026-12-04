@@ -1,0 +1,721 @@
+{
+  "id": "dan",
+  "name": "Dan",
+  "origin": "Príncipe de Mubarak [C]; sem magia [C]; cilindros de vapor, dardos do punho esquerdo, lâmina de antebraço e asas [C]. Golpes, números e recursos são ADAPTAÇÃO/CRIAÇÃO ORIGINAL.",
+  "archetype": "Inventor de curta distância: pressão, vapor, dardos e asas",
+  "max_hp": 950,
+  "walk_speed": 0.056,
+  "jump_vy": 0.21,
+  "jump_vx": 0.05,
+  "moves": {
+    "light": {
+      "startup": 4,
+      "active": 3,
+      "recovery": 8,
+      "damage": 35,
+      "hitstun": 15,
+      "blockstun": 11,
+      "range": 1.25,
+      "height": "mid",
+      "knockback": 0.05,
+      "meter": 4.68,
+      "cancels": [
+        "heavy",
+        "low",
+        "light",
+        "medium",
+        "special"
+      ],
+      "dir_cancel": true
+    },
+    "heavy": {
+      "startup": 15,
+      "active": 4,
+      "recovery": 22,
+      "damage": 110,
+      "hitstun": 24,
+      "blockstun": 16,
+      "range": 1.5,
+      "height": "overhead",
+      "knockback": 0.12,
+      "meter": 9.36,
+      "cancels": [
+        "special"
+      ],
+      "dir_cancel": true
+    },
+    "low": {
+      "startup": 6,
+      "active": 3,
+      "recovery": 10,
+      "damage": 30,
+      "hitstun": 14,
+      "blockstun": 11,
+      "range": 1.2,
+      "height": "low",
+      "knockback": 0.04,
+      "meter": 4.68,
+      "cancels": [
+        "heavy",
+        "low_m",
+        "special"
+      ]
+    },
+    "air": {
+      "reach_y": 1.9,
+      "startup": 5,
+      "active": 6,
+      "recovery": 6,
+      "damage": 55,
+      "hitstun": 20,
+      "blockstun": 14,
+      "range": 1.2,
+      "height": "overhead",
+      "knockback": 0.08,
+      "meter": 5.85,
+      "cancels": [
+        "air_m",
+        "air_h"
+      ],
+      "air_move": true
+    },
+    "grab": {
+      "startup": 6,
+      "active": 2,
+      "recovery": 25,
+      "damage": 120,
+      "hitstun": 30,
+      "blockstun": 0,
+      "range": 0.9,
+      "height": "grab",
+      "knockback": 0.2,
+      "meter": 9.36,
+      "cancels": []
+    },
+    "medium": {
+      "startup": 7,
+      "active": 3,
+      "recovery": 12,
+      "damage": 66,
+      "hitstun": 18,
+      "blockstun": 13,
+      "range": 1.4,
+      "height": "mid",
+      "knockback": 0.07,
+      "meter": 5.85,
+      "cancels": [
+        "heavy",
+        "special"
+      ],
+      "dir_cancel": true
+    },
+    "low_m": {
+      "startup": 8,
+      "active": 3,
+      "recovery": 13,
+      "damage": 50,
+      "hitstun": 17,
+      "blockstun": 12,
+      "range": 1.35,
+      "height": "low",
+      "knockback": 0.05,
+      "meter": 4.68,
+      "cancels": [
+        "special"
+      ]
+    },
+    "sp_darts": {
+      "startup": 8,
+      "active": 1,
+      "recovery": 16,
+      "damage": 0,
+      "hitstun": 0,
+      "blockstun": 0,
+      "range": 0.1,
+      "height": "mid",
+      "knockback": 0,
+      "meter": 0.0,
+      "no_hit": true,
+      "cost": {
+        "darts": 2
+      },
+      "cancels": [],
+      "spawn": [
+        {
+          "frame": 9,
+          "x": 0.6,
+          "y": 1.15,
+          "vx": 0.26,
+          "life": 34,
+          "hits": 1,
+          "kind": "dart",
+          "radius": 0.2,
+          "ry": 0.5,
+          "name": "sp_darts_proj",
+          "move": {
+            "damage": 24,
+            "hitstun": 15,
+            "blockstun": 10,
+            "knockback": 0.04,
+            "meter": 3.0,
+            "height": "mid"
+          }
+        },
+        {
+          "frame": 14,
+          "x": 0.6,
+          "y": 1.15,
+          "vx": 0.26,
+          "life": 34,
+          "hits": 1,
+          "kind": "dart",
+          "radius": 0.2,
+          "ry": 0.5,
+          "name": "sp_darts_proj",
+          "move": {
+            "damage": 24,
+            "hitstun": 15,
+            "blockstun": 10,
+            "knockback": 0.04,
+            "meter": 3.0,
+            "height": "mid"
+          }
+        }
+      ]
+    },
+    "sp_wing_dash": {
+      "startup": 6,
+      "active": 8,
+      "recovery": 16,
+      "damage": 98,
+      "hitstun": 22,
+      "blockstun": 14,
+      "range": 1.5,
+      "height": "mid",
+      "knockback": 0.12,
+      "meter": 7.02,
+      "adv": {
+        "from": 4,
+        "to": 14,
+        "vx": 0.17
+      },
+      "cost": {
+        "vapor": 1
+      },
+      "cancels": [
+        "heavy"
+      ]
+    },
+    "sp_hold": {
+      "startup": 2,
+      "active": 20,
+      "recovery": 18,
+      "damage": 0,
+      "hitstun": 0,
+      "blockstun": 0,
+      "range": 0.1,
+      "height": "mid",
+      "knockback": 0,
+      "meter": 0.0,
+      "no_hit": true,
+      "absorb": [
+        3,
+        22
+      ],
+      "absorb_gain": {
+        "vapor": 0.5
+      },
+      "cancels": []
+    },
+    "sp_steam": {
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "damage": 0,
+      "hitstun": 0,
+      "blockstun": 0,
+      "range": 0.1,
+      "height": "mid",
+      "knockback": 0,
+      "meter": 0.0,
+      "no_hit": true,
+      "cost": {
+        "vapor": 1
+      },
+      "cancels": [],
+      "spawn": [
+        {
+          "frame": 13,
+          "x": 0.9,
+          "y": 0.9,
+          "vx": 0.0,
+          "life": 26,
+          "hits": 1,
+          "kind": "steam",
+          "radius": 0.75,
+          "ry": 0.9,
+          "name": "sp_steam_proj",
+          "move": {
+            "damage": 60,
+            "hitstun": 26,
+            "blockstun": 18,
+            "knockback": 0.42,
+            "meter": 7.5,
+            "height": "mid",
+            "chip": 0.1
+          }
+        }
+      ]
+    },
+    "sp_dive": {
+      "startup": 4,
+      "active": 40,
+      "recovery": 10,
+      "damage": 80,
+      "hitstun": 24,
+      "blockstun": 16,
+      "range": 1.1,
+      "height": "overhead",
+      "knockback": 0.1,
+      "meter": 7.02,
+      "reach_y": 1.9,
+      "air_move": true,
+      "v_set": [
+        0.07,
+        -0.22
+      ],
+      "cost": {
+        "vapor": 1
+      },
+      "cancels": []
+    },
+    "ult_d1": {
+      "startup": 10,
+      "active": 3,
+      "recovery": 30,
+      "damage": 0,
+      "hitstun": 0,
+      "blockstun": 0,
+      "range": 1.7,
+      "height": "mid",
+      "knockback": 0,
+      "meter": 0.0,
+      "unblockable": true,
+      "cost": {
+        "meter": 100
+      },
+      "cancels": [],
+      "cinematic": {
+        "id": "d1_invisivel",
+        "frames": 300,
+        "gap": 1.1,
+        "hits": [
+          {
+            "f": 70,
+            "dmg": 24,
+            "fx": "punch"
+          },
+          {
+            "f": 90,
+            "dmg": 24,
+            "fx": "punch"
+          },
+          {
+            "f": 110,
+            "dmg": 24,
+            "fx": "punch"
+          },
+          {
+            "f": 130,
+            "dmg": 24,
+            "fx": "punch"
+          },
+          {
+            "f": 150,
+            "dmg": 24,
+            "fx": "punch"
+          },
+          {
+            "f": 170,
+            "dmg": 24,
+            "fx": "punch"
+          },
+          {
+            "f": 262,
+            "dmg": 130,
+            "fx": "final"
+          }
+        ],
+        "choice_win": [
+          205,
+          245
+        ],
+        "choice_by": "def",
+        "silent": true,
+        "branches": {
+          "1": [
+            {
+              "f": 262,
+              "dmg": 130,
+              "fx": "final"
+            }
+          ],
+          "2": [
+            {
+              "f": 262,
+              "dmg": 25,
+              "fx": "catch"
+            }
+          ]
+        },
+        "end": {
+          "knock": 0.35,
+          "stun": 50
+        },
+        "line": "Você não vai me ver chegando.",
+        "branch_end": {
+          "2": {
+            "knock": 0.0,
+            "stun": 24,
+            "kd": false
+          }
+        }
+      }
+    },
+    "ult_d2": {
+      "startup": 6,
+      "active": 64,
+      "recovery": 26,
+      "damage": 0,
+      "hitstun": 0,
+      "blockstun": 0,
+      "range": 0.0,
+      "height": "mid",
+      "knockback": 0,
+      "meter": 0,
+      "unblockable": true,
+      "cost": {
+        "meter": 100
+      },
+      "cancels": [],
+      "counter_cine": [
+        6,
+        70
+      ],
+      "counter_proj": true,
+      "cinematic_counter": {
+        "id": "d2_vento",
+        "frames": 260,
+        "gap": 1.0,
+        "hits": [
+          {
+            "f": 80,
+            "dmg": 30,
+            "fx": "wind"
+          },
+          {
+            "f": 118,
+            "dmg": 30,
+            "fx": "wind"
+          },
+          {
+            "f": 156,
+            "dmg": 34,
+            "fx": "wind"
+          },
+          {
+            "f": 215,
+            "dmg": 110,
+            "fx": "final"
+          }
+        ],
+        "reflect": {
+          "mult": 2.0
+        },
+        "end": {
+          "knock": 0.7,
+          "stun": 55
+        }
+      }
+    },
+    "ult_d3": {
+      "startup": 10,
+      "active": 3,
+      "recovery": 30,
+      "damage": 0,
+      "hitstun": 0,
+      "blockstun": 0,
+      "range": 1.7,
+      "height": "mid",
+      "knockback": 0,
+      "meter": 0,
+      "unblockable": true,
+      "cost": {
+        "meter": 100
+      },
+      "cancels": [],
+      "cinematic": {
+        "id": "d3_asas",
+        "frames": 340,
+        "gap": 1.1,
+        "hits": [
+          {
+            "f": 150,
+            "dmg": 40,
+            "fx": "dive"
+          },
+          {
+            "f": 190,
+            "dmg": 40,
+            "fx": "dive"
+          },
+          {
+            "f": 230,
+            "dmg": 40,
+            "fx": "dive"
+          },
+          {
+            "f": 290,
+            "dmg": 120,
+            "fx": "final"
+          }
+        ],
+        "end": {
+          "knock": 0.6,
+          "stun": 55,
+          "arena": {
+            "half": 3.5,
+            "frames": 720
+          }
+        }
+      }
+    },
+    "fin_d1": {
+      "startup": 12,
+      "active": 3,
+      "recovery": 30,
+      "damage": 0,
+      "hitstun": 0,
+      "blockstun": 0,
+      "range": 3.0,
+      "height": "mid",
+      "knockback": 0,
+      "meter": 0,
+      "unblockable": true,
+      "cost": {
+        "meter": 100
+      },
+      "cancels": [],
+      "cinematic": {
+        "id": "d4_pressao",
+        "frames": 330,
+        "gap": 1.3,
+        "hits": [
+          {
+            "f": 80,
+            "dmg": 0,
+            "fx": "steam"
+          },
+          {
+            "f": 130,
+            "dmg": 0,
+            "fx": "steam"
+          },
+          {
+            "f": 180,
+            "dmg": 0,
+            "fx": "steam"
+          },
+          {
+            "f": 240,
+            "dmg": 0,
+            "fx": "steam"
+          },
+          {
+            "f": 290,
+            "dmg": 0,
+            "fx": "final"
+          }
+        ],
+        "end": {
+          "knock": 0.1,
+          "stun": 40
+        }
+      },
+      "line": "Pressão Total",
+      "finisher": true
+    },
+    "fin_d2": {
+      "startup": 12,
+      "active": 3,
+      "recovery": 30,
+      "damage": 0,
+      "hitstun": 0,
+      "blockstun": 0,
+      "range": 3.0,
+      "height": "mid",
+      "knockback": 0,
+      "meter": 0,
+      "unblockable": true,
+      "cost": {
+        "meter": 100
+      },
+      "cancels": [],
+      "cinematic": {
+        "id": "d5_chuva",
+        "frames": 330,
+        "gap": 1.3,
+        "hits": [
+          {
+            "f": 90,
+            "dmg": 0,
+            "fx": "dart"
+          },
+          {
+            "f": 130,
+            "dmg": 0,
+            "fx": "dart"
+          },
+          {
+            "f": 170,
+            "dmg": 0,
+            "fx": "dart"
+          },
+          {
+            "f": 210,
+            "dmg": 0,
+            "fx": "dart"
+          },
+          {
+            "f": 290,
+            "dmg": 0,
+            "fx": "final"
+          }
+        ],
+        "end": {
+          "knock": 0.1,
+          "stun": 40
+        }
+      },
+      "line": "Chuva de Dardos",
+      "finisher": true
+    },
+    "air_m": {
+      "reach_y": 2.5,
+      "startup": 7,
+      "active": 5,
+      "recovery": 9,
+      "damage": 72,
+      "hitstun": 22,
+      "blockstun": 14,
+      "range": 1.3499999999999999,
+      "height": "overhead",
+      "knockback": 0.1,
+      "meter": 5.85,
+      "air_move": true,
+      "cancels": [
+        "air_m",
+        "air_h"
+      ]
+    },
+    "air_h": {
+      "reach_y": 2.5,
+      "startup": 12,
+      "active": 4,
+      "recovery": 14,
+      "damage": 104,
+      "hitstun": 26,
+      "blockstun": 18,
+      "range": 1.3,
+      "height": "overhead",
+      "knockback": 0.06,
+      "meter": 5.85,
+      "air_move": true,
+      "spike": true,
+      "cancels": []
+    },
+    "fwd_m": {
+      "startup": 11,
+      "active": 3,
+      "recovery": 15,
+      "damage": 73,
+      "hitstun": 19,
+      "blockstun": 13,
+      "range": 1.5499999999999998,
+      "height": "overhead",
+      "knockback": 0.07,
+      "meter": 5.85,
+      "adv": {
+        "vx": 0.05,
+        "from": 1,
+        "to": 11
+      },
+      "cancels": [
+        "special"
+      ]
+    },
+    "fwd_h": {
+      "startup": 13,
+      "active": 4,
+      "recovery": 20,
+      "damage": 94,
+      "hitstun": 28,
+      "blockstun": 16,
+      "range": 1.5,
+      "height": "mid",
+      "knockback": 0.04,
+      "meter": 9.36,
+      "juggle": true,
+      "jump_cancel": true,
+      "cancels": [
+        "special"
+      ],
+      "launch": 0.2
+    },
+    "sweep": {
+      "startup": 11,
+      "active": 4,
+      "recovery": 21,
+      "damage": 75,
+      "hitstun": 23,
+      "blockstun": 12,
+      "range": 1.4500000000000002,
+      "height": "low",
+      "knockback": 0.1,
+      "meter": 4.68,
+      "kd": true,
+      "cancels": []
+    }
+  },
+  "style": "fists",
+  "specials": {
+    "neutral": "sp_darts",
+    "fwd": "sp_wing_dash",
+    "back": "sp_hold",
+    "down": "sp_steam",
+    "air": "sp_dive"
+  },
+  "ults": {
+    "neutral": "ult_d1",
+    "fwd": "ult_d2",
+    "down": "ult_d3"
+  },
+  "resources": {
+    "vapor": {
+      "max": 4,
+      "start": 4,
+      "regen": 0.0045
+    },
+    "darts": {
+      "max": 6,
+      "start": 6,
+      "regen": 0.012
+    }
+  },
+  "combo_notes": "Rotas: normais cancelam em especiais por direção (dir_cancel); lançadores/pesados com jump_cancel (cima após acertar) para combos aéreos. [O] criação original.",
+  "finishers": {
+    "neutral": "fin_d1",
+    "down": "fin_d2"
+  },
+  "finisher_kind": "BRUTALITY"
+}

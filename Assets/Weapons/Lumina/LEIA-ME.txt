@@ -1,0 +1,4 @@
+Lumina_game.glb = Lumina.glb original (Lukvi/Verden3D, 1,01 M triângulos, texturas 4096) otimizada para o jogo:
+decimação por colapso de arestas para ~121 mil triângulos (UVs mantidos; o detalhe fino vive no normal map original),
+texturas reduzidas para 2048 (JPEG q92). Mesma orientação/escala/materiais. O original continua no repositório Verden3D.
+Gerado por Tools/Blender/optimize_lumina.py. Escala no jogo: hold.json ("scale").

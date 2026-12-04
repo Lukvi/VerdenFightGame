@@ -1,0 +1,25 @@
+{
+ "X": [
+  1,
+  0,
+  0
+ ],
+ "Y": [
+  0,
+  1,
+  0
+ ],
+ "Z": [
+  0,
+  0,
+  1
+ ],
+ "G": [
+  0,
+  0,
+  0
+ ],
+ "pommel": -0.3,
+ "tip": 0.7,
+ "note": "Prop procedural original: Y=pomo->ponta, X=guarda, origem=centro do cabo."
+}

@@ -1,0 +1,109 @@
+{
+  "_nota": "Arenas: Cemitério (ambientação do GDD) + 9 cenários dos personagens (Stage3D.gd, criação original a partir do briefing).",
+  "arenas": [
+    {
+      "id": "cemetery",
+      "name": "Cemitério sob a Catedral",
+      "tag": "[A] ambientação do GDD",
+      "desc": "Lápides, grades e a catedral ao fundo, sob uma lua pálida. Reage a ultimates: o céu escurece e acende."
+    },
+    {
+      "id": "jord",
+      "name": "Praia Real de Jord",
+      "tag": "[C] lugar do briefing; montagem [O]",
+      "desc": "Ondas, areia clara e rochas. Caixas de mantimentos voam com os golpes e as ondas batem nas bordas."
+    },
+    {
+      "id": "portao",
+      "name": "Portão Leste de Nagdaar",
+      "tag": "[C] lugar do briefing; montagem [O]",
+      "desc": "Portão de ferro, poeira e fumaça vermelha. Na ultimate o portão cede e a luta segue na Praça Central de Hyjnottir."
+    },
+    {
+      "id": "santuario",
+      "name": "Santuário do Vestígio",
+      "tag": "[C] lugar do briefing; montagem [O]",
+      "desc": "Colunas escuras, névoa branca, seis estátuas ciclópicas e a cratera do Vestígio. Com a luta longa, as estátuas golpeiam o chão."
+    },
+    {
+      "id": "taverna",
+      "name": "Taverna dos Aldiva",
+      "tag": "[C] lugar do briefing; montagem [O]",
+      "desc": "Taverna destruída: garrafas quebradas, mesas viradas e marcas de projéteis. Copos e garrafas voam com os golpes."
+    },
+    {
+      "id": "masmorra",
+      "name": "Masmorras dos Muros do Horror",
+      "tag": "[C] lugar do briefing; montagem [O]",
+      "desc": "Corredor úmido, tochas fracas, celas de ferro e licantropos acorrentados. Na ultimate a parede cai e a luta vai à Sala do Trono de Kizaki."
+    },
+    {
+      "id": "palacio",
+      "name": "Palácio de Casthiel",
+      "tag": "[C] lugar do briefing; montagem [O]",
+      "desc": "Dimensão etérea de mármore dourado, seis estátuas ciclópicas e a cratera do Vestígio. Com a luta longa, as estátuas lançam feitiços."
+    },
+    {
+      "id": "quartel",
+      "name": "Quartel Leste de Nagdaar",
+      "tag": "[C] lugar do briefing; montagem [O]",
+      "desc": "Praça de armas diante do portão destruído, muralha com fissuras mágicas e destroços que voam com os golpes."
+    },
+    {
+      "id": "palusfor",
+      "name": "Pântano Palusfor",
+      "tag": "[C] lugar do briefing; montagem [O]",
+      "desc": "Região gelada de águas rasas, vegetação retorcida e névoa constante, com reflexos etéreos no piso."
+    },
+    {
+      "id": "flerin",
+      "name": "Muralhas de Flerin",
+      "tag": "[C] lugar do briefing; montagem [O]",
+      "desc": "Muralhas no deserto ao pôr do sol, Distrito de Khemi. Na ultimate a luta passa ao pátio da Estalagem Nishem."
+    },
+    {
+      "id": "camara_areia",
+      "name": "Beco da Câmara de Areia",
+      "echo_only": true,
+      "tag": "[C] lugar do livro (Prelúdio & Agouro, cap. 14: beco ao lado da Câmara de Areia, Distrito Real de Flerin, fim de tarde); montagem visual [O]",
+      "desc": "Beco de adobe ao lado da Câmara de Areia, ao fim da tarde. A parede dos fundos pode ceder."
+    },
+    {
+      "id": "karamarraw",
+      "name": "Karamarraw — Praia dos Esqueletos",
+      "tag": "[A] adaptação visual de Prelúdio e Agouro (praia de areia fina cercada por rochas escuras, mata de árvores colossais retorcidas, esqueletos da expedição, pôr do sol vermelho/roxo, sem seres vivos); composição [O]",
+      "desc": "Praia de areia fina cercada por rochas escuras, mata retorcida e esqueletos de uma expedição perdida. Eventos: rajada de areia, onda que arrebenta, silêncio da mata."
+    },
+    {
+      "id": "muros_horror",
+      "name": "Topo dos Muros do Horror",
+      "tag": "[A] adaptação visual de Prelúdio e Agouro (Muros do Horror = Fortaleza de Nagdaar: pedra negra, torres altas, noite de tempestade com relâmpagos, chuva, tochas de chamas esverdeadas); passarela e composição [O]",
+      "desc": "Passarela molhada no alto da fortaleza de Nagdaar, em noite de tempestade. Eventos: relâmpagos, tempestade que se intensifica, rajada que apaga as chamas, bandeira arrancada."
+    },
+    {
+      "id": "yettus",
+      "name": "Deserto Yettus — Minas de Flerin",
+      "tag": "[A] adaptação visual de Prelúdio e Agouro (deserto de areia e enormes rochas sedimentares, dunas como ondas, sol escaldante, muralhas de Flerin ao longe, minas com cabanas rústicas e entrada colapsada); composição e objetos [O]",
+      "desc": "Deserto sob o sol escaldante, com a mina de Flerin colapsada. Eventos: tempestade de areia, desabamento, redemoinho de poeira, rajada. Caixas e barris de madeira se quebram."
+    },
+    {
+      "id": "gron",
+      "name": "Floresta Gron — Clareira dos Haddock",
+      "tag": "[A] adaptação visual de Prelúdio e Agouro (floresta de copas que bloqueiam a lua, arco natural de árvores imensas, folhas de brilho suave, fogueira de chamas esverdeadas, tribo Haddock, dálias do norte); composição [O]",
+      "desc": "Clareira noturna de árvores antigas com folhas luminosas e fogueira esverdeada. Eventos: onda de brilho, vento nas copas, neblina rasteira, fogueira que estala. As dálias se fecham com golpes fortes."
+    },
+    {
+      "id": "montainezz",
+      "name": "Templo Yak — Montainezz",
+      "tag": "[A] adaptação visual de Prelúdio e Agouro (Templo Yak: esculturas de pedra, vitrais que filtram o sol, fontes, runas que brilham; montanhas nevadas de Montainezz, Casa da Paz entre nuvens, ipês rosas, monges); mármore e planta do salão [O]",
+      "desc": "Templo sagrado ao amanhecer, com vitrais que pintam o piso, fontes e runas que brilham. Eventos: luz dos vitrais, pulso das runas, rajada de neve, procissão de monges. Urnas de barro se quebram."
+    },
+    {
+      "id": "rodi",
+      "name": "Rodi — Canais ao Alvorecer",
+      "tag": "[A] ADAPTAÇÃO de 'Prelúdio e Agouro' (chegada a Rodi): cidade sobre canais, fachadas coloridas, lamparinas em varais de ferro, gôndolas em estacas, ponte de madeira, taverna acesa, encapuzados pelas margens [C]. Composição, cores, cais de luta e eventos [A/O]; localização da cidade [P].",
+      "desc": "Cidade sobre canais ao fim da madrugada: gôndolas em estacas, fachadas coloridas, lamparinas em varais de ferro e a taverna ainda acesa. O céu promete o alvorecer."
+    }
+  ],
+  "locked_slots": 0
+}

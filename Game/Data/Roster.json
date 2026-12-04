@@ -1,0 +1,138 @@
+{
+ "_nota": "Textos de apresentação são ADAPTAÇÃO [A] (falas e descrições curtas criadas para o jogo); nomes, Lumina, água, Clarividência, punhos, invenções e asas mecânicas vêm do material canônico [C] do projeto.",
+ "fighters": [
+  {
+   "id": "trinity",
+   "name": "Trinity",
+   "tag": "ESPADACHIM DE LEITURA",
+   "style": "Esgrima com Lumina, água limitada e Vindheed. Lê a aura do oponente para punir.",
+   "difficulty": 3,
+   "stats": {
+    "Ataque": 3,
+    "Defesa": 3,
+    "Alcance": 4,
+    "Mobilidade": 3
+   },
+   "intro": "Vi um instante do que vem. O resto eu descubro lutando.",
+   "win": "A água sempre encontra um caminho.",
+   "lose": "Eu... não vi esse golpe."
+  },
+  {
+   "id": "dan",
+   "name": "Dan",
+   "tag": "INVENTOR DE PUNHOS",
+   "style": "Punhos, adaga, dardos explosivos e asas mecânicas. Resiste à magia, mas não é imune.",
+   "difficulty": 4,
+   "stats": {
+    "Ataque": 4,
+    "Defesa": 3,
+    "Alcance": 2,
+    "Mobilidade": 5
+   },
+   "intro": "Protótipo novo. Vamos ver se aguenta o teste de campo.",
+   "win": "Funcionou. Anota aí na caderneta de patentes.",
+   "lose": "Esse... não estava no projeto."
+  },
+  {
+   "id": "marie",
+   "name": "Marie",
+   "tag": "CONTROLADORA DE NÉVOA",
+   "style": "Névoa carmesim, esferas de energia e a adaga Dagnus. Controla o espaço; cada habilidade gasta névoa.",
+   "difficulty": 4,
+   "stats": {
+    "Ataque": 3,
+    "Defesa": 2,
+    "Alcance": 4,
+    "Mobilidade": 4
+   },
+   "intro": "Fique onde está. A névoa já escolheu por você.",
+   "win": "Não foi pessoal. Foi necessário.",
+   "lose": "Ainda... não terminei."
+  },
+  {
+   "id": "lena",
+   "name": "Lena",
+   "tag": "VARINHA E CHI",
+   "style": "Varinha de feixes de luz, vinhas e o chi: percepção desacelerada, esquivas e punições precisas. Velocidade e leitura, pouca resistência.",
+   "difficulty": 5,
+   "stats": {
+    "Ataque": 3,
+    "Defesa": 2,
+    "Alcance": 3,
+    "Mobilidade": 5
+   },
+   "intro": "Respire. Tudo fica mais lento quando se sabe olhar.",
+   "win": "Não precisei da força. Só do instante certo.",
+   "lose": "Eu... perdi o tempo."
+  },
+  {
+   "id": "hethepheres",
+   "name": "Hethephéres",
+   "tag": "MARECHAL DA ESPADA",
+   "style": "A Virtuosa: cortes calculados, guarda firme e contra-ataques. Controla a distância e pune o erro; lento, mas muito resistente.",
+   "difficulty": 3,
+   "stats": {
+    "Ataque": 4,
+    "Defesa": 5,
+    "Alcance": 4,
+    "Mobilidade": 2
+   },
+   "intro": "Um passo em falso e a lâmina responde.",
+   "win": "Dever cumprido.",
+   "lose": "A espada... ainda cumpre seu dever."
+  },
+  {
+   "id": "caesar",
+   "name": "Caesar Nagamura",
+   "tag": "RUSHDOWN DE LUMINA",
+   "style": "Velocidade, lançador, rasteira e bote. Alterna entre as formas Humano, Pantera e Ave Dourada.",
+   "difficulty": 3,
+   "stats": {
+    "Ataque": 3,
+    "Defesa": 2,
+    "Alcance": 3,
+    "Mobilidade": 5
+   },
+   "intro": "Capitã! Eu juro que tô tentando não tremer desta vez!",
+   "win": "Eu... eu realmente consegui?! A Capitã e o Marechal vão ficar orgulhosos!",
+   "lose": "Eu... não consegui proteger ninguém...",
+   "feature": "Três formas trocadas à mão: Humano, Pantera Dourada, Ave Dourada (H / G)."
+  },
+  {
+   "id": "razor",
+   "name": "Razor Kitsuji",
+   "tag": "MARIONETISTA DO NADA",
+   "style": "Zoner: Ji e Kan à distância, Garra das Sombras e agarrão por comando. Controla o espaço.",
+   "difficulty": 4,
+   "stats": {
+    "Ataque": 4,
+    "Defesa": 3,
+    "Alcance": 5,
+    "Mobilidade": 2
+   },
+   "intro": "Está tremendo, garoto? Sabe qual é o som de um crânio se partindo?",
+   "win": "O nada é a única coisa verdadeira... a única virtude sem ilusões.",
+   "lose": "Isso... não estava no jogo.",
+   "feature": "Marionetista: controla Ji e Kan à distância."
+  },
+  {
+   "id": "penelope",
+   "name": "Penélope",
+   "tag": "FIO DE PRATA",
+   "style": "Correntes, névoa e agarrão astral. Médio alcance com controle de multidão.",
+   "difficulty": 4,
+   "stats": {
+    "Ataque": 3,
+    "Defesa": 3,
+    "Alcance": 4,
+    "Mobilidade": 4
+   },
+   "intro": "Sempre pronta! Por Nagdaar, eu vou te parar.",
+   "win": "Nós sobrevivemos... Por Darius, por meu pai e pelo futuro de Nagdaar.",
+   "lose": "Pai... me perdoe.",
+   "faction": "Resistência de Nagdaar",
+   "feature": "Correntes e névoa: controle de espaço em médio alcance."
+  }
+ ],
+ "locked_slots": 1
+}

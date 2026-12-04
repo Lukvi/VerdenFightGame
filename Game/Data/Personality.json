@@ -1,0 +1,222 @@
+{
+ "_nota": "Falas de personalidade: ADAPTAÇÃO [A] criadas para o jogo, ancoradas nas frases e traços já em Roster.json/IntroLines.json; não são canon. Dublagem: coloque arquivos em res://Audio/Voice/<personagem>/<evento>_<n>.ogg (n a partir de 0); sem arquivo, só a legenda aparece.",
+ "provenance": "A",
+ "lines": {
+  "trinity": {
+   "taunt": [
+    "Já vi o seu próximo passo.",
+    "Pode tentar de novo. Eu espero.",
+    "A água não tem pressa."
+   ],
+   "low_hp": [
+    "Ainda enxergo o próximo golpe.",
+    "Respire... leia... responda."
+   ],
+   "ult": [
+    "Veja o que vem depois!",
+    "Lumina, agora!"
+   ],
+   "dodge": [
+    "Previsível.",
+    "Eu vi."
+   ],
+   "combo": [
+    "Sem brechas!",
+    "Cada golpe, uma leitura."
+   ],
+   "round_win": [
+    "Um a menos entre mim e a vitória.",
+    "Lido e vencido."
+   ]
+  },
+  "dan": {
+   "taunt": [
+    "Anotando... isso foi fraco.",
+    "Mais um teste de campo!",
+    "Quer ver o protótipo de perto?"
+   ],
+   "low_hp": [
+    "Ei, isso estava fora da especificação!",
+    "Ainda aguento mais um ajuste."
+   ],
+   "ult": [
+    "Teste final!",
+    "Carga máxima!"
+   ],
+   "dodge": [
+    "Margem de erro: zero.",
+    "As asas servem pra isso!"
+   ],
+   "combo": [
+    "Sequência aprovada!",
+    "Punho, punho, dardo!"
+   ],
+   "round_win": [
+    "Dados coletados.",
+    "Funcionou de primeira. Quase."
+   ]
+  },
+  "marie": {
+   "taunt": [
+    "A névoa já escolheu por você.",
+    "Fique parado. Vai doer menos.",
+    "Não adianta procurar."
+   ],
+   "low_hp": [
+    "Ainda... não terminei.",
+    "A névoa não esquece."
+   ],
+   "ult": [
+    "Some na névoa.",
+    "Dagnus, agora."
+   ],
+   "dodge": [
+    "Você acertou o ar.",
+    "Tarde demais."
+   ],
+   "combo": [
+    "Sem espaço para respirar.",
+    "Cada golpe, um passo para dentro."
+   ],
+   "round_win": [
+    "Foi necessário.",
+    "Um passo mais perto."
+   ]
+  },
+  "lena": {
+   "taunt": [
+    "Respire. Tudo fica mais lento.",
+    "Você tem pressa demais.",
+    "Calma. Eu espero."
+   ],
+   "low_hp": [
+    "Foco... só o instante certo.",
+    "Ainda enxergo o caminho."
+   ],
+   "ult": [
+    "Agora, no instante certo!",
+    "Chi, comigo!"
+   ],
+   "dodge": [
+    "Lento demais.",
+    "Eu vi o instante."
+   ],
+   "combo": [
+    "Um feixe após o outro!",
+    "Fluindo!"
+   ],
+   "round_win": [
+    "Só precisei do instante certo.",
+    "Respire. Acabou."
+   ]
+  },
+  "hethepheres": {
+   "taunt": [
+    "Um passo em falso e a lâmina responde.",
+    "Venha. A guarda está firme.",
+    "Paciência é parte do dever."
+   ],
+   "low_hp": [
+    "A espada ainda cumpre seu dever.",
+    "Não recuo."
+   ],
+   "ult": [
+    "Em nome do dever!",
+    "A Virtuosa responde!"
+   ],
+   "dodge": [
+    "Calculado.",
+    "Previsto."
+   ],
+   "combo": [
+    "Cortes medidos.",
+    "Sem desperdício."
+   ],
+   "round_win": [
+    "Dever cumprido.",
+    "Firmeza vence."
+   ]
+  },
+  "caesar": {
+   "taunt": [
+    "Eu juro que tô tentando não tremer!",
+    "Será que eu tô fazendo certo?",
+    "Capitã, tá vendo isso?!"
+   ],
+   "low_hp": [
+    "Calma, calma, eu consigo!",
+    "Ainda não! Ainda dá!"
+   ],
+   "ult": [
+    "Vai, Lumina!",
+    "É agora ou nunca!"
+   ],
+   "dodge": [
+    "Ufa! Consegui!",
+    "Essa foi por pouco!"
+   ],
+   "combo": [
+    "Tô conseguindo?!",
+    "Olha só isso!"
+   ],
+   "round_win": [
+    "Eu... eu consegui?!",
+    "Um round! Um round inteiro!"
+   ]
+  },
+  "razor": {
+   "taunt": [
+    "Está tremendo, garoto?",
+    "O nada não sente medo.",
+    "Ji e Kan já te encontraram."
+   ],
+   "low_hp": [
+    "Ainda... não é o fim.",
+    "O nada me abraça, não me vence."
+   ],
+   "ult": [
+    "Contemple o nada.",
+    "As sombras se fecham."
+   ],
+   "dodge": [
+    "Marionete desajeitada.",
+    "Você dança mal."
+   ],
+   "combo": [
+    "Quebre... e quebre.",
+    "Sem ilusões."
+   ],
+   "round_win": [
+    "O nada é a única verdade.",
+    "Mais um fio cortado."
+   ]
+  },
+  "penelope": {
+   "taunt": [
+    "Sempre pronta!",
+    "Por Nagdaar, eu não recuo.",
+    "Vem, se tem coragem!"
+   ],
+   "low_hp": [
+    "Por Nagdaar... ainda não!",
+    "Não vou cair aqui."
+   ],
+   "ult": [
+    "Por Nagdaar!",
+    "Correntes, agora!"
+   ],
+   "dodge": [
+    "Nem perto.",
+    "Previ isso."
+   ],
+   "combo": [
+    "Sem soltar!",
+    "Por todos nós!"
+   ],
+   "round_win": [
+    "Por Darius.",
+    "Um passo mais perto do futuro."
+   ]
+  }
+ }
+}

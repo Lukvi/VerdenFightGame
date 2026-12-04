@@ -1,0 +1,271 @@
+{
+ "_nota": "Ecos de Verden: batalhas que aconteceram nos livros. Cada campo tem proveniência: C = canônico (cena do livro, com referência), A = adaptação de jogo (mecânica para jogar a cena), P = pendente de definição pelo autor. Não acrescente acontecimentos, falas ou habilidades como canônicos sem fonte.",
+ "echoes": [
+  {
+   "id": "camara_areia",
+   "title": "O Incidente da Câmara de Areia",
+   "subtitle": "Marie × Trinity",
+   "source": "Prelúdio & Agouro, cap. 14 (a luta) e cap. 15 (o desfecho, visto por Dan)",
+   "fighters": [
+    "marie",
+    "trinity"
+   ],
+   "canonical_winner": "marie",
+   "arena": "camara_areia",
+   "place": "Beco ao lado da Câmara de Areia · Distrito Real de Flerin",
+   "time": "Fim de tarde, logo após a assembleia",
+   "context": [
+    {
+     "text": "A assembleia terminou. Trinity deixa o salão da grande Câmara de Areia aliviada, com o dever cumprido, e ouve passos e ruídos metálicos vindos do beco ao lado.",
+     "tag": "C"
+    },
+    {
+     "text": "Quem a espera é Marie, uma antiga amiga, acompanhada de Gabe. Ela soube de uma expedição marítima feita por Jord que não teve um bom fim e quer saber o que Trinity sabe.",
+     "tag": "C"
+    },
+    {
+     "text": "Apenas Trinity, Konge e os marinheiros conheciam a expedição, registrada por um marinheiro que já estava morto.",
+     "tag": "C"
+    }
+   ],
+   "intro_dialogue": [
+    {
+     "who": "marie",
+     "text": "É assim que se cumprimenta uma antiga amiga?",
+     "tag": "C"
+    },
+    {
+     "who": "trinity",
+     "text": "Marie? O que você está fazendo aqui?",
+     "tag": "C"
+    },
+    {
+     "who": "marie",
+     "text": "Eu ainda não sou procurada em Flerin. Posso vir para cá quando quiser.",
+     "tag": "C"
+    },
+    {
+     "who": "trinity",
+     "text": "Mas… o que você quer?",
+     "tag": "C"
+    },
+    {
+     "who": "marie",
+     "text": "Ouvi dizer sobre uma expedição marítima feita por Jord. Uma expedição que não teve um bom fim.",
+     "tag": "C"
+    },
+    {
+     "who": "trinity",
+     "text": "Isso… isso é confidencial, Marie.",
+     "tag": "C"
+    },
+    {
+     "who": "marie",
+     "text": "Você vai me dizer, seja por bem ou por mal.",
+     "tag": "C"
+    },
+    {
+     "who": "trinity",
+     "text": "Não me obrigue a fazer isso.",
+     "tag": "C"
+    },
+    {
+     "who": "marie",
+     "text": "Eu digo o mesmo. Gabe, deixe isso entre nós.",
+     "tag": "C"
+    }
+   ],
+   "conditions": [
+    {
+     "text": "Cenário: o beco de adobe ao lado da Câmara de Areia, ao fim da tarde. A parede dos fundos pode ceder.",
+     "tag": "C"
+    },
+    {
+     "text": "Marie luta com a névoa carmesim (esfera, barreira, feixes e lâmina de névoa); Trinity, com a espada.",
+     "tag": "C"
+    },
+    {
+     "text": "Gabe assiste sem intervir ('deixe isso entre nós'). Ele não tem modelo no jogo e não aparece em cena.",
+     "tag": "C"
+    },
+    {
+     "text": "A espada de Trinity neste momento é a antiga (a Lumina só lhe é dada depois). O modelo da espada antiga ainda precisa ser definido: usa-se o modelo atual como provisório.",
+     "tag": "P"
+    },
+    {
+     "text": "A espada se parte quando Trinity chega a 70% da vida. Nesse ponto ela passa a lutar de punhos e golpes de corpo (dano -30%). O limiar de vida é uma adaptação de jogo.",
+     "tag": "A"
+    },
+    {
+     "text": "Histórico: se Marie chegar à vida mínima, o Eco se recompõe e a cena segue como aconteceu. Nenhum dos dois pode vencer de forma diferente da história.",
+     "tag": "A"
+    }
+   ],
+   "beats": [
+    {
+     "id": "sword",
+     "title": "A ESPADA SE PARTE",
+     "at": {
+      "fighter": "trinity",
+      "hp_below": 0.7,
+      "or_frames": 1500
+     },
+     "note": "[C] A névoa envolve a mão e a arma de Trinity, a lâmina vibra e se parte em duas.",
+     "lines": [
+      {
+       "who": "trinity",
+       "text": "O que você… O que você fez?",
+       "tag": "C"
+      },
+      {
+       "who": "marie",
+       "text": "Você parece estar surpresa. Não há razão para isso. A magia tem suas peculiaridades.",
+       "tag": "C"
+      }
+     ]
+    },
+    {
+     "id": "pin",
+     "title": "A NÉVOA A PRENDE NA PAREDE",
+     "at": {
+      "fighter": "trinity",
+      "hp_below": 0.3,
+      "or_frames": 1500
+     },
+     "note": "[C] A névoa a mantém pendurada na parede; Marie rasga a bolsa e lê a carta da expedição.",
+     "lines": [
+      {
+       "who": "trinity",
+       "text": "Me devolve isso! Por favor, me devolve!",
+       "tag": "C"
+      },
+      {
+       "who": "marie",
+       "text": "Interessante…",
+       "tag": "C"
+      },
+      {
+       "who": "trinity",
+       "text": "Não… não faça isso.",
+       "tag": "C"
+      },
+      {
+       "who": "marie",
+       "text": "Chegamos à ilha conhecida como Karamarraw por volta das dez horas do último domingo…",
+       "tag": "C"
+      },
+      {
+       "who": "trinity",
+       "text": "Não… não vá.",
+       "tag": "C"
+      },
+      {
+       "who": "marie",
+       "text": "Você vai entender um dia, Trinny.",
+       "tag": "C"
+      }
+     ]
+    },
+    {
+     "id": "final",
+     "title": "O SOCO DE NÉVOA",
+     "at": {
+      "after": "pin"
+     },
+     "note": "[C] Marie envolve o braço em névoa e golpeia o tórax de Trinity; a parede se parte e Trinity é arremessada através dela.",
+     "lines": []
+    }
+   ],
+   "objectives": {
+    "marie": {
+     "marcos": [
+      {
+       "text": "A espada de Trinity se parte",
+       "check": "beat:sword",
+       "tag": "C"
+      },
+      {
+       "text": "Trinity é presa na parede pela névoa",
+       "check": "beat:pin",
+       "tag": "C"
+      },
+      {
+       "text": "O soco de névoa rompe a parede",
+       "check": "beat:final",
+       "tag": "C"
+      }
+     ],
+     "feitos": [
+      {
+       "text": "Cause 400 de dano a Trinity",
+       "check": "dmg_dealt:marie:400",
+       "tag": "A"
+      },
+      {
+       "text": "Vença sem cair no chão",
+       "check": "no_down:marie",
+       "tag": "A"
+      }
+     ]
+    },
+    "trinity": {
+     "marcos": [
+      {
+       "text": "A espada se parte (acontece no eco)",
+       "check": "beat:sword",
+       "tag": "C"
+      },
+      {
+       "text": "Presa na parede pela névoa (acontece no eco)",
+       "check": "beat:pin",
+       "tag": "C"
+      },
+      {
+       "text": "Atravessa a parede (acontece no eco)",
+       "check": "beat:final",
+       "tag": "C"
+      }
+     ],
+     "feitos": [
+      {
+       "text": "Levante-se 3 vezes depois de derrubada",
+       "check": "getups:trinity:3",
+       "tag": "A"
+      },
+      {
+       "text": "Cause 250 de dano a Marie",
+       "check": "dmg_dealt:trinity:250",
+       "tag": "A"
+      }
+     ]
+    }
+   },
+   "ending": {
+    "canon": {
+     "title": "O ECO SE CUMPRE",
+     "text": "Marie rasga a bolsa de Trinity, lê a carta sobre a expedição a Karamarraw e a guarda na cintura. Um soco envolto em névoa rompe a parede da câmara. Marie e Gabe fogem. Pouco depois, Dan encontra Trinity desacordada, ferida, mas viva (cap. 15).",
+     "tag": "C"
+    },
+    "recompoe": {
+     "title": "O ECO SE RECOMPÔS",
+     "text": "Nesta lembrança, o resultado não muda: Marie ainda toma a carta e rompe a parede. Para outro desfecho, escolha REALIDADE ALTERNATIVA.",
+     "tag": "A"
+    },
+    "alt": {
+     "title": "REALIDADE ALTERNATIVA",
+     "text": "O resultado desta luta foi alterado e não faz parte dos acontecimentos de Verden. O que acontece depois nesta linha ainda precisa ser definido.",
+     "tag": "P"
+    }
+   },
+   "rules": {
+    "_tag": "A",
+    "floor": {
+     "marie": 0.1,
+     "trinity": 0.06
+    },
+    "sword_dmg_mult": 0.7,
+    "nota": "Regras de jogo para reproduzir a cena sem alterar o que aconteceu: ninguém cai abaixo do piso de vida no modo histórico; se o jogador não conduzir a luta, o Eco avança por tempo (or_frames)."
+   }
+  }
+ ]
+}

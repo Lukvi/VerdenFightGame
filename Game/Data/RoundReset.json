@@ -1,0 +1,93 @@
+{
+ "_nota": "Transição entre rounds por lutador [A]: tempos em quadros (60/s), multiplicadores sobre a velocidade normal de caminhada. Só usa clipes/estados já existentes.",
+ "chars": {
+  "trinity": {
+   "getup_delay": 20,
+   "getup_frames": 62,
+   "tired_pause": 10,
+   "win_pause": 14,
+   "walk_mult": 1.0,
+   "win_walk_mult": 0.9,
+   "prep": "intro_0",
+   "prep_frames": 56,
+   "nota": "calma e precisa: levanta sem pressa, recua em passo medido"
+  },
+  "dan": {
+   "getup_delay": 6,
+   "getup_frames": 44,
+   "tired_pause": 0,
+   "win_pause": 4,
+   "walk_mult": 1.25,
+   "win_walk_mult": 1.1,
+   "prep": "intro_0",
+   "prep_frames": 44,
+   "nota": "enérgico: levanta de um salto e volta quase correndo"
+  },
+  "marie": {
+   "getup_delay": 16,
+   "getup_frames": 56,
+   "tired_pause": 12,
+   "win_pause": 10,
+   "walk_mult": 1.0,
+   "win_walk_mult": 0.95,
+   "prep": "intro_1",
+   "prep_frames": 52,
+   "nota": "contida: levanta firme, volta em silêncio"
+  },
+  "lena": {
+   "getup_delay": 28,
+   "getup_frames": 66,
+   "tired_pause": 28,
+   "win_pause": 16,
+   "walk_mult": 0.9,
+   "win_walk_mult": 0.9,
+   "prep": "intro_0",
+   "prep_frames": 60,
+   "nota": "respira antes de agir: pausa maior ao se recompor"
+  },
+  "hethepheres": {
+   "getup_delay": 30,
+   "getup_frames": 70,
+   "tired_pause": 8,
+   "win_pause": 24,
+   "walk_mult": 0.95,
+   "win_walk_mult": 0.8,
+   "prep": "intro_0",
+   "prep_frames": 56,
+   "nota": "orgulhoso: levanta com dignidade; o vencedor recua devagar"
+  },
+  "caesar": {
+   "getup_delay": 38,
+   "getup_frames": 74,
+   "tired_pause": 20,
+   "win_pause": 8,
+   "walk_mult": 1.1,
+   "win_walk_mult": 1.15,
+   "prep": "intro_1",
+   "prep_frames": 50,
+   "nota": "nervoso: demora a levantar e volta apressado"
+  },
+  "razor": {
+   "getup_delay": 24,
+   "getup_frames": 64,
+   "tired_pause": 30,
+   "win_pause": 30,
+   "walk_mult": 0.8,
+   "win_walk_mult": 0.75,
+   "prep": "intro_1",
+   "prep_frames": 60,
+   "nota": "ameaçador: lento e deliberado"
+  },
+  "penelope": {
+   "getup_delay": 10,
+   "getup_frames": 48,
+   "tired_pause": 4,
+   "win_pause": 6,
+   "walk_mult": 1.15,
+   "win_walk_mult": 1.05,
+   "prep": "intro_1",
+   "prep_frames": 48,
+   "nota": "determinada: levanta rápido e volta decidida"
+  }
+ }
+}

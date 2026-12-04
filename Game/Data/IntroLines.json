@@ -1,0 +1,61 @@
+{
+ "_nota": "Falas de confronto: ADAPTAÇÃO [A] criadas para o jogo; só citam traços de combate já descritos no roster, sem criar canon.",
+ "vs": {
+  "trinity": {
+   "dan": "Suas asas são rápidas. Meu olhar, mais.",
+   "marie": "A névoa esconde o corpo, não a intenção.",
+   "lena": "Chi e água... veremos quem flui melhor.",
+   "hethepheres": "Uma lâmina que julga. A minha só responde.",
+   "caesar": "Pronto para o treino na praia, Caesar? Vê se não cai na areia!",
+   "razor": "Isso termina aqui, Razor! Você não vai colocar as mãos no Vestígio!",
+   "penelope": "Pronta para mostrar a força da Aliança, Penélope?"
+  },
+  "dan": {
+   "trinity": "Leia isto: três dardos e um soco.",
+   "marie": "Névoa? Meus protótipos adoram testar no escuro.",
+   "lena": "Magia contra engenharia. Anote o resultado.",
+   "hethepheres": "Grandalhão. Ótimo teste de alcance para meus punhos."
+  },
+  "marie": {
+   "trinity": "Você enxerga o golpe. Não o que vem depois dele.",
+   "dan": "Voe quanto quiser. A névoa também sobe.",
+   "lena": "Tão serena... Dagnus gosta de perguntar o que há por baixo.",
+   "hethepheres": "Tão alto. Vai cair com mais estrondo.",
+   "razor": "Eu descobri todas as suas mentiras, Razor... Você vai pagar pelo Gabe e pelos Aldiva!",
+   "penelope": "Você ainda acha que eu matei o Darius, Penélope?"
+  },
+  "lena": {
+   "trinity": "Respire comigo. Até a sua água segue o chi.",
+   "dan": "Máquinas não respiram. Eu mostro como se faz.",
+   "marie": "A névoa pesa. Deixe que eu a dissipe.",
+   "hethepheres": "Sua espada é pesada. A calma, mais."
+  },
+  "hethepheres": {
+   "trinity": "Mostre a sua leitura. A lâmina decide o resto.",
+   "dan": "Asas de ferro. Veremos se suportam o dever.",
+   "marie": "Névoa não apaga uma sentença.",
+   "lena": "Convicção contra calma. Levante a varinha.",
+   "caesar": "Ainda tremendo de frio sob meu manto, garoto? Mantenha a postura!",
+   "razor": "Se quiser me parar, terá que me matar!"
+  },
+  "caesar": {
+   "trinity": "Capitã! Eu juro que tô tentando não tremer desta vez!",
+   "hethepheres": "Marechal! Você é assustador, mas não vou te deixar lutando sozinho!",
+   "penelope": "Ei! Pelo menos essa marca no meu braço ficou estilosa, tá?!",
+   "razor": "Você é um monstro... mas meus amigos me ensinaram a encarar o medo!"
+  },
+  "penelope": {
+   "caesar": "Não sabia que tinha virado meu guarda pessoal, Caesar... Mas vê se não engasga com a água!",
+   "marie": "Eu vi a verdade no plano astral, Marie... Eu sei a dor que você carrega, mas não vou deixar que ela destrua Verden.",
+   "razor": "Você é um monstro, Razor! Por meu pai e por Nagdaar, eu vou te parar!",
+   "trinity": "Sempre pronta, Trinity! Mas me conta... o que é que tem entre você e o Príncipe Dan afinal?"
+  },
+  "razor": {
+   "caesar": "Está tremendo, garoto? Sabe qual é o som de um crânio se partindo?",
+   "marie": "Uma mente quebrada é muito mais manipulável, não acha, Marie?",
+   "trinity": "Impressionante... Conseguiu fugir de mim pela segunda vez, capitã.",
+   "hethepheres": "Quebrar sua coluna não foi o bastante, marechal?",
+   "penelope": "A filha do conselheiro... Que tal ver seu desespero derreter como fiz com Darius?"
+  }
+ }
+}

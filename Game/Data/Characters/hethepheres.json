@@ -1,0 +1,618 @@
+{
+  "id": "hethepheres",
+  "name": "Hethephéres",
+  "origin": "Marechal [C]; espadachim com a espada A Virtuosa [C] (Runa da Fúria e Runa de Absorção são poderes da ESPADA [C], não magia dele); resistência alta mas ferido com frequência [C]; bengala em uma cena [C], não é arma. Estocada própria e cortes diagonais frequentes NÃO são marcas dele no livro (2 passagens): estocada = ADAPTAÇÃO flagrada [?]. Números: CRIAÇÃO ORIGINAL.",
+  "archetype": "Espadachim de alcance e contra-ataque: guarda, runas e punição",
+  "max_hp": 1000,
+  "walk_speed": 0.036,
+  "jump_vy": 0.19,
+  "jump_vx": 0.04,
+  "moves": {
+    "light": {
+      "startup": 6,
+      "active": 3,
+      "recovery": 10,
+      "damage": 40,
+      "hitstun": 17,
+      "blockstun": 12,
+      "range": 1.5,
+      "height": "mid",
+      "knockback": 0.06,
+      "meter": 4.84,
+      "cancels": [
+        "heavy",
+        "low",
+        "medium",
+        "special"
+      ],
+      "dir_cancel": true
+    },
+    "medium": {
+      "startup": 9,
+      "active": 3,
+      "recovery": 15,
+      "damage": 66,
+      "hitstun": 20,
+      "blockstun": 14,
+      "range": 1.7,
+      "height": "mid",
+      "knockback": 0.09,
+      "meter": 7.26,
+      "cancels": [
+        "heavy",
+        "special"
+      ],
+      "adv": {
+        "from": 5,
+        "to": 9,
+        "vx": 0.025
+      },
+      "dir_cancel": true
+    },
+    "heavy": {
+      "startup": 15,
+      "active": 4,
+      "recovery": 24,
+      "damage": 118,
+      "hitstun": 25,
+      "blockstun": 17,
+      "range": 1.8,
+      "height": "mid",
+      "knockback": 0.14,
+      "meter": 12.98,
+      "cancels": [
+        "special"
+      ],
+      "dir_cancel": true
+    },
+    "low": {
+      "startup": 8,
+      "active": 3,
+      "recovery": 11,
+      "damage": 40,
+      "hitstun": 15,
+      "blockstun": 11,
+      "range": 1.4,
+      "height": "low",
+      "knockback": 0.04,
+      "meter": 4.4,
+      "cancels": [
+        "heavy",
+        "low_m",
+        "special"
+      ]
+    },
+    "low_m": {
+      "startup": 10,
+      "active": 3,
+      "recovery": 16,
+      "damage": 58,
+      "hitstun": 18,
+      "blockstun": 13,
+      "range": 1.6,
+      "height": "low",
+      "knockback": 0.06,
+      "meter": 6.38,
+      "cancels": [
+        "special"
+      ]
+    },
+    "air": {
+      "startup": 7,
+      "active": 6,
+      "recovery": 7,
+      "damage": 70,
+      "hitstun": 21,
+      "blockstun": 15,
+      "range": 1.4,
+      "height": "overhead",
+      "knockback": 0.09,
+      "meter": 7.7,
+      "cancels": [
+        "air_m",
+        "air_h"
+      ],
+      "reach_y": 1.9,
+      "air_move": true
+    },
+    "grab": {
+      "startup": 8,
+      "active": 2,
+      "recovery": 27,
+      "damage": 110,
+      "hitstun": 30,
+      "blockstun": 0,
+      "range": 0.9,
+      "height": "grab",
+      "knockback": 0.2,
+      "meter": 12.1,
+      "cancels": []
+    },
+    "sp_diag": {
+      "startup": 13,
+      "active": 3,
+      "recovery": 22,
+      "damage": 88,
+      "hitstun": 23,
+      "blockstun": 15,
+      "range": 1.9,
+      "height": "mid",
+      "knockback": 0.13,
+      "meter": 9.68,
+      "cancels": [],
+      "adv": {
+        "from": 8,
+        "to": 15,
+        "vx": 0.04
+      }
+    },
+    "sp_thrust": {
+      "startup": 11,
+      "active": 3,
+      "recovery": 22,
+      "damage": 72,
+      "hitstun": 21,
+      "blockstun": 15,
+      "range": 2.2,
+      "height": "mid",
+      "knockback": 0.12,
+      "meter": 7.92,
+      "cancels": [],
+      "adv": {
+        "from": 6,
+        "to": 13,
+        "vx": 0.11
+      }
+    },
+    "sp_guard": {
+      "startup": 3,
+      "active": 22,
+      "recovery": 16,
+      "damage": 0,
+      "hitstun": 0,
+      "blockstun": 0,
+      "range": 0.1,
+      "height": "mid",
+      "knockback": 0.0,
+      "meter": 0.0,
+      "cancels": [],
+      "no_hit": true,
+      "parry": [
+        3,
+        25
+      ],
+      "riposte": "sp_riposte_h"
+    },
+    "sp_riposte_h": {
+      "startup": 5,
+      "active": 3,
+      "recovery": 18,
+      "damage": 122,
+      "hitstun": 30,
+      "blockstun": 16,
+      "range": 2.0,
+      "height": "mid",
+      "knockback": 0.16,
+      "meter": 13.42,
+      "cancels": [],
+      "adv": {
+        "from": 2,
+        "to": 6,
+        "vx": 0.09
+      }
+    },
+    "sp_absorb": {
+      "startup": 3,
+      "active": 22,
+      "recovery": 18,
+      "damage": 0,
+      "hitstun": 0,
+      "blockstun": 0,
+      "range": 0.1,
+      "height": "mid",
+      "knockback": 0.0,
+      "meter": 0.0,
+      "cancels": [],
+      "no_hit": true,
+      "absorb": [
+        3,
+        24
+      ],
+      "absorb_gain": {
+        "runa": 20
+      }
+    },
+    "sp_air_cut": {
+      "startup": 5,
+      "active": 36,
+      "recovery": 10,
+      "damage": 76,
+      "hitstun": 23,
+      "blockstun": 16,
+      "range": 1.4,
+      "height": "overhead",
+      "knockback": 0.1,
+      "meter": 8.36,
+      "cancels": [],
+      "reach_y": 1.9,
+      "air_move": true,
+      "v_set": [
+        0.06,
+        -0.2
+      ]
+    },
+    "ult_h1": {
+      "startup": 6,
+      "active": 46,
+      "recovery": 26,
+      "damage": 0,
+      "hitstun": 0,
+      "blockstun": 0,
+      "range": 0.0,
+      "height": "mid",
+      "knockback": 0,
+      "meter": 0,
+      "unblockable": true,
+      "cost": {
+        "meter": 100
+      },
+      "cancels": [],
+      "counter_cine": [
+        6,
+        52
+      ],
+      "cinematic_counter": {
+        "id": "h1_runa",
+        "frames": 300,
+        "gap": 1.2,
+        "hits": [
+          {
+            "f": 36,
+            "dmg": 30,
+            "fx": "tear"
+          },
+          {
+            "f": 84,
+            "dmg": 36,
+            "fx": "shield"
+          },
+          {
+            "f": 132,
+            "dmg": 36,
+            "fx": "earth"
+          },
+          {
+            "f": 176,
+            "dmg": 36,
+            "fx": "armor"
+          },
+          {
+            "f": 230,
+            "dmg": 130,
+            "fx": "final"
+          }
+        ],
+        "end": {
+          "knock": 0.6,
+          "stun": 55,
+          "guard_break": 420
+        }
+      }
+    },
+    "ult_h2": {
+      "startup": 12,
+      "active": 3,
+      "recovery": 30,
+      "damage": 0,
+      "hitstun": 0,
+      "blockstun": 0,
+      "range": 2.4,
+      "height": "mid",
+      "knockback": 0,
+      "meter": 0,
+      "unblockable": true,
+      "cost": {
+        "meter": 100,
+        "runa": 40
+      },
+      "cancels": [],
+      "cinematic": {
+        "id": "h2_executa",
+        "frames": 310,
+        "gap": 1.3,
+        "hits": [
+          {
+            "f": 110,
+            "dmg": 40,
+            "fx": "read"
+          },
+          {
+            "f": 150,
+            "dmg": 40,
+            "fx": "read"
+          },
+          {
+            "f": 190,
+            "dmg": 40,
+            "fx": "read"
+          },
+          {
+            "f": 250,
+            "dmg": 80,
+            "fx": "final"
+          }
+        ],
+        "read": {
+          "per": 30
+        },
+        "end": {
+          "knock": 0.8,
+          "stun": 55
+        }
+      }
+    },
+    "ult_h3": {
+      "startup": 12,
+      "active": 3,
+      "recovery": 30,
+      "damage": 0,
+      "hitstun": 0,
+      "blockstun": 0,
+      "range": 2.6,
+      "height": "mid",
+      "knockback": 0,
+      "meter": 0,
+      "unblockable": true,
+      "cost": {
+        "meter": 100
+      },
+      "cancels": [],
+      "cinematic": {
+        "id": "h3_dever",
+        "frames": 400,
+        "gap": 1.3,
+        "hits": [
+          {
+            "f": 130,
+            "dmg": 40,
+            "fx": "cut"
+          },
+          {
+            "f": 170,
+            "dmg": 40,
+            "fx": "cut"
+          },
+          {
+            "f": 210,
+            "dmg": 40,
+            "fx": "cut"
+          },
+          {
+            "f": 340,
+            "dmg": 150,
+            "fx": "final"
+          }
+        ],
+        "end": {
+          "knock": 1.0,
+          "stun": 60
+        },
+        "blood": {
+          "cost": 0,
+          "scale": 1.0
+        }
+      },
+      "armor": [
+        1,
+        16
+      ]
+    },
+    "fin_h1": {
+      "startup": 12,
+      "active": 3,
+      "recovery": 30,
+      "damage": 0,
+      "hitstun": 0,
+      "blockstun": 0,
+      "range": 3.0,
+      "height": "mid",
+      "knockback": 0,
+      "meter": 0,
+      "unblockable": true,
+      "cost": {
+        "meter": 100
+      },
+      "cancels": [],
+      "cinematic": {
+        "id": "h4_esmagadora",
+        "frames": 340,
+        "gap": 1.3,
+        "hits": [
+          {
+            "f": 110,
+            "dmg": 0,
+            "fx": "crush"
+          },
+          {
+            "f": 190,
+            "dmg": 0,
+            "fx": "crush"
+          },
+          {
+            "f": 300,
+            "dmg": 0,
+            "fx": "final"
+          }
+        ],
+        "end": {
+          "knock": 0.1,
+          "stun": 40
+        }
+      },
+      "line": "Virtude Esmagadora",
+      "finisher": true
+    },
+    "fin_h2": {
+      "startup": 12,
+      "active": 3,
+      "recovery": 30,
+      "damage": 0,
+      "hitstun": 0,
+      "blockstun": 0,
+      "range": 3.0,
+      "height": "mid",
+      "knockback": 0,
+      "meter": 0,
+      "unblockable": true,
+      "cost": {
+        "meter": 100
+      },
+      "cancels": [],
+      "cinematic": {
+        "id": "h5_dever",
+        "frames": 340,
+        "gap": 1.3,
+        "hits": [
+          {
+            "f": 100,
+            "dmg": 0,
+            "fx": "rune"
+          },
+          {
+            "f": 160,
+            "dmg": 0,
+            "fx": "rune"
+          },
+          {
+            "f": 220,
+            "dmg": 0,
+            "fx": "rune"
+          },
+          {
+            "f": 295,
+            "dmg": 0,
+            "fx": "final"
+          }
+        ],
+        "end": {
+          "knock": 0.1,
+          "stun": 40
+        }
+      },
+      "line": "Dever Cumprido",
+      "finisher": true
+    },
+    "air_m": {
+      "startup": 9,
+      "active": 5,
+      "recovery": 10,
+      "damage": 91,
+      "hitstun": 23,
+      "blockstun": 15,
+      "range": 1.5499999999999998,
+      "height": "overhead",
+      "knockback": 0.1,
+      "meter": 7.7,
+      "reach_y": 2.5,
+      "air_move": true,
+      "cancels": [
+        "air_m",
+        "air_h"
+      ]
+    },
+    "air_h": {
+      "startup": 14,
+      "active": 4,
+      "recovery": 15,
+      "damage": 133,
+      "hitstun": 26,
+      "blockstun": 18,
+      "range": 1.5,
+      "height": "overhead",
+      "knockback": 0.06,
+      "meter": 7.7,
+      "reach_y": 2.5,
+      "air_move": true,
+      "spike": true,
+      "cancels": []
+    },
+    "fwd_m": {
+      "startup": 13,
+      "active": 3,
+      "recovery": 18,
+      "damage": 73,
+      "hitstun": 21,
+      "blockstun": 14,
+      "range": 1.8499999999999999,
+      "height": "overhead",
+      "knockback": 0.09,
+      "meter": 7.26,
+      "adv": {
+        "vx": 0.05,
+        "from": 1,
+        "to": 13
+      },
+      "cancels": [
+        "special"
+      ]
+    },
+    "fwd_h": {
+      "startup": 13,
+      "active": 4,
+      "recovery": 22,
+      "damage": 100,
+      "hitstun": 29,
+      "blockstun": 17,
+      "range": 1.8,
+      "height": "mid",
+      "knockback": 0.04,
+      "meter": 12.98,
+      "juggle": true,
+      "jump_cancel": true,
+      "cancels": [
+        "special"
+      ],
+      "launch": 0.2
+    },
+    "sweep": {
+      "startup": 13,
+      "active": 4,
+      "recovery": 24,
+      "damage": 87,
+      "hitstun": 24,
+      "blockstun": 13,
+      "range": 1.7000000000000002,
+      "height": "low",
+      "knockback": 0.1,
+      "meter": 6.38,
+      "kd": true,
+      "cancels": []
+    }
+  },
+  "style": "sword_heavy",
+  "specials": {
+    "neutral": "sp_diag",
+    "fwd": "sp_thrust",
+    "back": "sp_guard",
+    "down": "sp_absorb",
+    "air": "sp_air_cut"
+  },
+  "ults": {
+    "neutral": "ult_h1",
+    "fwd": "ult_h2",
+    "down": "ult_h3"
+  },
+  "resources": {
+    "runa": {
+      "max": 100,
+      "start": 40,
+      "regen": 0.025
+    }
+  },
+  "combo_notes": "Rotas: normais cancelam em especiais por direção (dir_cancel); lançadores/pesados com jump_cancel (cima após acertar) para combos aéreos. [O] criação original.",
+  "finishers": {
+    "neutral": "fin_h1",
+    "down": "fin_h2"
+  },
+  "finisher_kind": "BRUTALITY"
+}

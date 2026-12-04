@@ -1,0 +1,35 @@
+{
+ "_nota": "Modificadores de partida: valores aplicados aos dois lutadores no início de cada round (Game/Combat/Mutators.gd).",
+ "mutators": [
+  {
+   "id": "titan",
+   "name": "Titãs",
+   "desc": "Os dois lutadores têm 50% mais vida.",
+   "hp_mult": 1.5
+  },
+  {
+   "id": "glass",
+   "name": "Vidro",
+   "desc": "Todo golpe causa 80% a mais de dano.",
+   "dmg_mult": 1.8
+  },
+  {
+   "id": "vampire",
+   "name": "Sede de Sangue",
+   "desc": "Quem acerta recupera 20% do dano causado.",
+   "lifesteal": 0.2
+  },
+  {
+   "id": "ultfree",
+   "name": "Ultimate Livre",
+   "desc": "Os dois começam cada round com o medidor cheio.",
+   "meter_start": 100
+  },
+  {
+   "id": "reflex",
+   "name": "Reflexos",
+   "desc": "A janela da esquiva perfeita dobra.",
+   "perfect_win": 18
+  }
+ ]
+}

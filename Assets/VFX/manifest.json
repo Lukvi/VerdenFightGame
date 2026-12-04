@@ -1,0 +1,275 @@
+{
+ "flipbooks": {
+  "big_hit": {
+   "file": "flipbooks/big_hit.png",
+   "cols": 6,
+   "rows": 5,
+   "frames": 30
+  },
+  "impact_white": {
+   "file": "flipbooks/impact_white.png",
+   "cols": 6,
+   "rows": 4,
+   "frames": 24
+  },
+  "explosion": {
+   "file": "flipbooks/explosion.png",
+   "cols": 6,
+   "rows": 5,
+   "frames": 30
+  },
+  "charge": {
+   "file": "flipbooks/charge.png",
+   "cols": 7,
+   "rows": 6,
+   "frames": 42
+  },
+  "electric_ring": {
+   "file": "flipbooks/electric_ring.png",
+   "cols": 6,
+   "rows": 5,
+   "frames": 30
+  },
+  "star_explosion": {
+   "file": "flipbooks/star_explosion.png",
+   "cols": 6,
+   "rows": 5,
+   "frames": 30
+  },
+  "vortex": {
+   "file": "flipbooks/vortex.png",
+   "cols": 6,
+   "rows": 5,
+   "frames": 30
+  },
+  "wavy_blue": {
+   "file": "flipbooks/wavy_blue.png",
+   "cols": 6,
+   "rows": 5,
+   "frames": 30
+  },
+  "fire_ring": {
+   "file": "flipbooks/fire_ring.png",
+   "cols": 6,
+   "rows": 5,
+   "frames": 30
+  },
+  "lightstreaks": {
+   "file": "flipbooks/lightstreaks.png",
+   "cols": 6,
+   "rows": 5,
+   "frames": 30
+  },
+  "fire_point": {
+   "file": "flipbooks/fire_point.png",
+   "cols": 6,
+   "rows": 5,
+   "frames": 30
+  },
+  "dithered_fire": {
+   "file": "flipbooks/dithered_fire.png",
+   "cols": 6,
+   "rows": 5,
+   "frames": 30
+  },
+  "explosion_smoke_01": {
+   "file": "flipbooks/explosion_smoke_01.png",
+   "cols": 8,
+   "rows": 8,
+   "frames": 64
+  },
+  "wispy_smoke_01": {
+   "file": "flipbooks/wispy_smoke_01.png",
+   "cols": 8,
+   "rows": 8,
+   "frames": 64
+  }
+ },
+ "slash": {
+  "gold_1": {
+   "file": "slash/gold_1.png",
+   "cols": 6,
+   "rows": 1,
+   "cell": [
+    126,
+    150
+   ]
+  },
+  "gold_2": {
+   "file": "slash/gold_2.png",
+   "cols": 6,
+   "rows": 1,
+   "cell": [
+    126,
+    150
+   ]
+  },
+  "gold_3": {
+   "file": "slash/gold_3.png",
+   "cols": 6,
+   "rows": 1,
+   "cell": [
+    126,
+    150
+   ]
+  },
+  "gold_4": {
+   "file": "slash/gold_4.png",
+   "cols": 6,
+   "rows": 1,
+   "cell": [
+    126,
+    150
+   ]
+  },
+  "gold_5": {
+   "file": "slash/gold_5.png",
+   "cols": 6,
+   "rows": 1,
+   "cell": [
+    126,
+    150
+   ]
+  },
+  "blue_1": {
+   "file": "slash/blue_1.png",
+   "cols": 6,
+   "rows": 1,
+   "cell": [
+    126,
+    150
+   ]
+  },
+  "blue_2": {
+   "file": "slash/blue_2.png",
+   "cols": 6,
+   "rows": 1,
+   "cell": [
+    126,
+    150
+   ]
+  },
+  "blue_3": {
+   "file": "slash/blue_3.png",
+   "cols": 6,
+   "rows": 1,
+   "cell": [
+    126,
+    150
+   ]
+  },
+  "blue_4": {
+   "file": "slash/blue_4.png",
+   "cols": 6,
+   "rows": 1,
+   "cell": [
+    126,
+    150
+   ]
+  },
+  "blue_5": {
+   "file": "slash/blue_5.png",
+   "cols": 6,
+   "rows": 1,
+   "cell": [
+    126,
+    150
+   ]
+  },
+  "orange_1": {
+   "file": "slash/orange_1.png",
+   "cols": 6,
+   "rows": 1,
+   "cell": [
+    126,
+    150
+   ]
+  },
+  "orange_2": {
+   "file": "slash/orange_2.png",
+   "cols": 6,
+   "rows": 1,
+   "cell": [
+    126,
+    150
+   ]
+  },
+  "orange_3": {
+   "file": "slash/orange_3.png",
+   "cols": 6,
+   "rows": 1,
+   "cell": [
+    126,
+    150
+   ]
+  },
+  "orange_4": {
+   "file": "slash/orange_4.png",
+   "cols": 6,
+   "rows": 1,
+   "cell": [
+    126,
+    150
+   ]
+  },
+  "orange_5": {
+   "file": "slash/orange_5.png",
+   "cols": 6,
+   "rows": 1,
+   "cell": [
+    126,
+    150
+   ]
+  }
+ },
+ "particles": [
+  "circle_05",
+  "flare_01",
+  "light_01",
+  "light_02",
+  "light_03",
+  "magic_01",
+  "magic_02",
+  "magic_03",
+  "magic_05",
+  "muzzle_01",
+  "muzzle_03",
+  "muzzle_05",
+  "smoke_01",
+  "smoke_03",
+  "smoke_07",
+  "smoke_08",
+  "spark_01",
+  "spark_03",
+  "spark_05",
+  "star_01",
+  "star_04",
+  "star_06",
+  "trace_01",
+  "trace_03",
+  "twirl_01",
+  "twirl_02",
+  "scorch_01",
+  "scorch_02",
+  "dirt_01",
+  "dirt_02",
+  "slash_01",
+  "slash_03",
+  "scratch_01",
+  "spotlight_02"
+ ],
+ "smoke": [
+  "whitepuff_00",
+  "whitepuff_01",
+  "whitepuff_02",
+  "whitepuff_03",
+  "whitepuff_04",
+  "whitepuff_05",
+  "whitepuff_06",
+  "whitepuff_07",
+  "whitepuff_08",
+  "whitepuff_09",
+  "whitepuff_10",
+  "whitepuff_11"
+ ]
+}

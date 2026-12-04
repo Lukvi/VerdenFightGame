@@ -1,0 +1,13 @@
+{
+ "_nota": "Trilhas por arena, personagem e situação de combate. Os valores são nomes de arquivos em Assets/Music (sem .mp3). Trilha ausente no disco é ignorada e cai para a próxima da prioridade: situação > personagem (do jogador 1) > arena > padrão. Hoje só existe fight_1.mp3; as demais entradas ficam vazias até as músicas originais serem fornecidas.",
+ "default": "fight",
+ "arenas": {},
+ "characters": {},
+ "situations": {"tense": "", "climax": "", "ult": "", "echo": ""},
+ "layers": {
+  "calm":   {"pitch": 1.0,   "db": 0.0},
+  "tense":  {"pitch": 1.015, "db": 1.0},
+  "climax": {"pitch": 1.035, "db": 2.0},
+  "ult":    {"pitch": 0.97,  "db": -9.0}
+ }
+}

@@ -1,0 +1,745 @@
+{
+  "id": "lena",
+  "name": "Lena",
+  "origin": "Princesa Lena de Mubarak, irmã de Dan [C]; varinha mágica e feitiços de luz (feixes, escudo, vinhas, levitação) [C]; domínio do chi (percepção desacelerada, esquiva, golpe com a ponta da varinha, exaustão) [C]. Adaga cerimonial é da seita e usada uma vez [C], não é arma dela. Alquimia: só uma fala [C]; sem golpe alquímico. Nomes e números: ADAPTAÇÃO/CRIAÇÃO ORIGINAL.",
+  "archetype": "Maga de chi: luz de varinha, esquiva e punição",
+  "max_hp": 900,
+  "walk_speed": 0.06,
+  "jump_vy": 0.215,
+  "jump_vx": 0.052,
+  "moves": {
+    "light": {
+      "startup": 4,
+      "active": 3,
+      "recovery": 8,
+      "damage": 32,
+      "hitstun": 14,
+      "blockstun": 10,
+      "range": 1.15,
+      "height": "mid",
+      "knockback": 0.04,
+      "meter": 3.52,
+      "cancels": [
+        "heavy",
+        "low",
+        "medium",
+        "special"
+      ],
+      "dir_cancel": true
+    },
+    "medium": {
+      "startup": 7,
+      "active": 3,
+      "recovery": 12,
+      "damage": 54,
+      "hitstun": 18,
+      "blockstun": 13,
+      "range": 1.35,
+      "height": "mid",
+      "knockback": 0.06,
+      "meter": 5.94,
+      "cancels": [
+        "heavy",
+        "special"
+      ],
+      "adv": {
+        "from": 3,
+        "to": 7,
+        "vx": 0.035
+      },
+      "dir_cancel": true
+    },
+    "heavy": {
+      "startup": 13,
+      "active": 4,
+      "recovery": 21,
+      "damage": 100,
+      "hitstun": 23,
+      "blockstun": 15,
+      "range": 1.5,
+      "height": "mid",
+      "knockback": 0.12,
+      "meter": 11.0,
+      "cancels": [
+        "special"
+      ],
+      "dir_cancel": true
+    },
+    "low": {
+      "startup": 6,
+      "active": 3,
+      "recovery": 10,
+      "damage": 30,
+      "hitstun": 13,
+      "blockstun": 10,
+      "range": 1.1,
+      "height": "low",
+      "knockback": 0.04,
+      "meter": 3.3,
+      "cancels": [
+        "heavy",
+        "low_m",
+        "special"
+      ]
+    },
+    "low_m": {
+      "startup": 8,
+      "active": 3,
+      "recovery": 13,
+      "damage": 48,
+      "hitstun": 16,
+      "blockstun": 12,
+      "range": 1.3,
+      "height": "low",
+      "knockback": 0.05,
+      "meter": 5.28,
+      "cancels": [
+        "special"
+      ]
+    },
+    "air": {
+      "startup": 5,
+      "active": 6,
+      "recovery": 6,
+      "damage": 52,
+      "hitstun": 19,
+      "blockstun": 13,
+      "range": 1.15,
+      "height": "overhead",
+      "knockback": 0.07,
+      "meter": 5.72,
+      "cancels": [
+        "air_m",
+        "air_h"
+      ],
+      "reach_y": 1.9,
+      "air_move": true
+    },
+    "grab": {
+      "startup": 6,
+      "active": 2,
+      "recovery": 26,
+      "damage": 105,
+      "hitstun": 30,
+      "blockstun": 0,
+      "range": 1.2,
+      "height": "grab",
+      "knockback": 0.22,
+      "meter": 11.55,
+      "cancels": []
+    },
+    "sp_light_beam": {
+      "startup": 8,
+      "active": 1,
+      "recovery": 17,
+      "damage": 0,
+      "hitstun": 0,
+      "blockstun": 0,
+      "range": 0.1,
+      "height": "mid",
+      "knockback": 0.0,
+      "meter": 0.0,
+      "cancels": [],
+      "cost": {
+        "chi": 10
+      },
+      "spawn": [
+        {
+          "frame": 9,
+          "x": 0.7,
+          "y": 1.15,
+          "vx": 0.28,
+          "life": 38,
+          "hits": 1,
+          "kind": "light_beam",
+          "radius": 0.22,
+          "ry": 0.35,
+          "name": "sp_light_beam_proj",
+          "move": {
+            "damage": 44,
+            "hitstun": 17,
+            "blockstun": 11,
+            "knockback": 0.06,
+            "meter": 3.52,
+            "height": "mid"
+          }
+        }
+      ]
+    },
+    "sp_chi_step": {
+      "startup": 3,
+      "active": 10,
+      "recovery": 20,
+      "damage": 58,
+      "hitstun": 20,
+      "blockstun": 13,
+      "range": 1.4,
+      "height": "mid",
+      "knockback": 0.1,
+      "meter": 6.38,
+      "cancels": [],
+      "cost": {
+        "chi": 20
+      },
+      "invuln": [
+        2,
+        9
+      ],
+      "adv": {
+        "from": 2,
+        "to": 11,
+        "vx": 0.14
+      }
+    },
+    "sp_chi_read": {
+      "startup": 3,
+      "active": 20,
+      "recovery": 16,
+      "damage": 0,
+      "hitstun": 0,
+      "blockstun": 0,
+      "range": 0.1,
+      "height": "mid",
+      "knockback": 0.0,
+      "meter": 0.0,
+      "cancels": [],
+      "cost": {
+        "chi": 15
+      },
+      "no_hit": true,
+      "parry": [
+        3,
+        23
+      ],
+      "riposte": "sp_chi_riposte"
+    },
+    "sp_chi_riposte": {
+      "startup": 4,
+      "active": 3,
+      "recovery": 16,
+      "damage": 105,
+      "hitstun": 28,
+      "blockstun": 15,
+      "range": 1.7,
+      "height": "mid",
+      "knockback": 0.14,
+      "meter": 11.55,
+      "cancels": [],
+      "adv": {
+        "from": 1,
+        "to": 5,
+        "vx": 0.1
+      }
+    },
+    "sp_vines": {
+      "startup": 13,
+      "active": 2,
+      "recovery": 22,
+      "damage": 0,
+      "hitstun": 0,
+      "blockstun": 0,
+      "range": 0.1,
+      "height": "low",
+      "knockback": 0.0,
+      "meter": 0.0,
+      "cancels": [],
+      "cost": {
+        "chi": 30
+      },
+      "no_hit": true,
+      "spawn": [
+        {
+          "frame": 14,
+          "x": 1.4,
+          "y": 0.3,
+          "vx": 0.0,
+          "life": 70,
+          "hits": 2,
+          "kind": "light_vines",
+          "radius": 0.6,
+          "ry": 0.5,
+          "name": "sp_vines_proj",
+          "move": {
+            "damage": 28,
+            "hitstun": 30,
+            "blockstun": 18,
+            "knockback": 0.0,
+            "meter": 2.24,
+            "height": "low",
+            "rate": 20
+          }
+        }
+      ]
+    },
+    "sp_light_air": {
+      "startup": 6,
+      "active": 1,
+      "recovery": 15,
+      "damage": 0,
+      "hitstun": 0,
+      "blockstun": 0,
+      "range": 0.1,
+      "height": "mid",
+      "knockback": 0.0,
+      "meter": 0.0,
+      "cancels": [],
+      "cost": {
+        "chi": 15
+      },
+      "air_move": true,
+      "spawn": [
+        {
+          "frame": 7,
+          "x": 0.6,
+          "y": 1.0,
+          "vx": 0.17,
+          "life": 40,
+          "hits": 1,
+          "kind": "light_beam",
+          "radius": 0.24,
+          "ry": 0.5,
+          "name": "sp_light_air_proj",
+          "move": {
+            "damage": 48,
+            "hitstun": 19,
+            "blockstun": 12,
+            "knockback": 0.07,
+            "meter": 3.84,
+            "height": "overhead"
+          },
+          "vy": -0.12
+        }
+      ]
+    },
+    "ult_l1": {
+      "startup": 12,
+      "active": 3,
+      "recovery": 30,
+      "damage": 0,
+      "hitstun": 0,
+      "blockstun": 0,
+      "range": 3.2,
+      "height": "mid",
+      "knockback": 0,
+      "meter": 0,
+      "unblockable": true,
+      "cost": {
+        "meter": 100
+      },
+      "cancels": [],
+      "cinematic": {
+        "id": "l1_coroas",
+        "frames": 350,
+        "gap": 1.4,
+        "hits": [
+          {
+            "f": 200,
+            "dmg": 70,
+            "fx": "cut"
+          },
+          {
+            "f": 240,
+            "dmg": 90,
+            "fx": "collapse"
+          },
+          {
+            "f": 300,
+            "dmg": 160,
+            "fx": "final"
+          }
+        ],
+        "choice_win": [
+          100,
+          170
+        ],
+        "truth": true,
+        "silent": true,
+        "branches": {
+          "1": [
+            {
+              "f": 200,
+              "dmg": 70,
+              "fx": "cut"
+            },
+            {
+              "f": 240,
+              "dmg": 90,
+              "fx": "collapse"
+            },
+            {
+              "f": 300,
+              "dmg": 160,
+              "fx": "final"
+            }
+          ],
+          "2": [
+            {
+              "f": 200,
+              "dmg": 30,
+              "fx": "snag"
+            },
+            {
+              "f": 240,
+              "dmg": 40,
+              "fx": "snag"
+            },
+            {
+              "f": 300,
+              "dmg": 70,
+              "fx": "final"
+            }
+          ]
+        },
+        "end": {
+          "knock": 0.8,
+          "stun": 55
+        }
+      }
+    },
+    "ult_l2": {
+      "startup": 12,
+      "active": 3,
+      "recovery": 30,
+      "damage": 0,
+      "hitstun": 0,
+      "blockstun": 0,
+      "range": 2.2,
+      "height": "mid",
+      "knockback": 0,
+      "meter": 0,
+      "unblockable": true,
+      "cost": {
+        "meter": 100,
+        "chi": 30
+      },
+      "cancels": [],
+      "cinematic": {
+        "id": "l2_chi",
+        "frames": 360,
+        "gap": 1.1,
+        "hits": [
+          {
+            "f": 100,
+            "dmg": 20,
+            "fx": "strike"
+          },
+          {
+            "f": 114,
+            "dmg": 20,
+            "fx": "strike"
+          },
+          {
+            "f": 128,
+            "dmg": 20,
+            "fx": "strike"
+          },
+          {
+            "f": 142,
+            "dmg": 20,
+            "fx": "strike"
+          },
+          {
+            "f": 156,
+            "dmg": 20,
+            "fx": "strike"
+          },
+          {
+            "f": 170,
+            "dmg": 20,
+            "fx": "strike"
+          },
+          {
+            "f": 184,
+            "dmg": 20,
+            "fx": "strike"
+          },
+          {
+            "f": 215,
+            "dmg": 26,
+            "fx": "chi"
+          },
+          {
+            "f": 240,
+            "dmg": 26,
+            "fx": "chi"
+          },
+          {
+            "f": 265,
+            "dmg": 26,
+            "fx": "chi"
+          },
+          {
+            "f": 330,
+            "dmg": 62,
+            "fx": "final"
+          }
+        ],
+        "end": {
+          "knock": 0.6,
+          "stun": 50,
+          "exhaust": 72,
+          "exhaust_dmg": 30
+        }
+      }
+    },
+    "ult_l3": {
+      "startup": 12,
+      "active": 3,
+      "recovery": 30,
+      "damage": 0,
+      "hitstun": 0,
+      "blockstun": 0,
+      "range": 3.4,
+      "height": "mid",
+      "knockback": 0,
+      "meter": 0,
+      "unblockable": true,
+      "cost": {
+        "meter": 100
+      },
+      "cancels": [],
+      "cinematic": {
+        "id": "l3_adaga",
+        "frames": 320,
+        "gap": 1.3,
+        "hits": [
+          {
+            "f": 110,
+            "dmg": 45,
+            "fx": "dagger"
+          },
+          {
+            "f": 150,
+            "dmg": 45,
+            "fx": "dagger"
+          },
+          {
+            "f": 190,
+            "dmg": 45,
+            "fx": "dagger"
+          },
+          {
+            "f": 268,
+            "dmg": 120,
+            "fx": "final"
+          }
+        ],
+        "end": {
+          "knock": 0.7,
+          "stun": 50,
+          "dot": {
+            "frames": 180,
+            "amt": 12
+          }
+        }
+      }
+    },
+    "fin_l1": {
+      "startup": 12,
+      "active": 3,
+      "recovery": 30,
+      "damage": 0,
+      "hitstun": 0,
+      "blockstun": 0,
+      "range": 3.0,
+      "height": "mid",
+      "knockback": 0,
+      "meter": 0,
+      "unblockable": true,
+      "cost": {
+        "meter": 100
+      },
+      "cancels": [],
+      "cinematic": {
+        "id": "l4_colapso",
+        "frames": 340,
+        "gap": 1.3,
+        "hits": [
+          {
+            "f": 100,
+            "dmg": 0,
+            "fx": "chi"
+          },
+          {
+            "f": 170,
+            "dmg": 0,
+            "fx": "chi"
+          },
+          {
+            "f": 300,
+            "dmg": 0,
+            "fx": "final"
+          }
+        ],
+        "end": {
+          "knock": 0.1,
+          "stun": 40
+        }
+      },
+      "line": "Colapso de Chi",
+      "finisher": true
+    },
+    "fin_l2": {
+      "startup": 12,
+      "active": 3,
+      "recovery": 30,
+      "damage": 0,
+      "hitstun": 0,
+      "blockstun": 0,
+      "range": 3.0,
+      "height": "mid",
+      "knockback": 0,
+      "meter": 0,
+      "unblockable": true,
+      "cost": {
+        "meter": 100
+      },
+      "cancels": [],
+      "cinematic": {
+        "id": "l5_sentenca",
+        "frames": 340,
+        "gap": 1.3,
+        "hits": [
+          {
+            "f": 90,
+            "dmg": 0,
+            "fx": "arcane"
+          },
+          {
+            "f": 140,
+            "dmg": 0,
+            "fx": "arcane"
+          },
+          {
+            "f": 190,
+            "dmg": 0,
+            "fx": "arcane"
+          },
+          {
+            "f": 290,
+            "dmg": 0,
+            "fx": "final"
+          }
+        ],
+        "end": {
+          "knock": 0.1,
+          "stun": 40
+        }
+      },
+      "line": "Sentença Arcana",
+      "finisher": true
+    },
+    "air_m": {
+      "startup": 7,
+      "active": 5,
+      "recovery": 9,
+      "damage": 68,
+      "hitstun": 21,
+      "blockstun": 13,
+      "range": 1.2999999999999998,
+      "height": "overhead",
+      "knockback": 0.1,
+      "meter": 5.72,
+      "reach_y": 2.5,
+      "air_move": true,
+      "cancels": [
+        "air_m",
+        "air_h"
+      ]
+    },
+    "air_h": {
+      "startup": 12,
+      "active": 4,
+      "recovery": 14,
+      "damage": 99,
+      "hitstun": 26,
+      "blockstun": 18,
+      "range": 1.25,
+      "height": "overhead",
+      "knockback": 0.06,
+      "meter": 5.72,
+      "reach_y": 2.5,
+      "air_move": true,
+      "spike": true,
+      "cancels": []
+    },
+    "fwd_m": {
+      "startup": 11,
+      "active": 3,
+      "recovery": 15,
+      "damage": 59,
+      "hitstun": 19,
+      "blockstun": 13,
+      "range": 1.5,
+      "height": "overhead",
+      "knockback": 0.06,
+      "meter": 5.94,
+      "adv": {
+        "vx": 0.05,
+        "from": 1,
+        "to": 11
+      },
+      "cancels": [
+        "special"
+      ]
+    },
+    "fwd_h": {
+      "startup": 11,
+      "active": 4,
+      "recovery": 19,
+      "damage": 85,
+      "hitstun": 27,
+      "blockstun": 15,
+      "range": 1.5,
+      "height": "mid",
+      "knockback": 0.04,
+      "meter": 11.0,
+      "juggle": true,
+      "jump_cancel": true,
+      "cancels": [
+        "special"
+      ],
+      "launch": 0.2
+    },
+    "sweep": {
+      "startup": 11,
+      "active": 4,
+      "recovery": 21,
+      "damage": 72,
+      "hitstun": 22,
+      "blockstun": 12,
+      "range": 1.4000000000000001,
+      "height": "low",
+      "knockback": 0.1,
+      "meter": 5.28,
+      "kd": true,
+      "cancels": []
+    }
+  },
+  "style": "mage_wand",
+  "specials": {
+    "neutral": "sp_light_beam",
+    "fwd": "sp_chi_step",
+    "back": "sp_chi_read",
+    "down": "sp_vines",
+    "air": "sp_light_air"
+  },
+  "ults": {
+    "neutral": "ult_l1",
+    "fwd": "ult_l2",
+    "down": "ult_l3"
+  },
+  "resources": {
+    "chi": {
+      "max": 100,
+      "start": 70,
+      "regen": 0.055
+    }
+  },
+  "combo_notes": "Rotas: normais cancelam em especiais por direção (dir_cancel); lançadores/pesados com jump_cancel (cima após acertar) para combos aéreos. [O] criação original.",
+  "finishers": {
+    "neutral": "fin_l1",
+    "down": "fin_l2"
+  },
+  "finisher_kind": "BRUTALITY"
+}
