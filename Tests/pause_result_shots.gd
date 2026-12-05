@@ -19,7 +19,10 @@ func _process(_d: float) -> bool:
 		f.pause_open = true
 	if n == 430:
 		root.get_texture().get_image().save_png("%s/pause.png" % dir)
-		f.pause_open = false
+		f.pause_sub = true
+	if n == 460:
+		root.get_texture().get_image().save_png("%s/pause_audio.png" % dir)
+		f.pause_open = false; f.pause_sub = false
 	if n > 430 and f.result.is_empty() and n % 60 == 0:
 		f.sim.f[1].hp = 0
 	if not f.result.is_empty() and float(f.result["t"]) > 300.0:

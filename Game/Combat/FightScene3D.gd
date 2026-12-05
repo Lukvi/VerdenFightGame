@@ -25,7 +25,8 @@ const FightOverlay = preload("res://Game/UI/FightOverlay.gd")
 const GameAudio = preload("res://Game/Core/GameAudio.gd")
 
 signal exit_requested(action: String)   ## "menu" | "select"
-const PAUSE_ITEMS := ["Continuar", "Reiniciar luta", "Lista de golpes (F5–F8)", "Voltar ao menu"]
+const PAUSE_ITEMS := ["Continuar", "Reiniciar luta", "Lista de golpes (F5–F8)", "Ajustes de áudio", "Voltar ao menu"]
+const PAUSE_AUDIO := [["Música", "music", -40.0], ["Efeitos", "sfx", -20.0], ["Vozes", "voice", -30.0]]   # rótulo, chave em verden.cfg, dB mínimo
 const TutorialRun = preload("res://Game/Modes/Tutorial.gd")
 const TutorialPanel = preload("res://Game/UI/TutorialPanel.gd")
 var tutorial_on := false   ## modo Tutorial (treino com lições)
@@ -39,6 +40,8 @@ var hit_fov := 0.0
 var hit_jit := [0.0, 0.0]   ## vibração da vítima durante o hitstop
 const RESULT_ITEMS := ["Revanche", "Selecionar personagens", "Menu principal"]
 var tournament := false  ## Torneio dos Reinos: sem revanche; o resultado segue a chave
+var survival := false   ## modo Sobrevivência: derrota encerra a corrida
+var carry_hp := -1.0    ## fração de vida do jogador 1 ao começar a luta (-1 = cheia)
 var tower := false   ## modo Torre: o resultado oferece continuar/tentar de novo em vez de revanche
 
 
@@ -102,6 +105,41 @@ func _slow_skip() -> bool:
 	return slow_left % 2 == 1
 
 
+## Valor (dB) de um ajuste de áudio, lido do arquivo de opções (mesmo do menu principal).
+func audio_setting(key: String) -> float:
+	var c := ConfigFile.new()
+	var d := {"music": -8.0, "sfx": 0.0, "voice": 0.0}
+	if c.load("user://verden.cfg") == OK:
+		return float(c.get_value("opt", key, d[key]))
+	return float(d[key])
+
+
+func _pause_audio_input() -> void:
+	if _nav("nav_up"):
+		pause_aidx = (pause_aidx + PAUSE_AUDIO.size() - 1) % PAUSE_AUDIO.size()
+		audio.sfx("ui_move")
+	if _nav("nav_down"):
+		pause_aidx = (pause_aidx + 1) % PAUSE_AUDIO.size()
+		audio.sfx("ui_move")
+	var dir := (1 if _nav("nav_right") else 0) - (1 if _nav("nav_left") else 0)
+	if dir != 0:
+		var row: Array = PAUSE_AUDIO[pause_aidx]
+		var lo: float = row[2]
+		var v: float = clampf(audio_setting(String(row[1])) + float(dir) * (-lo) * 0.1, lo, 0.0)
+		var c := ConfigFile.new()
+		c.load("user://verden.cfg")
+		c.set_value("opt", String(row[1]), v)
+		c.save("user://verden.cfg")
+		match String(row[1]):
+			"music": audio.set_music_volume(v)
+			"sfx": audio.vol_sfx = v
+			"voice": audio.vol_voice = v
+		audio.sfx("ui_move")
+	if _nav("pause") or _nav("nav_back") or _nav("nav_ok"):
+		pause_sub = false
+		audio.sfx("ui_back")
+
+
 func result_items() -> Array:
 	if echo != null:
 		return ["Jogar novamente", "Voltar ao menu"]
@@ -109,6 +147,8 @@ func result_items() -> Array:
 		return ["Tentar de novo", "Voltar ao menu"]
 	if tournament:
 		return ["Continuar", "Sair do torneio"]
+	if survival:
+		return ["Continuar" if int(result.get("winner", 1)) == 0 else "Ver resultado", "Desistir"]
 	if tower:
 		return ["Continuar" if int(result.get("winner", 1)) == 0 else "Tentar novamente", "Sair da torre"]
 	return RESULT_ITEMS
@@ -188,6 +228,8 @@ const INTRO_CARD := 170    ## cada cartão de lutador
 const INTRO_FINAL := 70    ## guarda + ROUND/LUTE
 var pause_open := false
 var pause_idx := 0
+var pause_sub := false   ## painel de ajustes de áudio aberto dentro da pausa
+var pause_aidx := 0
 var result := {}
 var roster := {}
 var audio
@@ -210,6 +252,10 @@ const FIN_START := 210      ## fin_wait (de 330) em que a finalização começa;
 const FIN_CLOSE_FROM := 270
 var res_cam := 0.0
 var age := 0
+var rec_mode := 0         ## treino: 0 parado, 1 gravando o boneco (P2 controla), 2 repetindo a gravação em loop
+var rec_buf: Array = []
+var rec_i := 0
+const REC_MAX := 900      ## 15 s
 var scripted = null   ## teste/captura: Callable(prefix:String)->Dictionary para substituir o teclado
 
 
@@ -233,6 +279,7 @@ func _ready() -> void:
 		var lj = JSON.parse_string(lf.get_as_text())
 		if typeof(lj) == TYPE_DICTIONARY:
 			intro_lines = lj.get("vs", {})
+	PostFx.arena_hint = arena_id
 	if Stage3D.has_theme(arena_id):
 		arena = Stage3D.new()
 		arena.setup(arena_id, arena_variant)
@@ -337,6 +384,8 @@ func _new_round() -> void:
 		Mutators.apply(sim, mutator_ids)
 		if round_no == 1:
 			call_deferred("_toast", "MODIFICADORES: " + " · ".join(Mutators.names(mutator_ids)), true)
+	if carry_hp >= 0.0 and round_no == 1 and wins[0] == 0 and wins[1] == 0:
+		sim.f[0].hp = maxi(1, int(round(float(sim.f[0].max_hp) * clampf(carry_hp, 0.0, 1.0))))
 	low_said = [false, false]
 	combo_said = [false, false]
 	taunt_t = [0, 0]
@@ -419,6 +468,12 @@ func _ui_input() -> bool:
 					else:
 						exit_requested.emit("menu")
 					return false
+				if survival:
+					if int(result["idx"]) == 0:
+						exit_requested.emit("surv_win" if int(result.get("winner", 1)) == 0 else "surv_loss")
+					else:
+						exit_requested.emit("surv_loss")
+					return false
 				if tower:
 					if int(result["idx"]) == 0:
 						exit_requested.emit("tower_win" if int(result.get("winner", 1)) == 0 else "tower_retry")
@@ -442,6 +497,9 @@ func _ui_input() -> bool:
 		audio.sfx("ui_select")
 		return true
 	if pause_open:
+		if pause_sub:
+			_pause_audio_input()
+			return true
 		if _nav("nav_up"):
 			pause_idx = (pause_idx + PAUSE_ITEMS.size() - 1) % PAUSE_ITEMS.size()
 			audio.sfx("ui_move")
@@ -463,11 +521,15 @@ func _ui_input() -> bool:
 					pause_open = false
 					help.toggle("basic")
 				3:
+					pause_sub = true
+					pause_aidx = 0
+				4:
 					exit_requested.emit("menu")
 		return true
 	if _nav("pause"):
 		pause_open = true
 		pause_idx = 0
+		pause_sub = false
 		audio.sfx("ui_select")
 		return true
 	return false
@@ -494,6 +556,8 @@ func train_items() -> Array:
 		["Ultimate do Jogador 2  (◄ ►)", names[1]],
 		["Disparar ultimate do Jogador 1 agora", ""],
 		["Disparar ultimate do Jogador 2 agora", ""],
+		["Gravar ação do boneco (Jogador 2 controla)", ("GRAVANDO %d/%d" % [rec_buf.size(), REC_MAX]) if rec_mode == 1 else ("%d quadros" % rec_buf.size() if not rec_buf.is_empty() else "vazio")],
+		["Repetir gravação em loop", "REPETINDO" if rec_mode == 2 else ("parado" if not rec_buf.is_empty() else "grave primeiro")],
 		["Fechar", ""],
 	]
 
@@ -555,7 +619,25 @@ func _train_input() -> void:
 			sim.f[i].meter = 100.0
 			train_fire[i] = true
 			train_panel = false
-		10:
+		10:   # gravar: liga a gravação (boneco passa a obedecer ao teclado do P2); nova seleção encerra
+			if rec_mode == 1:
+				rec_mode = 0
+			else:
+				set_cpu(1, false)
+				cpu_cfg[1] = -1
+				rec_buf = []
+				rec_mode = 1
+				train_panel = false
+		11:
+			if rec_mode == 2:
+				rec_mode = 0
+			elif not rec_buf.is_empty():
+				set_cpu(1, false)
+				cpu_cfg[1] = -1
+				rec_mode = 2
+				rec_i = 0
+				train_panel = false
+		12:
 			train_panel = false
 
 
@@ -581,7 +663,51 @@ func apply_cpu_cfg() -> void:
 			set_cpu(pi, false)
 
 
+func _exit_tree() -> void:
+	PostFx.arena_hint = ""
+	if audio != null and is_instance_valid(audio):
+		audio.duck_db = 0.0
+
+
+var low_k := 0.0        ## 0..1: intensidade do aviso de vida baixa (borda vermelha pulsante), só apresentação
+var heart_t := 0
+
+
+## Vida baixa: batimento (2 pulsos) e borda vermelha. Só quando a luta está valendo.
+func _fx_low_hp() -> void:
+	var worst := 1.0
+	if sim.winner == -1 and sim.cine == null and intro <= 0 and not pause_open:
+		for i in 2:
+			worst = minf(worst, float(sim.f[i].hp) / float(sim.f[i].max_hp))
+	var target := clampf((0.22 - worst) / 0.22, 0.0, 1.0) if worst > 0.0 else 0.0
+	low_k = lerpf(low_k, target, 0.05)
+	if target <= 0.0:
+		heart_t = 0
+		return
+	heart_t += 1
+	var period := int(lerpf(78.0, 46.0, target))
+	var ph := heart_t % period
+	if ph == 0 or ph == 11:
+		audio.sfx("hit_heavy", -15.0 if ph == 0 else -19.0, 0.42)
+		PostFx.pulse(0.16 if ph == 0 else 0.09)
+
+
+## Apresentação dos reforços (especial reforçado e golpe de despertar): clarão e anel na cor do lutador.
+func _fx_boosts() -> void:
+	for i in 2:
+		var fl = sim.f[i]
+		if fl.ex_just or fl.wake_just:
+			vfx.ring(Vector3(fl.x, 1.1, 0.4), Color(1.0, 0.85, 0.4, 0.95), 0.2, 2.4, 18, true)
+			PostFx.pulse(0.4)
+			audio.sfx("parry", 0.0, 1.5)
+			if fl.wake_just:
+				_toast("DESPERTAR")
+
+
 func _physics_process(_delta: float) -> void:
+	if not is_instance_valid(audio):
+		return
+	audio.duck_db = -10.0 if pause_open else (-5.0 if (fin_wait > 0 or not result.is_empty()) else 0.0)
 	if arena.has_method("tick"):
 		arena.tick(_delta)
 	if _ui_input():
@@ -621,6 +747,8 @@ func _physics_process(_delta: float) -> void:
 		if echo != null:
 			_echo_pre_tick()
 		sim.tick(ins)
+		_fx_boosts()
+		_fx_low_hp()
 		mstats.tick()
 		_personality_step()
 		if train_info != null:
@@ -711,6 +839,14 @@ func _pad(prefix: String) -> Dictionary:
 		d = scripted.call(prefix)
 	else:
 		d = InputSetup.read(prefix)
+	if mode == "training" and pi == 1 and cpu[1] == null and scripted == null:
+		if rec_mode == 1:
+			rec_buf.append(d.duplicate())
+			if rec_buf.size() >= REC_MAX:
+				rec_mode = 0
+		elif rec_mode == 2 and not rec_buf.is_empty():
+			d = (rec_buf[rec_i % rec_buf.size()] as Dictionary).duplicate()
+			rec_i += 1
 	if train_fire[pi]:
 		train_fire[pi] = false
 		d["ult"] = true
@@ -877,6 +1013,22 @@ func _handle_events() -> void:
 			"exhaust":
 				vfx.ring(Vector3(a.x, 1.0, 0.4), Color(0.8, 1.0, 0.95, 0.9), 0.2, 1.8, 20, true)
 				_toast("EXAUSTA")
+			"tech":
+				vfx.ring(Vector3(float(ev["pos"][0]), 1.2, 0.5), Color(0.75, 0.95, 1.0, 0.95), 0.2, 2.2, 18, true)
+				vfx.dir_sparks(Vector3(float(ev["pos"][0]), 1.2, 0.5), Color(0.85, 0.97, 1.0, 1.0), 1, 6, 0.2, 14)
+				audio.sfx("parry", 0.0, 0.8)
+				hitstop = 6
+				shake = 0.04
+				_toast("ESCAPE")
+			"breaker":
+				var bx := float(ev["pos"][0])
+				vfx.ring(Vector3(bx, 1.2, 0.5), Color(1.0, 0.75, 0.3, 1.0), 0.2, 3.4, 22, true)
+				vfx.burst(Vector3(bx, 1.2, 0.5), Color(1.0, 0.8, 0.4, 1.0), 26, 0.34, 22, 0.08)
+				audio.sfx("parry", 0.0, 0.7)
+				hitstop = 9
+				shake = 0.1
+				PostFx.pulse(0.7)
+				_toast("QUEBRA-COMBO")
 			"guard_break":
 				vfx.ring(Vector3(d.x, 1.1, 0.4), Color(0.7, 0.85, 1.0, 0.95), 0.2, 2.6, 22, true)
 				vfx.burst(Vector3(d.x, 1.1, 0.4), Color(0.7, 0.85, 1.0, 1.0), 28, 0.3, 24, 0.08)
@@ -1242,8 +1394,8 @@ func _sync() -> void:
 		if not result.is_empty() and echo == null and int(result["t"]) < VICTORY_CLOSE and int(result["winner"]) == i:
 			ctx["intro_glare"] = true
 			ctx["intro_look"] = cam.global_position
-			if String(result["line"]) != "":
-				ctx["intro_speak"] = {"line": String(result["line"]), "dur": float(VICTORY_CLOSE) / 60.0}
+			if String(result.get("line", "")) != "":
+				ctx["intro_speak"] = {"line": String(result.get("line", "")), "dur": float(VICTORY_CLOSE) / 60.0}
 		if fin_wait > 0 and fin_wait <= FIN_CLOSE_FROM and echo == null and sim.winner == i and sim.cine == null:
 			ctx["intro_glare"] = true   # close antes da finalização: olhar pesado (e brilho dos olhos de quem tem)
 			ctx["intro_look"] = cam.global_position
@@ -1336,6 +1488,9 @@ func _ambient_fx() -> void:
 						vfx.slash_fx(mid, String(NewCharFx.PAL[who]["slash"]), 1 if big2 else kind, 1.3 if big2 else 0.95, fl.facing, -25.0 * fl.facing, 12, NewCharFx.SLASH_TINT[who])
 				elif who == "trinity":
 					vfx.slash_fx(mid, "gold", 4 if mv == "sp_lunge" else kind, 1.5 if big else 1.1, fl.facing, -25.0 * fl.facing, 12)
+				elif mv != "grab" and NewCharFx.has_identity(who):
+					var idp: Dictionary = NewCharFx.ID_PAL[who]
+					vfx.slash_fx(mid, String(idp["slash"]), 1 if big else kind, 1.15 if big else 0.85, fl.facing, -25.0 * fl.facing, 11, idp["tint"])
 				elif mv != "grab":
 					vfx.slash_fx(mid, "orange", 4 if not big else 1, 0.8 if not big else 1.2, fl.facing, 0.0, 10)
 		_blade_was[i] = act
@@ -1556,6 +1711,12 @@ func _update_banner() -> void:
 	elif sim.winner != -1:
 		hud.banner = "EMPATE" if sim.winner == 2 else ("K.O." if sim.f[0].hp <= 0 or sim.f[1].hp <= 0 else "TEMPO")
 		hud.sub_banner = ""
+		if sim.winner == 0 or sim.winner == 1:
+			var wf = sim.f[sim.winner]
+			if wf.hp >= wf.max_hp:
+				hud.sub_banner = "PERFEITO"
+			elif float(wf.hp) <= float(wf.max_hp) * 0.1:
+				hud.sub_banner = "NA RAÇA"
 	else:
 		hud.banner = ""
 		hud.sub_banner = ""

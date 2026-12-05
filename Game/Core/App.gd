@@ -7,12 +7,15 @@ const BootScreen = preload("res://Game/UI/BootScreen.gd")
 const GameAudio = preload("res://Game/Core/GameAudio.gd")
 const TowerRun = preload("res://Game/Modes/TowerRun.gd")
 const TowerCard = preload("res://Game/UI/TowerCard.gd")
+const SurvivalRun = preload("res://Game/Modes/SurvivalRun.gd")
+const SurvivalCard = preload("res://Game/UI/SurvivalCard.gd")
 const Tournament = preload("res://Game/Modes/Tournament.gd")
 const TournamentCard = preload("res://Game/UI/TournamentCard.gd")
 const ProfileDB = preload("res://Game/Core/Profile.gd")
 var cur: Node = null
 var last_cfg := {}
 var tower: RefCounted = null   ## partida do modo Torre em andamento (null fora dele)
+var surv: RefCounted = null    ## corrida de Sobrevivência em andamento
 var roster_by_id := {}
 var tour: RefCounted = null    ## Torneio dos Reinos em andamento
 var tour_match := {}
@@ -90,6 +93,24 @@ func _swap(n: Node) -> void:
 		cur.queue_free()
 	cur = n
 	add_child(n)
+	_fade_in()
+
+
+## Entrada suave da nova cena (preto -> transparente), para não haver corte seco entre luta, cartões e menus.
+func _fade_in(dur := 0.4) -> void:
+	if DisplayServer.get_name() == "headless" or not is_inside_tree():
+		return
+	var layer := CanvasLayer.new()
+	layer.layer = 90
+	var r := ColorRect.new()
+	r.color = Color(0.02, 0.01, 0.04, 1.0)
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	r.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(r)
+	add_child(layer)
+	var tw := create_tween()
+	tw.tween_property(r, "color:a", 0.0, dur)
+	tw.tween_callback(layer.queue_free)
 
 
 func _menu(screen_id: String) -> void:
@@ -97,6 +118,7 @@ func _menu(screen_id: String) -> void:
 	m.screen = screen_id
 	m.start_fight.connect(_fight)
 	m.start_tower.connect(_tower_start)
+	m.start_survival.connect(_surv_start)
 	m.start_tournament.connect(_tour_start)
 	m.quit_game.connect(func(): get_tree().quit())
 	_swap(m)
@@ -126,6 +148,8 @@ func _fight(cfg: Dictionary) -> void:
 	f.cpu_cfg = cfg["cpu"]
 	f.show_intro = true
 	f.tower = tower != null
+	f.survival = surv != null
+	f.carry_hp = float(cfg.get("carry_hp", -1.0))
 	f.tournament = tour != null and bool(cfg.get("tournament", false))
 	f.tutorial_on = bool(cfg.get("tutorial", false))
 	f.mutator_ids = cfg.get("mutators", [])
@@ -168,6 +192,13 @@ func _on_exit(action: String) -> void:
 				return
 			_:
 				tower = null
+	if surv != null:
+		match action:
+			"surv_win", "surv_loss":
+				_surv_report(action == "surv_win")
+				return
+			_:
+				surv = null
 	_menu("main")
 	if action == "select":
 		var m: Node = cur
@@ -348,3 +379,52 @@ func _tour_end() -> void:
 		names.append(String(a.get("name", a.get("id", ""))) if a is Dictionary else str(a))
 	tour_match = {}
 	_tour_card("end", {"hero": hero, "placement": sum["placement"], "xp": rep["xp"], "level_up": rep["level_up"], "unlocked": names})
+
+
+# ---------------------------------------------------------------- modo Sobrevivência
+func _surv_start(player_id: String) -> void:
+	surv = SurvivalRun.create(player_id, _roster().keys(), _arena_ids(), int(Time.get_unix_time_from_system()) % 100000)
+	_surv_card("pre")
+
+
+func _surv_card(kind: String, new_best := false) -> void:
+	var c := SurvivalCard.new()
+	c.run = surv
+	c.roster = _roster()
+	c.kind = kind
+	c.best = ProfileDB.open(profile_path).stat("survival_best")
+	c.new_best = new_best
+	c.done.connect(func(action: String):
+		if action == "menu" or kind == "ending":
+			surv = null
+			_menu("main")
+		else:
+			_surv_fight())
+	_swap(c)
+
+
+func _surv_fight() -> void:
+	_fight({
+		"ids": [surv.player, surv.opponent()],
+		"mode": "versus",
+		"arena": surv.arena(),
+		"cpu": [-1, surv.ai_level()],
+		"ui_mode": "cpu",
+		"cpu_level": surv.ai_level(),
+		"carry_hp": surv.carry,
+	})
+
+
+func _surv_report(player_won: bool) -> void:
+	var frac := 0.0
+	if cur != null and "sim" in cur and cur.sim != null:
+		frac = float(cur.sim.f[0].hp) / float(maxi(1, cur.sim.f[0].max_hp))
+	var r: String = surv.report(player_won, frac)
+	if r == "over":
+		var pf = ProfileDB.open(profile_path)
+		var nb: bool = surv.wins > pf.stat("survival_best")
+		pf.set_max("survival_best", surv.wins)
+		pf.save()
+		_surv_card("ending", nb)
+	else:
+		_surv_card("pre")

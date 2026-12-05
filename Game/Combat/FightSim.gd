@@ -45,6 +45,7 @@ func tick(inputs: Array) -> void:
 	for i in 2:
 		f[i].tick(inputs[i])
 
+	_resolve_breakers()
 	_spawn_projectiles()
 	_tick_projectiles()
 	_resolve_hits()
@@ -52,6 +53,35 @@ func tick(inputs: Array) -> void:
 	_arena_step()
 	_separate()
 	_check_end()
+
+
+## Quebra-combo: o defensor gasta medidor, sai do combo e empurra o atacante (que fica atordoado um instante).
+func _resolve_breakers() -> void:
+	for i in 2:
+		var d = f[i]
+		if not d.breaker_req:
+			continue
+		d.breaker_req = false
+		if d.state != FighterLogic.S.HITSTUN or d.meter < FighterLogic.BREAKER_COST or d.breaker_used:
+			continue
+		var a = f[1 - i]
+		d.meter -= FighterLogic.BREAKER_COST
+		d.breaker_used = true
+		d._end_combo()
+		d.breaker_used = true
+		d.kd = false
+		d.vx = 0.0
+		d.inv_left = 14
+		d.knock_vx = -float(d.facing) * 0.1
+		if d.y > 0.0:
+			d.vy = 0.0
+			d._set_state(FighterLogic.S.JUMP)
+		else:
+			d._set_state(FighterLogic.S.IDLE)
+		if a.hp > 0 and a.state not in [FighterLogic.S.CINE, FighterLogic.S.KO]:
+			a.force_stun(16, "broken")
+			a.knock_vx = float(d.facing) * 0.1
+		_ev("breaker", i, 1 - i, 0, "breaker", d.x, d.y + 1.2)
 
 
 ## Fim do Manto de Dores: a onda devolve o dano guardado (+base). Só pega quem estiver a até 3.5 de distância.
@@ -106,7 +136,7 @@ func _overlaps(a, d, mv: Dictionary) -> bool:
 		return false
 	if mv.get("height", "mid") == "low" and d.y > 0.3:
 		return false
-	if mv.get("height", "mid") == "grab" and (d.y > 0.0 or (not d.is_actionable() and not _grab_counterable(d))):
+	if mv.get("height", "mid") == "grab" and (d.y > 0.0 or (not d.is_actionable() and not _grab_counterable(d) and not _grab_techable(d))):
 		return false
 	if absf(a.y - d.y) > float(mv.get("reach_y", 1.2)):
 		return false
@@ -114,6 +144,11 @@ func _overlaps(a, d, mv: Dictionary) -> bool:
 
 
 ## "Vindheed quebra-correntes" (Trinity): a postura pode ser agarrada de propósito (o agarrão entra e vira contra-ataque).
+## Defensor que apertou AGARRAR a tempo (a janela de escape vale mesmo durante o próprio agarrão dele).
+func _grab_techable(d) -> bool:
+	return d.tech_left > 0 and d.state == FighterLogic.S.ATTACK and str(d.move.get("height", "")) == "grab"
+
+
 func _grab_counterable(d) -> bool:
 	if d.state != FighterLogic.S.ATTACK or not bool(d.move.get("counter_vs_grab", false)) or not d.move.has("counter_cine"):
 		return false
@@ -178,6 +213,16 @@ func _resolve_hits() -> void:
 			"absorb", "armor":
 				_ev(res, i, 1 - i, hp_before - d.hp, a.move_name, hx, hy)
 				a.meter = minf(100.0, a.meter + float(a.move.get("meter", 0)))
+				continue
+			"tech":
+				a.force_stun(20, "teched")
+				a.knock_vx = -float(a.facing) * 0.09
+				d.move = {}
+				d.move_name = ""
+				d.vx = 0.0
+				d.knock_vx = float(a.facing) * 0.09
+				d._set_state(FighterLogic.S.IDLE)
+				_ev("tech", 1 - i, i, 0, a.move_name, (a.x + d.x) * 0.5, 1.2)
 				continue
 			"counter_ult":
 				if d.moves[d.move_name].has("cinematic_counter"):

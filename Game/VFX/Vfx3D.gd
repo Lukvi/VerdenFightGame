@@ -220,6 +220,9 @@ func impact(pos: Vector3, kind: String, dir: int, strong: bool, who := "") -> vo
 	if NewCharFx.has(who):
 		NewCharFx.impact(self, pos, kind, dir, strong, who)
 		return
+	if kind in ["hit", "heavy"] and NewCharFx.has_identity(who) and not manifest().is_empty():
+		NewCharFx.identity_hit(self, pos, dir, strong, who)
+		return
 	var ext := not manifest().is_empty() and who != ""
 	var pal := "gold" if who == "trinity" else "orange"
 	var tint_a := Color(1.0, 0.88, 0.55) if who == "trinity" else Color(1.0, 0.6, 0.25)

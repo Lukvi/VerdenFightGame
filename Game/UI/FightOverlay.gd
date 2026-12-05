@@ -106,6 +106,21 @@ func _draw() -> void:
 		MenuKit.spaced(self, "COMBATE INTERROMPIDO", Vector2(80 - (1.0 - pe) * 40.0, 196), 17, Color(GOLD, pe), 3.0, Fonts.label(true))
 		draw_string(Fonts.title(800), Vector2(78 - (1.0 - pe) * 40.0, 270), "PAUSA", HORIZONTAL_ALIGNMENT_LEFT, 700, 84, Color(1, 0.96, 0.85, pe))
 		draw_rect(Rect2(80, 288, 320.0 * pe, 3), Color(GOLD, pe))
+		if scene.pause_sub:
+			MenuKit.spaced(self, "AJUSTES DE ÁUDIO", Vector2(80, 340), 17, Color(GOLD, pe), 3.0, Fonts.label(true))
+			for i in scene.PAUSE_AUDIO.size():
+				var row: Array = scene.PAUSE_AUDIO[i]
+				var y: float = 400.0 + i * 64.0
+				var sel: bool = i == scene.pause_aidx
+				var frac: float = clampf((scene.audio_setting(String(row[1])) - float(row[2])) / (0.0 - float(row[2])), 0.0, 1.0)
+				if sel:
+					MenuKit.plate(self, Rect2(80, y - 32, 520, 46), 1.0)
+				draw_string(Fonts.title(700), Vector2(108, y + 2), String(row[0]), HORIZONTAL_ALIGNMENT_LEFT, 200, 24, Color(1, 0.95, 0.8) if sel else Color(0.7, 0.67, 0.75))
+				draw_rect(Rect2(260, y - 8, 240, 6), Color(0.15, 0.12, 0.2, 0.9))
+				draw_rect(Rect2(260, y - 8, 240.0 * frac, 6), GOLD)
+				draw_string(Fonts.label(true), Vector2(510, y), "%d%%" % int(frac * 100.0), HORIZONTAL_ALIGNMENT_LEFT, 80, 20, Color(1, 0.9, 0.6))
+			draw_string(Fonts.label(), Vector2(80, 660), "↑↓ escolher   ◄► ajustar   Esc voltar", HORIZONTAL_ALIGNMENT_LEFT, 800, 18, Color(0.8, 0.8, 0.85, 0.7 * pe))
+			return
 		_btn_list(scene.PAUSE_ITEMS, scene.pause_idx, 80.0 + 190.0 - (1.0 - pe) * 40.0, 350.0, 58.0, 380.0)
 		draw_string(Fonts.label(), Vector2(80, 660), "↑↓ navegar   Enter confirmar   Esc continuar", HORIZONTAL_ALIGNMENT_LEFT, 800, 18, Color(0.8, 0.8, 0.85, 0.7 * pe))
 	else:
@@ -113,6 +128,24 @@ func _draw() -> void:
 	_draw_ult()
 	if scene.mode == "training" and scene.text_level >= 1:
 		draw_string(Fonts.label(), Vector2(0, 700), "TREINO · F9 abre as ferramentas de teste (não existem em outros modos)", HORIZONTAL_ALIGNMENT_CENTER, 1280, 14, Color(0.9, 0.85, 0.6, 0.65))
+	if scene.low_k > 0.02:
+		var beat := pow(maxf(0.0, sin(float(scene.heart_t) * 0.12)), 3.0)
+		var a0: float = scene.low_k * (0.16 + 0.22 * beat)
+		for gi in 14:
+			var t := float(gi) / 14.0
+			var al := a0 * pow(1.0 - t, 2.0)
+			var w := 14.0 + gi * 14.0
+			draw_rect(Rect2(0, 0, w, 720), Color(0.75, 0.04, 0.06, al / 1.4))
+			draw_rect(Rect2(1280.0 - w, 0, w, 720), Color(0.75, 0.04, 0.06, al / 1.4))
+			draw_rect(Rect2(0, 0, 1280, w * 0.6), Color(0.75, 0.04, 0.06, al / 1.4))
+			draw_rect(Rect2(0, 720.0 - w * 0.6, 1280, w * 0.6), Color(0.75, 0.04, 0.06, al / 1.4))
+	if scene.mode == "training" and scene.rec_mode > 0 and not scene.train_panel:
+		var blink := 0.65 + 0.35 * sin(Time.get_ticks_msec() * 0.008)
+		if scene.rec_mode == 1:
+			draw_string(Fonts.title(800), Vector2(0, 150), "● GRAVANDO  %d/%d" % [scene.rec_buf.size(), scene.REC_MAX], HORIZONTAL_ALIGNMENT_CENTER, 1280, 26, Color(1.0, 0.3, 0.3, blink))
+			draw_string(Fonts.label(), Vector2(0, 174), "o boneco usa os comandos do Jogador 2 · F9 → Gravar para parar", HORIZONTAL_ALIGNMENT_CENTER, 1280, 15, Color(0.9, 0.85, 0.85, 0.7))
+		else:
+			draw_string(Fonts.title(800), Vector2(0, 150), "▶ REPETINDO GRAVAÇÃO", HORIZONTAL_ALIGNMENT_CENTER, 1280, 26, Color(0.5, 0.9, 1.0, blink))
 	if scene.train_panel:
 		draw_rect(UiFit.FULL, Color(0, 0, 0, 0.66))
 		draw_string(Fonts.title(800), Vector2(0, 90), "FERRAMENTAS DE TREINO", HORIZONTAL_ALIGNMENT_CENTER, 1280, 40, GOLD)

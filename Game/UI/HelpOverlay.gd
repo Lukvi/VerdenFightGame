@@ -115,6 +115,11 @@ func _lines_for(id: String) -> Array:
 				L.append({"t": "Leve %s · Médio %s · Pesado %s · Agarrão %s" % [key_name(p + "_light"), key_name(p + "_medium"), key_name(p + "_heavy"), key_name(p + "_grab")]})
 				L.append({"t": "Especial %s · Ultimate %s" % [key_name(p + "_special"), key_name(p + "_ult")]})
 			L.append({"t": "Dash: toque duas vezes para a frente/trás. Bloquear: segure para trás (agachado bloqueia golpes baixos)."})
+			L.append({"h": "DEFESA AVANÇADA E REFORÇOS"})
+			L.append({"t": "Escape de agarrão: aperte AGARRAR um instante antes de ser agarrado (até 10 quadros antes do contato)."})
+			L.append({"t": "Quebra-combo (50 de medidor, 1 por combo): em combo de 2+ golpes, segure PARA A FRENTE e aperte PESADO."})
+			L.append({"t": "Levantar: segure para trás para rolar; aperte PESADO (25 de medidor) para o golpe de despertar, invulnerável até ficar ativo."})
+			L.append({"t": "Especial reforçado (25 de medidor): aperte ESPECIAL + MÉDIO juntos. +30% de dano e mais vantagem."})
 			L.append({"t": "Treino: F9 abre as ferramentas (vida, medidor, posições, CPU, ultimates)."})
 		"special":
 			for i in 2:

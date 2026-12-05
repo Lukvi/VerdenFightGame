@@ -14,6 +14,9 @@ const LESSONS := [
 	{"id": "air", "title": "GOLPE NO AR", "text": "Pule ({up}) e aperte {light}, {medium} ou {heavy} no ar. O pesado no ar mergulha. Máximo 2 golpes por pulo.", "goal": 1, "unit": "hits", "moves": ["air", "air_m", "air_h"]},
 	{"id": "combo", "title": "COMBO", "text": "Encadeie 3 golpes seguidos sem o oponente se recuperar. Dica: leve, leve, médio.", "goal": 3, "unit": "hits"},
 	{"id": "special", "title": "ESPECIAL", "text": "Aperte {special}. Alguns especiais mudam com a direção ({forward}, {back}, {down}).", "goal": 1, "unit": "x"},
+	{"id": "ex", "title": "ESPECIAL REFORÇADO", "text": "Aperte {special} e {medium} juntos. Gasta 25 de medidor e dá +30% de dano e mais vantagem.", "goal": 1, "unit": "x"},
+	{"id": "tech", "title": "ESCAPAR DE AGARRÃO", "text": "O boneco vai tentar te agarrar. Aperte {grab} um instante antes do contato para escapar.", "goal": 2, "unit": "x"},
+	{"id": "breaker", "title": "QUEBRA-COMBO", "text": "Quando o boneco te acertar em combo, segure {forward} e aperte {heavy} (50 de medidor, uma vez por combo).", "goal": 1, "unit": "x"},
 	{"id": "ult", "title": "ULTIMATE", "text": "O medidor está cheio. Aperte {ult} para soltar a ultimate.", "goal": 1, "unit": "x"},
 ]
 
@@ -85,6 +88,19 @@ func feed(sim, events: Array) -> void:
 				var t := String(ev["type"])
 				if t == "spawn" or (t == "hit" and (String(ev["move"]).begins_with("sp_") or String(ev["move"]).ends_with("_proj"))):
 					progress += 1.0
+		"ex":
+			p.meter = maxf(p.meter, 60.0)
+			if p.ex_just:
+				progress += 1.0
+		"tech":
+			for ev in events:
+				if String(ev["type"]) == "tech" and int(ev["attacker"]) == 0:
+					progress += 1.0
+		"breaker":
+			p.meter = maxf(p.meter, 60.0)
+			for ev in events:
+				if String(ev["type"]) == "breaker" and int(ev["attacker"]) == 0:
+					progress += 1.0
 		"ult":
 			p.meter = 100.0
 			for ev in events:
@@ -108,11 +124,35 @@ var _last_state := 0
 ## Entrada do boneco (P2): parado; na lição "bloquear" se aproxima e ataca de tempos em tempos.
 func dummy_input(sim) -> Dictionary:
 	var d := {"x": 0, "up": false, "down": false, "light": false, "medium": false, "heavy": false, "special": false, "ult": false, "grab": false}
-	if finished or idx >= lessons.size() or String(lesson()["id"]) != "block" or done_t >= 0:
+	if finished or idx >= lessons.size() or done_t >= 0:
+		return d
+	var id := String(lesson()["id"])
+	if not id in ["block", "tech", "breaker"]:
 		return d
 	var dist: float = absf(sim.f[0].x - sim.f[1].x)
-	if dist > 1.3:
-		d["x"] = -1 if sim.f[1].x > sim.f[0].x else 1
-	elif _t % 80 == 0:
-		d["light"] = true
+	var me = sim.f[1]
+	if not me.is_actionable() and me.state != 4:   # só age livre ou em ataque (4 = ATTACK)
+		return d
+	match id:
+		"block":
+			if dist > 1.3:
+				d["x"] = -1 if sim.f[1].x > sim.f[0].x else 1
+			elif _t % 80 == 0:
+				d["light"] = true
+		"tech":
+			if dist > 1.1:
+				d["x"] = -1 if sim.f[1].x > sim.f[0].x else 1
+			elif _t % 110 == 0:
+				d["grab"] = true
+		"breaker":
+			if dist > 1.15:
+				d["x"] = -1 if sim.f[1].x > sim.f[0].x else 1
+			else:
+				var c := _t % 150
+				if c == 0:
+					d["light"] = true
+				elif c == 9:
+					d["medium"] = true
+				elif c == 22:
+					d["heavy"] = true
 	return d

@@ -660,3 +660,55 @@ Classificação: [C] nomes/falas/ultimates do briefing do responsável; [A] adap
 - Menu de pausa redesenhado (título grande à esquerda, lista com placa inclinada); a mesma lista estilizada vale para a tela de resultado (botões). Capturada a pausa; o resultado não foi capturado depois da mudança.
 - App._fight: corrigido o erro de "process_mode em nó liberado" quando a luta é descartada durante o carregamento; tower_flow_test agora roda sem erros de script.
 - Já existiam (não refeitos): Opções completas com salvamento, tutorial, dicas de carregamento, sons de interface, estatísticas na tela de resultado.
+
+## Acabamento — etapa 3: ajustes de áudio na pausa
+- Pausa ganhou "Ajustes de áudio" (música, efeitos, vozes; ◄► muda em passos de 10%, grava em user://verden.cfg e vale na hora). Capturado.
+- tournament_flow_test passa (20), mas imprime 1 SCRIPT ERROR ("line" em Dictionary, FightScene3D._sync) — não investigado se é anterior; não afeta o resultado do teste.
+
+## Acabamento — etapa 4: estabilidade e transições
+- Tests/char_smoke_test.gd: partida CPU x CPU de 5400 quadros por lutador (8 pares rodados em modo headless): nenhum SCRIPT ERROR.
+- FightScene3D: result.get("line") (defensivo); tournament_flow_test deixou de imprimir erro (o teste montava um resultado incompleto).
+- App._swap: entrada com fade (preto -> transparente, 0,4 s) entre luta, cartões e menus. Não roda em headless, então não foi visto em captura.
+
+## Acabamento — etapa 5: mixagem
+- Música abaixa 10 dB na pausa e 5 dB na finalização/resultado (GameAudio.duck_db, suavizado); zera ao sair da luta. Música por tela e por intensidade de luta já existiam (MusicDirector, MUSIC no menu). Não ouvido por humano.
+
+## Profissionalização — primeiro acesso e treino
+- Primeiro acesso: ao chegar no menu principal pela primeira vez, aviso "Primeira vez por aqui?" (Fazer o tutorial / Ir ao menu); grava `meta/welcomed` em user://verden.cfg; nunca aparece em headless. Capturado.
+- Treino: F9 → "Gravar ação do boneco" (P2 controla, até 15 s) e "Repetir gravação em loop"; indicador na tela; Tests/training_rec_test.gd (7 ok).
+- TrainingInfo: a vantagem em quadros ganha rótulo vantagem / seguro / ARRISCADO (heurística de leitura: pior que -3 = arriscado).
+- Já existiam (auditado, não refeito): poeira de passos/aterrissagem, combo e dano do combo no HUD, frame data, histórico de comandos, tutorial.
+- Não feito: números de dano flutuantes (o combo já mostra dano total); modo história; online.
+
+## Gameplay — defesa avançada e reforços
+- Escape de agarrão (AGARRAR até 10 quadros antes do contato; também contra agarrões de especial), quebra-combo (frente + PESADO em combo de 2+ golpes, 50 de medidor, 1 por combo), levantar com opções (segurar para trás = rolar; PESADO = golpe de despertar, 25 de medidor, invulnerável até ficar ativo), especial reforçado (ESPECIAL + MÉDIO, 25 de medidor, +30% dano, +4 hitstun, +3 blockstun).
+- IA (FighterAI._extras) usa as quatro mecânicas por nível (fácil não usa quebra-combo/despertar/reforço).
+- Ajuda (F5): bloco "Defesa avançada e reforços". Eventos "tech" e "breaker" com efeito e aviso na tela.
+- Testes: Tests/defense_test.gd (24 ok); run_tests 234; combat_plus 58; introcut 772.
+- Balanceamento: Hethephéres −7% e Penélope/Razor +6%/+5% de dano nos golpes (não ultimates). Trinity não foi alterada porque run_tests fixa os números dela. Matriz CPU×CPU (1 execução determinística por par): Hethephéres 1,42, Lena 1,18, Caesar 1,08, Marie 1,06, Dan 0,96, Penélope 0,87, Razor 0,84, Trinity 0,77 (razão dano causado/sofrido). Ainda desigual: a causa provável é estrutural (defesa/parry da Hethephéres, uso de água pela CPU em Trinity), não só números.
+- Não feito: normais com identidade por lutador além dos ajustes acima; lições novas no tutorial para as mecânicas; teste humano.
+
+## Tensão de luta (apresentação)
+- Vida baixa (≤22% de qualquer lutador, luta valendo): batimento em dois pulsos (mais rápido quanto menor a vida), pulso de tela e borda vermelha pulsante (FightScene3D._fx_low_hp, FightOverlay). Capturado (versus, 13% de vida).
+- Fim de round sem finalização: subtítulo "PERFEITO" (vencedor com vida cheia) ou "NA RAÇA" (vencedor com ≤10%).
+- Tests/char_smoke_test.gd: com 5º argumento imprime os eventos mais frequentes por golpe (diagnóstico de equilíbrio).
+- Não verificado: o som do batimento (usa hit_heavy grave); PERFEITO/NA RAÇA sem captura.
+
+## Tutorial — lições de defesa e reforço
+- Três lições novas (após Especial): Especial reforçado, Escapar de agarrão (o boneco agarra a cada ~110 quadros) e Quebra-combo (o boneco encadeia leve, médio, pesado; o medidor do jogador é mantido em 60+). Tests/tutorial_defense_test.gd (5 ok): confere que o boneco realmente agarra e consegue combo de 2+ golpes.
+- Não verificado: a dificuldade de escapar/quebrar no tempo certo em jogo real; nenhuma captura do painel das lições novas.
+
+## Modo Sobrevivência (novo) [O]
+- Lutas seguidas sem fim contra a CPU, uma vida só: a primeira derrota encerra a corrida. Adversários em rotação embaralhada (sem repetir em seguida), arena variando, IA sobe de nível (fácil 0–1 vitórias, normal 2–5, difícil 6+).
+- Vida carregada entre lutas: a luta seguinte começa com (vida restante + 30%), mínimo 45%, máximo 100%; vale para o 1º round da luta (os rounds seguintes reiniciam como sempre).
+- Recorde (`survival_best`) guardado no perfil. Menu: Aventuras → SOBREVIVÊNCIA. Arquivos: Game/Modes/SurvivalRun.gd (lógica), Game/UI/SurvivalCard.gd (telas), App `_surv_*`, FightScene3D `survival`/`carry_hp`.
+- Testes: Tests/survival_test.gd (82 ok); menu_test ajustado (8 modos); regressões run_tests 234, tower_flow 16, tournament_flow 20, defense 24, combat_plus 58 sem falhas. Capturas reais dos cartões feitas (Tests/survival_shots.gd).
+- NÃO verificado por jogo humano: sensação de dificuldade/recuperação de 30%, progressão de nível da IA, fluxo completo com luta real até o fim.
+
+## Acabamento visual: assinatura de golpe + gradação por arena
+- Auditoria: pós-processamento (grade/vinheta/grão/bloom) e close de vitória/KO já existiam; lacunas reais: (1) Caesar, Razor e Penélope usavam o efeito de golpe genérico do Dan; (2) gradação de cor única para todas as arenas.
+- Golpe com identidade [A, só visual; cores = acento do lutador]: Caesar = corte dourado + rastro de luz; Razor = névoa/estilhaços violeta + círculo arcano; Penélope = fios prateados-rosa cruzados + brilho de estrela. Código: NewCharFx.ID_PAL/identity_hit, gancho em Vfx3D.impact (hit/heavy) e corte no ataque em FightScene3D.
+- Gradação por arena: PostFx.GRADES (tom de sombra/luz, saturação, contraste, vinheta) por id de arena; `PostFx.arena_hint` definido pela cena de luta; menu/galeria seguem o padrão.
+- Robustez: guarda `is_instance_valid(audio)` em FightScene3D._physics_process/_exit_tree.
+- Verificado: capturas reais dos 3 golpes (Tests/identity_fx_shots.gd) e de 5 arenas (Tests/arena_grade_shots.gd); run_tests 234, hitfeel 18, menu 30, survival 82 ok.
+- NÃO verificado: golpes em movimento (só quadros parados), ultimates desses 3, resto das 17 gradações (vi só cemitério, karamarraw, palusfor, gron, flerin — os tons são estimativas [A] e precisam do seu olho).

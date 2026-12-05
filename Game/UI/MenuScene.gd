@@ -5,6 +5,7 @@ const Stage3D = preload("res://Game/Arenas/Stage3D.gd")
 const UiFit = preload("res://Game/UI/UiFit.gd")
 signal start_fight(cfg: Dictionary)
 signal start_tower(player_id: String)
+signal start_survival(player_id: String)
 signal start_tournament(cfg: Dictionary)
 signal quit_game
 
@@ -53,6 +54,8 @@ var gal_clip := 0
 var gal_spin := 0.0
 var gal_freeze := false
 var gal_prog := -1.0
+var welcome := false         ## aviso de primeiro acesso (uma vez): tutorial ou direto ao menu
+var welcome_sel := 0
 var rects: Array = []         # {r:Rect2, act:String}
 var portraits := {}
 var settings := {"music": -8.0, "sfx": 0.0, "voice": 0.0, "ambient": 0.0, "fullscreen": false, "post": 2, "arena_q": 2, "cpu_default": 1, "tips": true, "shake": 1.0, "flash": 1.0, "fight_text": 1}
@@ -87,6 +90,8 @@ const CARDS := {
 		 "txt": "Reviva batalhas que aconteceram nos livros, com cena, falas e objetivos históricos. Jogue qualquer um dos lados."},
 		{"name": "TORRE", "tag": "Sete lutas seguidas", "act": "play_tower", "hero": "caesar",
 		 "txt": "Sete lutas contra a CPU, com dificuldade crescente, e um final para cada lutador."},
+		{"name": "SOBREVIVÊNCIA", "tag": "Quantas você aguenta?", "act": "play_survival", "hero": "dan",
+		 "txt": "Lutas seguidas sem fim, com uma vida só. Você recupera um pouco de vida entre lutas e a CPU fica mais forte a cada vitória. Bata seu recorde."},
 		{"name": "TORNEIO", "tag": "Torneio dos Reinos", "act": "play_tournament", "hero": "hethepheres",
 		 "txt": "Chave de 4 ou 8 lutadores, com lutas CPU x CPU simuladas de verdade e salão dos campeões."},
 		{"name": "DESAFIO DIÁRIO", "tag": "Novo todo dia", "act": "play_daily", "hero": "razor",
@@ -144,7 +149,7 @@ const MUSIC := {"title": "menu", "cards_adv": "menu", "cards_train": "menu", "ec
 const GAL_TABS := ["PERSONAGENS", "ANIMAÇÕES", "CENÁRIOS", "ARTES"]
 const OPT_TABS := ["ÁUDIO", "VÍDEO", "CONTROLES", "JOGABILIDADE", "ACESSIBILIDADE"]
 const STAT_LABEL := {"Ataque": "FORÇA", "Defesa": "DEFESA", "Alcance": "ALCANCE", "Mobilidade": "VELOCIDADE"}
-const MODE_NAMES := {"cpu": "CONTRA A CPU", "versus": "VERSUS LOCAL", "training": "TREINAMENTO", "watch": "CPU x CPU", "tower": "TORRE", "tutorial": "TUTORIAL", "daily": "DESAFIO DIÁRIO", "tournament": "TORNEIO DOS REINOS"}
+const MODE_NAMES := {"cpu": "CONTRA A CPU", "versus": "VERSUS LOCAL", "training": "TREINAMENTO", "watch": "CPU x CPU", "tower": "TORRE", "survival": "SOBREVIVÊNCIA", "tutorial": "TUTORIAL", "daily": "DESAFIO DIÁRIO", "tournament": "TORNEIO DOS REINOS"}
 const VERSION_TAG := "PROTÓTIPO · 2026.11"
 const EchoRun = preload("res://Game/Modes/EchoRun.gd")
 const MenuIcons = preload("res://Game/UI/MenuIcons.gd")
@@ -319,6 +324,9 @@ func _enter(s: String) -> void:
 	idx[s] = idx.get(s, 0)
 	scr_t = 0.0
 	desc_t = 0.0
+	if s == "main" and not _welcomed():
+		welcome = true
+		welcome_sel = 0
 	anim.clear()
 	audio.music(String(MUSIC.get(s, "menu")))
 	if s == "select":
@@ -355,6 +363,20 @@ func _enter(s: String) -> void:
 		echo_save = EchoRun.load_save()
 
 
+static func _welcomed() -> bool:
+	if DisplayServer.get_name() == "headless":
+		return true   # testes automáticos nunca recebem o aviso
+	var c := ConfigFile.new()
+	return c.load("user://verden.cfg") == OK and bool(c.get_value("meta", "welcomed", false))
+
+
+static func mark_welcomed() -> void:
+	var c := ConfigFile.new()
+	c.load("user://verden.cfg")
+	c.set_value("meta", "welcomed", true)
+	c.save("user://verden.cfg")
+
+
 func _fighter_count() -> int:
 	return roster.size()
 
@@ -372,6 +394,15 @@ func _input_nav() -> void:
 	var ok := Input.is_action_just_pressed("nav_ok")
 	var back := Input.is_action_just_pressed("nav_back")
 	var alt := Input.is_action_just_pressed("nav_alt")
+	if welcome:
+		if left or right or up or down:
+			welcome_sel = 1 - welcome_sel
+			audio.sfx("ui_move")
+		if ok:
+			_act("welcome_tut" if welcome_sel == 0 else "welcome_skip")
+		elif back:
+			_act("welcome_skip")
+		return
 	match screen:
 		"title":
 			if ok or back or up or down or left or right:
@@ -618,7 +649,13 @@ func _has_cpu() -> bool:
 
 func _act(a: String) -> void:
 	audio.sfx("ui_select")
-	if a in ["play_echoes", "play_tower", "play_tournament", "play_daily"]:
+	if a in ["welcome_tut", "welcome_skip"]:
+		welcome = false
+		mark_welcomed()
+		if a == "welcome_tut":
+			_act("play_tutorial")
+		return
+	if a in ["play_echoes", "play_tower", "play_survival", "play_tournament", "play_daily"]:
 		origin_hub = "cards_adv"
 	elif a in ["play_tutorial", "play_training", "play_watch"]:
 		origin_hub = "cards_train"
@@ -643,6 +680,9 @@ func _act(a: String) -> void:
 			go("profile")
 		"play_tower":
 			mode = "tower"
+			go("select")
+		"play_survival":
+			mode = "survival"
 			go("select")
 		"play_tutorial":
 			mode = "tutorial"
@@ -674,6 +714,9 @@ func _select_confirm() -> void:
 	pick[phase] = cur
 	if mode == "tower":
 		start_tower.emit(String(roster[cur]["id"]))
+		return
+	if mode == "survival":
+		start_survival.emit(String(roster[cur]["id"]))
 		return
 	if mode == "daily":
 		var mine := String(roster[cur]["id"])
@@ -1010,8 +1053,13 @@ func _mouse_hit(act: String, click: bool, pos: Vector2, r: Rect2) -> void:
 			if click:
 				drag_opt = i
 				_option_change(opt_tab, i, 0, clampf((pos.x - r.position.x - 8.0) / maxf(r.size.x - 16.0, 1.0), 0.0, 1.0))
+		"welcome_tut", "welcome_skip":
+			if welcome:
+				welcome_sel = 0 if String(p[0]) == "welcome_tut" else 1
+				if click:
+					_act(String(p[0]))
 		"back":
-			if click:
+			if click and not welcome:
 				audio.sfx("ui_back")
 				match screen:
 					"select":
@@ -1158,8 +1206,37 @@ func _back_button(k: float) -> void:
 	_text("VOLTAR", Vector2(72, 694), 20, Color(1, 0.95, 0.8, (0.55 + 0.4 * hot) * a), 120, HORIZONTAL_ALIGNMENT_LEFT, Fonts.label(true))
 
 
+func _draw_welcome() -> void:
+	ui.draw_rect(MenuKit.FULLR, Color(0.01, 0.0, 0.03, 0.78))
+	var r := Rect2(300, 190, 680, 340)
+	MenuKit.panel(ui, r, true, 0.98)
+	MenuKit.spaced(ui, "BEM-VINDO A VERDEN", Vector2(340, 248), 17, MenuKit.GOLD, 3.0, Fonts.label(true))
+	ui.draw_string(Fonts.title(800), Vector2(338, 312), "Primeira vez por aqui?", HORIZONTAL_ALIGNMENT_LEFT, 600, 44, Color(1, 0.96, 0.85))
+	ui.draw_string(Fonts.label(), Vector2(340, 352), "O tutorial leva poucos minutos e ensina movimento, bloqueio,", HORIZONTAL_ALIGNMENT_LEFT, 600, 20, Color(0.82, 0.8, 0.88))
+	ui.draw_string(Fonts.label(), Vector2(340, 378), "esquiva e ultimate com um boneco de treino.", HORIZONTAL_ALIGNMENT_LEFT, 600, 20, Color(0.82, 0.8, 0.88))
+	var labels := ["FAZER O TUTORIAL", "IR AO MENU"]
+	for i in 2:
+		var br := Rect2(340 + i * 300, 430, 280, 54)
+		if i == welcome_sel:
+			MenuKit.plate(ui, br, 1.0)
+		else:
+			ui.draw_rect(br, Color(0.06, 0.05, 0.1, 0.8))
+			ui.draw_rect(br, Color(MenuKit.GOLD, 0.3), false, 1.0)
+		ui.draw_string(Fonts.title(700), Vector2(br.position.x, br.position.y + 35), labels[i], HORIZONTAL_ALIGNMENT_CENTER, br.size.x, 20, Color(1, 0.95, 0.8) if i == welcome_sel else Color(0.72, 0.7, 0.78))
+		rects.append({"r": br, "act": "welcome_tut" if i == 0 else "welcome_skip"})
+
+
 func _draw_ui() -> void:
 	rects.clear()
+	if welcome:
+		_draw_ui_inner()
+		rects.clear()
+		_draw_welcome()
+		return
+	_draw_ui_inner()
+
+
+func _draw_ui_inner() -> void:
 	if ui.is_inside_tree():
 		ui.draw_set_transform(UiFit.offset(ui.get_viewport_rect().size), 0.0, Vector2.ONE)
 	match screen:
@@ -1437,7 +1514,7 @@ func _draw_select() -> void:
 	MenuKit.top_shade(ui, 170.0, 0.75)
 	MenuKit.vignette(ui, 0.55)
 	var hk := MenuKit.ease_out(scr_t * 2.2)
-	var who := ["JOGADOR 1" if (mode not in ["tower", "tutorial", "tournament"] or (mode == "tournament" and tour_players == 2)) else "SEU LUTADOR", "JOGADOR 2" if (mode == "versus" or (mode == "tournament" and tour_players == 2)) else ("OPONENTE (CPU)" if mode in ["cpu", "watch"] else "BONECO DE TREINO")]
+	var who := ["JOGADOR 1" if (mode not in ["tower", "survival", "tutorial", "tournament"] or (mode == "tournament" and tour_players == 2)) else "SEU LUTADOR", "JOGADOR 2" if (mode == "versus" or (mode == "tournament" and tour_players == 2)) else ("OPONENTE (CPU)" if mode in ["cpu", "watch"] else "BONECO DE TREINO")]
 	if mode == "watch":
 		who[0] = "CPU 1"
 	MenuKit.header(ui, "ESCOLHA O LUTADOR", String(MODE_NAMES.get(mode, "")) + "  ·  " + String(who[phase]), hk)
