@@ -118,6 +118,23 @@ static func theme_name(id: String) -> String:
 	return String(THEMES.get(id, {}).get("name", id))
 
 
+## Variantes de hora do dia/clima por arena. "th" sobrescreve a paleta do tema; o módulo recebe `variant` para os extras.
+const VARIANTS := {
+	"yettus": {"noite": {"label": "NOITE", "th": {
+		"sky": [Color(0.02, 0.03, 0.10), Color(0.08, 0.11, 0.26), Color(0.22, 0.26, 0.46)], "floor": Color(0.30, 0.27, 0.26), "line": Color(0.22, 0.20, 0.20),
+		"bg": Color(0.10, 0.12, 0.22), "amb": Color(0.45, 0.52, 0.80), "key": Color(0.60, 0.70, 1.0), "fill": Color(0.45, 0.55, 0.95), "fog": 0.008}}},
+}
+
+## Lista de variantes [{id, label}] — o primeiro é sempre a versão padrão ("DIA" ou o horário original).
+static func variant_options(id: String) -> Array:
+	var out := [{"id": "", "label": String(DEFAULT_LABEL.get(id, "PADRÃO"))}]
+	if VARIANTS.has(id):
+		for k in VARIANTS[id]:
+			out.append({"id": String(k), "label": String(VARIANTS[id][k]["label"])})
+	return out
+const DEFAULT_LABEL := {"yettus": "DIA"}
+
+
 ## Primeira frase da descrição da arena (Arenas.json), para a legenda da intro.
 static func arena_blurb(id: String) -> String:
 	var f := FileAccess.open("res://Game/Data/Arenas.json", FileAccess.READ)
@@ -152,9 +169,13 @@ static func has_theme(id: String) -> bool:
 	return THEMES.has(id)
 
 
-func setup(id: String) -> void:
+func setup(id: String, var_id := "") -> void:
 	theme_id = id
 	th = THEMES[id]
+	variant = var_id
+	if var_id != "" and VARIANTS.has(id) and (VARIANTS[id] as Dictionary).has(var_id):
+		th = th.duplicate()
+		th.merge(VARIANTS[id][var_id]["th"], true)
 
 
 # ------------------------------------------------------------------ peças
@@ -647,6 +668,7 @@ func _theme_camara_areia() -> void:
 
 
 var ambient: Node3D
+var variant := ""   # "" = versão padrão; senão uma das VARIANTS da arena (hora do dia / clima)
 var lod_acc := 0.0
 var lod_flip := false
 var module: Node3D   # arena modular (th["module"]): Karamarraw, Muros do Horror, ...
@@ -663,6 +685,8 @@ func _theme_module() -> void:
 		return
 	module = (scr as GDScript).new()
 	module.quality = load_quality()
+	if "variant" in module:
+		module.variant = variant
 	add_child(module)
 	module.build(self)
 	# áudio ambiente da arena (camadas sintetizadas; some em headless sem custo relevante)

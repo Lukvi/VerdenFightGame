@@ -1,0 +1,29 @@
+{
+ "atlas": [
+  2048,
+  3200
+ ],
+ "chart_origin": [
+  0,
+  2048
+ ],
+ "chart": 1024,
+ "variant_x": 1024,
+ "eye_band": [
+  205,
+  428
+ ],
+ "mouth_band": [
+  582,
+  732
+ ],
+ "eye_states": {
+  "half": 16,
+  "closed": 271
+ },
+ "mouth_states": {
+  "A": 526,
+  "B": 708,
+  "O": 890
+ }
+}

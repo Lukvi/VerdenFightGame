@@ -89,6 +89,7 @@ func load_model(path: String, toon := true) -> bool:
 		bone_names.append(skeleton.get_bone_name(i))
 	LimbReshape.apply(model, skeleton, fid)   # receitas de forma por personagem (antes do toon/contorno)
 	cloth_vertices = ClothRig.apply(model, skeleton, fid)   # ossos de tecido para casaco/saia/tabardo
+	cloth_vertices += ClothRig.apply_hair(model, skeleton, fid, path)   # cabelo longo (Penelope)
 	var cr: Dictionary = ClothRig.specs(fid)
 	if not cr.is_empty():
 		garm_params = [float(cr["k"]), float(cr["drag"]), float(cr["cone"])]

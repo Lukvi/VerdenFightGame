@@ -32,6 +32,9 @@ func setup(skel: Skeleton3D) -> void:
 	for gi in range(0, 16):   # roupas (ClothRig): casaco, saia, tabardo
 		if sk.find_bone("Garm%d_1" % gi) >= 0:
 			specs_l.append(["Garm%d_" % gi, garm_k, garm_drag, garm_cone])
+	for hi in range(0, 4):   # cabelo longo (ClothRig.apply_hair)
+		if sk.find_bone("HairR%d_1" % hi) >= 0:
+			specs_l.append(["HairR%d_" % hi, 0.09, 0.30, 30.0])
 	for spec in specs_l:
 		var ids: Array = _chain_names(sk, spec[0])
 		if ids.is_empty():

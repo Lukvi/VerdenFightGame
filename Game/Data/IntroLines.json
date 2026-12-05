@@ -14,7 +14,10 @@
    "trinity": "Leia isto: três dardos e um soco.",
    "marie": "Névoa? Meus protótipos adoram testar no escuro.",
    "lena": "Magia contra engenharia. Anote o resultado.",
-   "hethepheres": "Grandalhão. Ótimo teste de alcance para meus punhos."
+   "hethepheres": "Grandalhão. Ótimo teste de alcance para meus punhos.",
+   "penelope": "Médium, é? Meus dardos não acreditam em fantasmas. Mas acertam.",
+   "caesar": "Ouvi dizer que você vira bicho. Ótimo: dados novos para o caderno.",
+   "razor": "Aura negra não atravessa vapor. Vamos testar a teoria."
   },
   "marie": {
    "trinity": "Você enxerga o golpe. Não o que vem depois dele.",
@@ -22,13 +25,17 @@
    "lena": "Tão serena... Dagnus gosta de perguntar o que há por baixo.",
    "hethepheres": "Tão alto. Vai cair com mais estrondo.",
    "razor": "Eu descobri todas as suas mentiras, Razor... Você vai pagar pelo Gabe e pelos Aldiva!",
-   "penelope": "Você ainda acha que eu matei o Darius, Penélope?"
+   "penelope": "Você ainda acha que eu matei o Darius, Penélope?",
+   "caesar": "Você treme, mas continua de pé. A névoa respeita quem insiste."
   },
   "lena": {
    "trinity": "Respire comigo. Até a sua água segue o chi.",
    "dan": "Máquinas não respiram. Eu mostro como se faz.",
    "marie": "A névoa pesa. Deixe que eu a dissipe.",
-   "hethepheres": "Sua espada é pesada. A calma, mais."
+   "hethepheres": "Sua espada é pesada. A calma, mais.",
+   "penelope": "Sinto os espíritos ao seu redor. Respire; eles também se acalmam.",
+   "caesar": "O medo é só energia presa, Caesar. Deixe o chi fluir.",
+   "razor": "Sua aura é pesada. O chi dissolve o que é escuro."
   },
   "hethepheres": {
    "trinity": "Mostre a sua leitura. A lâmina decide o resto.",
@@ -36,26 +43,35 @@
    "marie": "Névoa não apaga uma sentença.",
    "lena": "Convicção contra calma. Levante a varinha.",
    "caesar": "Ainda tremendo de frio sob meu manto, garoto? Mantenha a postura!",
-   "razor": "Se quiser me parar, terá que me matar!"
+   "razor": "Se quiser me parar, terá que me matar!",
+   "penelope": "Correntes e visões. A lei não se dobra a nenhuma delas."
   },
   "caesar": {
    "trinity": "Capitã! Eu juro que tô tentando não tremer desta vez!",
    "hethepheres": "Marechal! Você é assustador, mas não vou te deixar lutando sozinho!",
    "penelope": "Ei! Pelo menos essa marca no meu braço ficou estilosa, tá?!",
-   "razor": "Você é um monstro... mas meus amigos me ensinaram a encarar o medo!"
+   "razor": "Você é um monstro... mas meus amigos me ensinaram a encarar o medo!",
+   "dan": "Príncipe! Se eu virar bicho, promete não anotar no caderno?",
+   "marie": "Marie... eu não quero te machucar. Mas também não vou recuar!",
+   "lena": "Respira comigo, Lena? Eu tento... mas a mão ainda treme."
   },
   "penelope": {
    "caesar": "Não sabia que tinha virado meu guarda pessoal, Caesar... Mas vê se não engasga com a água!",
    "marie": "Eu vi a verdade no plano astral, Marie... Eu sei a dor que você carrega, mas não vou deixar que ela destrua Verden.",
    "razor": "Você é um monstro, Razor! Por meu pai e por Nagdaar, eu vou te parar!",
-   "trinity": "Sempre pronta, Trinity! Mas me conta... o que é que tem entre você e o Príncipe Dan afinal?"
+   "trinity": "Sempre pronta, Trinity! Mas me conta... o que é que tem entre você e o Príncipe Dan afinal?",
+   "dan": "Seus protótipos não me assustam, príncipe. Já falei com coisas piores.",
+   "lena": "Seu chi é calmo. Os mortos ao meu redor, nem tanto. Fique perto.",
+   "hethepheres": "Marechal, até a sua runa deixa um eco. Eu consigo ouvi-lo."
   },
   "razor": {
    "caesar": "Está tremendo, garoto? Sabe qual é o som de um crânio se partindo?",
    "marie": "Uma mente quebrada é muito mais manipulável, não acha, Marie?",
    "trinity": "Impressionante... Conseguiu fugir de mim pela segunda vez, capitã.",
    "hethepheres": "Quebrar sua coluna não foi o bastante, marechal?",
-   "penelope": "A filha do conselheiro... Que tal ver seu desespero derreter como fiz com Darius?"
+   "penelope": "A filha do conselheiro... Que tal ver seu desespero derreter como fiz com Darius?",
+   "dan": "Asas de príncipe... quebram com o mesmo som de qualquer outra coisa.",
+   "lena": "Calma e luz. Será divertido ver isso apagar."
   }
  }
 }

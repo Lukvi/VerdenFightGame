@@ -1,0 +1,11 @@
+{
+ "_nota": "Regiões do rosto em pixels de uma captura 512x512 (câmera frontal: FP_DIST=1.0, FP_Y=0.05; face_capture.gd renderiza em 1024 = ×2). cx,cy = centro; hw,hh = meia largura/altura (com margem de pele). eyes:false = olhos cobertos por franja/chapéu.",
+ "trinity": {"eyes": true, "eye_l": [155, 62, 40, 26], "eye_r": [285, 62, 40, 26], "mouth": [225, 172, 32, 15]},
+ "dan": {"eyes": true, "eye_l": [198, 236, 38, 17], "eye_r": [323, 236, 38, 17], "mouth": [251, 330, 36, 13]},
+ "marie": {"eyes": true, "eye_l": [187, 256, 40, 24], "eye_r": [322, 256, 40, 24], "mouth": [255, 345, 28, 10]},
+ "lena": {"eyes": true, "eye_l": [133, 226, 44, 19], "eye_r": [333, 228, 44, 19], "mouth": [250, 316, 32, 13]},
+ "hethepheres": {"eyes": true, "eye_l": [160, 90, 42, 17], "eye_r": [335, 90, 42, 17], "mouth": [255, 210, 48, 15]},
+ "caesar": {"eyes": false, "mouth": [245, 340, 32, 10]},
+ "razor": {"eyes": false, "mouth": [225, 318, 32, 11]},
+ "penelope": {"eyes": true, "eye_l": [218, 248, 42, 17], "eye_r": [323, 253, 42, 17], "mouth": [248, 348, 32, 13]}
+}

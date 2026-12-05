@@ -5,19 +5,21 @@ var f
 var n := 0
 var dir := "/tmp"
 var aid := "karamarraw"
+var variant := ""
 func _process(_d: float) -> bool:
 	n += 1
 	if n == 1:
 		var a := OS.get_cmdline_user_args()
 		if a.size() > 0: dir = a[0]
 		if a.size() > 1: aid = a[1]
+		if a.size() > 2: variant = a[2]
 		f = FightScene.new()
-		f.ids = ["marie", "trinity"]; f.mode = "versus"; f.arena_id = aid; f.cpu_cfg = [-1, -1]; f.show_intro = false
+		f.ids = ["marie", "trinity"]; f.mode = "versus"; f.arena_id = aid; f.arena_variant = variant; f.cpu_cfg = [-1, -1]; f.show_intro = false
 		root.add_child(f)
 	if n == 38:
 		_hide_ui(f)
 	if n == 40:
-		root.get_texture().get_image().save_png(dir + "/" + aid + "_normal.png")
+		root.get_texture().get_image().save_png(dir + "/" + aid + ("_" + variant if variant != "" else "") + "_normal.png")
 		var m = f.arena.module
 		if aid == "muros_horror":
 			m._start_flash()
@@ -37,7 +39,7 @@ func _process(_d: float) -> bool:
 		elif aid == "karamarraw":
 			m.gust = 0.5; m.wave = 0.45
 	if n == 43:
-		root.get_texture().get_image().save_png(dir + "/" + aid + "_evento.png")
+		root.get_texture().get_image().save_png(dir + "/" + aid + ("_" + variant if variant != "" else "") + "_evento.png")
 		return true
 	return false
 

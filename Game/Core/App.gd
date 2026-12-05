@@ -3,6 +3,7 @@ extends Node
 const MenuScene = preload("res://Game/UI/MenuScene.gd")
 const FightScene = preload("res://Game/Combat/FightScene3D.gd")
 const LoadingScreen = preload("res://Game/UI/LoadingScreen.gd")
+const BootScreen = preload("res://Game/UI/BootScreen.gd")
 const GameAudio = preload("res://Game/Core/GameAudio.gd")
 const TowerRun = preload("res://Game/Modes/TowerRun.gd")
 const TowerCard = preload("res://Game/UI/TowerCard.gd")
@@ -24,7 +25,64 @@ func _ready() -> void:
 	if ic != null and DisplayServer.get_name() != "headless":
 		DisplayServer.set_icon(ic)   # ícone da janela (o ícone do executável vem do project.godot)
 	GameAudio.get_inst(self)
-	_menu("main")
+	if DisplayServer.get_name() == "headless" or OS.get_environment("VERDEN_NOBOOT") != "":
+		_menu("main")
+	else:
+		_boot()
+
+
+## Abertura: carrega de verdade (modelos, prévias das arenas, música) enquanto mostra o logo e a barra; depois abre a tela de título.
+func _boot() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 60
+	var bs := BootScreen.new()
+	layer.add_child(bs)
+	add_child(layer)
+	var paths: Array = ["res://Assets/Music/menu.mp3"]
+	var rj = JSON.parse_string(FileAccess.get_file_as_string("res://Game/Data/Roster.json"))
+	if rj is Dictionary:
+		for r in rj["fighters"]:
+			paths.append("res://Assets/Characters/%s/Model/%s.glb" % [r["id"], r["id"]])
+	var aj = JSON.parse_string(FileAccess.get_file_as_string("res://Game/Data/Arenas.json"))
+	if aj is Dictionary:
+		for ar in aj["arenas"]:
+			var pv := "res://Assets/Arenas/%s_preview.png" % ar["id"]
+			if ResourceLoader.exists(pv):
+				paths.append(pv)
+	var reqs: Array = []
+	for pth in paths:
+		if ResourceLoader.exists(pth) and ResourceLoader.load_threaded_request(pth) == OK:
+			reqs.append(pth)
+	var phrases := ["Acordando o Vestígio", "Convocando os lutadores", "Erguendo o cemitério", "Afinando a trilha", "Quase lá"]
+	var t0 := Time.get_ticks_msec()
+	var min_s := 3.0   # tempo mínimo para o logo respirar, mesmo com tudo em cache
+	while true:
+		var tot := 0.0
+		var all_done := true
+		for pth in reqs:
+			var pr := []
+			var st := ResourceLoader.load_threaded_get_status(pth, pr)
+			if st == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+				all_done = false
+				tot += float(pr[0]) if pr.size() > 0 else 0.0
+			else:
+				tot += 1.0
+		var real := tot / maxf(1.0, float(reqs.size()))
+		var el := float(Time.get_ticks_msec() - t0) / 1000.0
+		var shown := minf(real, clampf(el / min_s, 0.0, 1.0)) * 0.94
+		bs.set_stage(phrases[mini(int(shown / 0.94 * phrases.size()), phrases.size() - 1)], shown)
+		if all_done and el >= min_s:
+			break
+		await get_tree().process_frame
+	for pth in reqs:
+		ResourceLoader.load_threaded_get(pth)
+	bs.set_stage("Montando o menu", 0.97)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_menu("title")
+	bs.set_stage("Pronto", 1.0)
+	await get_tree().create_timer(0.5).timeout
+	bs.closing = true
 
 
 func _swap(n: Node) -> void:
@@ -34,8 +92,9 @@ func _swap(n: Node) -> void:
 	add_child(n)
 
 
-func _menu(_screen: String) -> void:
+func _menu(screen_id: String) -> void:
 	var m := MenuScene.new()
+	m.screen = screen_id
 	m.start_fight.connect(_fight)
 	m.start_tower.connect(_tower_start)
 	m.start_tournament.connect(_tour_start)
@@ -63,6 +122,7 @@ func _fight(cfg: Dictionary) -> void:
 	f.ids = cfg["ids"]
 	f.mode = cfg["mode"]
 	f.arena_id = cfg["arena"]
+	f.arena_variant = String(cfg.get("arena_variant", ""))
 	f.cpu_cfg = cfg["cpu"]
 	f.show_intro = true
 	f.tower = tower != null
@@ -78,12 +138,16 @@ func _fight(cfg: Dictionary) -> void:
 	await get_tree().process_frame
 	cur = f
 	add_child(f)                                  # montagem síncrona (modelos, arena, VFX)
-	ls.set_stage("Quase pronto", 0.9)
+	if is_instance_valid(ls):
+		ls.set_stage("Quase pronto", 0.9)
 	await get_tree().create_timer(1.6).timeout     # tempo mínimo para ler a dica e ver os adversários
-	ls.set_stage("Pronto", 1.0)
+	if is_instance_valid(ls):
+		ls.set_stage("Pronto", 1.0)
 	await get_tree().create_timer(0.5).timeout
-	f.process_mode = Node.PROCESS_MODE_INHERIT
-	ls.closing = true
+	if is_instance_valid(f) and cur == f:   # a luta pode ter sido descartada durante o carregamento (sair/trocar de modo)
+		f.process_mode = Node.PROCESS_MODE_INHERIT
+	if is_instance_valid(ls):
+		ls.closing = true
 
 
 func _on_exit(action: String) -> void:

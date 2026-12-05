@@ -1,6 +1,7 @@
 extends Node3D
 ## Apresentação 3D de um lutador: lê o estado da simulação (FighterLogic) e escolhe clipe/pose.
 ## Não decide nada de combate. Trocar o modelo = trocar o GLB (Documentation/Contrato-Modelo.md).
+const FaceAnim = preload("res://Game/Characters/FaceAnim.gd")
 const CharacterModel = preload("res://Game/Characters/CharacterModel.gd")
 const AnimLibrary = preload("res://Game/Characters/AnimLibrary.gd")
 const PresentationMap = preload("res://Game/Combat/PresentationMap.gd")
@@ -12,7 +13,10 @@ const WoundLayer = preload("res://Game/VFX/WoundLayer.gd")
 const FormRig = preload("res://Game/Combat/FormRig.gd")
 
 var cm
+var face            ## FaceAnim (só personagens com Face/rig.json)
+var _speak_key := ""
 var wounds
+var squash := 0.0   ## achata/estica no impacto (apresentação); decai sozinho
 var form_nodes: Dictionary = {}   # forma -> Node3D (corpos rígidos: Pantera/Ave); animação procedural
 var form_active := 0
 var form_phase := 0.0
@@ -57,6 +61,12 @@ func setup(id: String, data: Dictionary) -> bool:
 	cm = CharacterModel.new()
 	add_child(cm)
 	var ok: bool = cm.load_model("res://Assets/Characters/%s/Model/%s.glb" % [id, id])
+	if ok:
+		face = FaceAnim.new()
+		add_child(face)
+		if not face.setup(cm, id):
+			face.queue_free()
+			face = null
 	if data.has("forms"):
 		for k in data["forms"]:
 			var nm := "pantera" if int(k) == 1 else "ave"
@@ -132,6 +142,33 @@ func _react_step(paused: bool) -> void:
 
 
 ## ctx: {idx, winner, intro, paused}
+## Gira a cabeça para olhar um ponto do mundo (câmera dos closes): vira o rosto de frente e tira o rolamento do clipe.
+func _head_look(target: Vector3, k: float, max_deg: float) -> void:
+	var sk: Skeleton3D = cm.skeleton
+	var h := sk.find_bone("Head")
+	if h < 0:
+		return
+	var par := sk.get_bone_parent(h)
+	var gh: Transform3D = sk.global_transform * sk.get_bone_global_pose(h)
+	var gp: Transform3D = sk.global_transform * sk.get_bone_global_pose(par)
+	var hb := gh.basis.orthonormalized()
+	var f := hb.z
+	var d := (target - gh.origin).normalized()
+	var ang := f.angle_to(d)
+	var nb := hb
+	var ax := f.cross(d)
+	if ang > 0.001 and ax.length() > 0.0001:
+		nb = Basis(ax.normalized(), minf(ang * k, deg_to_rad(max_deg))) * hb
+	var fwd := nb.z.normalized()
+	var up_t := (Vector3.UP - fwd * Vector3.UP.dot(fwd))
+	if up_t.length() > 0.01:
+		var roll := clampf(nb.y.signed_angle_to(up_t.normalized(), fwd), -0.6, 0.6)
+		nb = Basis(fwd, roll * 0.8) * nb
+	var local := gp.basis.orthonormalized().inverse() * nb
+	var rb := sk.get_bone_rest(h).basis.orthonormalized()
+	sk.set_bone_pose_rotation(h, (rb.inverse() * local).get_rotation_quaternion())
+
+
 func update_from(fl, ctx: Dictionary) -> void:
 	if _react_dirty and not ctx.has("cine"):
 		react = 0.0
@@ -164,11 +201,29 @@ func update_from(fl, ctx: Dictionary) -> void:
 			var sq := IntroSeq.intro(cid, int(ctx.get("intro_var", 0)), float(ctx.get("intro_t", 0.0)))
 			if sq != "":
 				name = sq
+		if face != null:
+			var sp = ctx.get("intro_speak", null)
+			face.glare = 0.75 if (sp != null or ctx.has("intro_glare")) else 0.0
+			if sp != null and _speak_key != String(sp["line"]):
+				_speak_key = String(sp["line"])
+				face.speak(_speak_key, float(sp["dur"]) * 0.62, float(sp["dur"]) * 0.2)
+			elif sp == null and _speak_key != "":
+				_speak_key = ""
+				face.stop_speaking()
+		if ctx.has("intro_clip"):   # cutscene em close: o plano manda no clipe (vazio = guarda)
+			var ic := String(ctx["intro_clip"])
+			name = ic if ic != "" else "idle"
 	elif winner == ctx["idx"] and fl.state != FighterLogic.S.KO and String(ctx.get("rt", "")) in ["", "hold", "getup"]:
 		name = "win"
 		var ws := IntroSeq.win(cid, float(ctx.get("win_t", 0.0)))
 		if ws != "":
 			name = ws
+		if face != null:   # close de vitória: olhar firme e fala do vencedor
+			var wsp = ctx.get("intro_speak", null)
+			face.glare = 0.6 if ctx.has("intro_glare") else 0.0
+			if wsp != null and _speak_key != String(wsp["line"]):
+				_speak_key = String(wsp["line"])
+				face.speak(_speak_key, float(wsp["dur"]) * 0.55, float(wsp["dur"]) * 0.2)
 	elif ctx.get("taunt", false) and fl.state == FighterLogic.S.IDLE and winner < 0:
 		# provocação (só apresentação): reaproveita a pose de introdução do personagem
 		for tv in ["intro_1", "intro_0", "intro"]:
@@ -240,6 +295,8 @@ func update_from(fl, ctx: Dictionary) -> void:
 			kp = {"deltas": dl, "offsets": {"Hips": (kin_from["offsets"]["Hips"] as Vector3).lerp(kp["offsets"]["Hips"], kb)}}
 		kin_last = kp
 		cm.pose(kp["deltas"], kp["offsets"])
+		if ctx.has("intro_look"):
+			_head_look(ctx["intro_look"], 0.85, 42.0)
 		last_pose = {}
 		shadow.scale = Vector3(1.0 + minf(fl.y, 2.0) * -0.15, 1.0, 0.7)
 		return
@@ -263,6 +320,8 @@ func update_from(fl, ctx: Dictionary) -> void:
 		out = AnimLibrary._lerp_pose(blend_from, pose, k * k * (3.0 - 2.0 * k))
 	var ap := AnimLibrary.to_apply(out, t, speed, cm.bone_names)
 	cm.pose(ap["deltas"], ap["offsets"])
+	if ctx.has("intro_look"):
+		_head_look(ctx["intro_look"], 0.85, 42.0)
 	shadow.scale = Vector3(1.0 + minf(fl.y, 2.0) * -0.15, 1.0, 0.7)
 
 
@@ -307,7 +366,7 @@ func _form_cine(f: int, cid: String, fr: float, dirf: float) -> void:
 		pitch *= 0.4
 	var rz := -pitch * dirf
 	h.position = Vector3(fwd * dirf, bob, 0.0)
-	h.basis = Basis(Vector3.BACK, rz) * Basis(Vector3.UP, yaw if dirf > 0.0 else yaw + PI) * Basis.from_scale(Vector3.ONE * pop)
+	h.basis = Basis(Vector3.BACK, rz) * Basis(Vector3.UP, yaw if dirf > 0.0 else yaw + PI) * Basis.from_scale(Vector3.ONE * pop * Vector3(1.0 + squash * 0.5, 1.0 - squash, 1.0 + squash * 0.5))
 
 
 ## Animação procedural dos corpos rígidos (Pantera/Ave): balanço, avanço nos golpes, inclinação no salto/dano, queda no K.O.
@@ -395,7 +454,7 @@ func _form_pose(fl, ctx: Dictionary) -> void:
 	h.position = Vector3(fwd * dirf + vic.x, bob, 0.0)
 	# inclinação em torno do eixo da câmera (z do mundo), depois a orientação (yaw); escala vertical depois
 	var rz := -pitch * dirf - roll * dirf
-	h.basis = Basis(Vector3.BACK, rz) * Basis(Vector3.UP, yaw if dirf > 0.0 else yaw + PI) * Basis.from_scale(Vector3(1.0, sy, 1.0))
+	h.basis = Basis(Vector3.BACK, rz) * Basis(Vector3.UP, yaw if dirf > 0.0 else yaw + PI) * Basis.from_scale(Vector3(1.0 + squash * 0.5, sy * (1.0 - squash), 1.0 + squash * 0.5))
 	shadow.scale = Vector3(1.0 + minf(fl.y, 2.0) * -0.15, 1.0, 0.7)
 
 
@@ -504,8 +563,20 @@ func _update_cine(fl, ctx: Dictionary) -> void:
 		if of.has("Hips") and sk["offsets"].has("Hips"):
 			of["Hips"] = (of["Hips"] as Vector3).lerp(sk["offsets"]["Hips"], w)
 	cm.pose(dl, of)
+	if ctx.has("intro_look"):
+		_head_look(ctx["intro_look"], 0.85, 42.0)
 	shadow.scale = Vector3(maxf(0.1, 1.0 - o.y * 0.12), 1.0, 0.7)
 	shadow.position.y = 0.012 - o.y
+
+
+## Cabeça em mundo (osso Head); usada pelos closes de cutscene. Sem osso: estimativa pela altura do modelo.
+func head_pos() -> Vector3:
+	var sk: Skeleton3D = cm.skeleton
+	if sk != null:
+		var h := sk.find_bone("Head")
+		if h >= 0:
+			return sk.global_transform * sk.get_bone_global_pose(h).origin
+	return global_position + Vector3(0, 1.6, 0)
 
 
 ## Pontos para o rastro de arma: {base, tip} em mundo (mão e ponta estimada ao longo do antebraço).

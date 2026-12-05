@@ -44,7 +44,27 @@ func _process(_dt: float) -> bool:
 		return false
 	# ---- fluxo principal
 	check(m.screen == "main", "abre no menu principal")
-	check(m.MAIN.size() == 13 and m.MAIN[0][0] == "JOGAR" and m.MAIN[1][0] == "ECOS DE VERDEN" and m.MAIN[2][0] == "TORRE" and m.MAIN[3][0] == "TORNEIO" and m.MAIN[4][0] == "DESAFIO DIÁRIO" and m.MAIN[5][0] == "TUTORIAL" and m.MAIN[9][0] == "PERFIL" and m.MAIN[12][0] == "SAIR", "13 opções do menu na ordem pedida")
+	var hn := []
+	for h in m.HUB:
+		hn.append(h["name"])
+	check(hn == ["JOGAR", "AVENTURAS", "TREINO", "PERFIL", "GALERIA", "OPÇÕES", "SAIR"], "menu principal em 6 categorias + SAIR")
+	var all_acts := []
+	for c in ["adv", "train"]:
+		for cd in m.CARDS[c]["cards"]:
+			all_acts.append(cd["act"])
+	check(all_acts == ["play_echoes", "play_tower", "play_tournament", "play_daily", "play_tutorial", "play_training", "play_watch"], "Aventuras e Treino reúnem os 7 modos que saíram da lista principal")
+	m._act("adv"); _finish_go()
+	check(m.screen == "cards_adv", "AVENTURAS abre a sub-tela de cartões")
+	m._act("play_tower"); _finish_go()
+	check(m.screen == "select" and m.mode == "tower" and m.origin_hub == "cards_adv" and m._back_to() == "cards_adv", "Torre abre a seleção e o Voltar volta para Aventuras")
+	m.go("main"); _finish_go()
+	m._act("train"); _finish_go()
+	check(m.screen == "cards_train", "TREINO abre a sub-tela de cartões")
+	m._act("play_training"); _finish_go()
+	check(m.mode == "training" and m._back_to() == "cards_train", "Treinamento volta para Treino")
+	m.go("main"); _finish_go()
+	m.screen = "title"; m.title_go = false; m._title_go(); _finish_go()
+	check(m.screen == "main", "tela de título leva ao menu principal")
 	m._act("play"); _finish_go()
 	check(m.screen == "modes", "JOGAR abre a tela de modos")
 	m.modes_cur = 0; m.cpu_level = 2

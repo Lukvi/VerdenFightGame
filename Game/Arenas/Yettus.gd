@@ -110,6 +110,8 @@ var breakables: Array = []     # {n, x, kind, broken}
 var debris: Array = []         # {n, v, rest}
 var workers: Array = []        # {n, x0, sp, ph}
 var mine_x := 5.4
+var variant := ""           # "" = dia; "noite" = mesmo deserto sob a lua (feita por Stage3D antes do build)
+var fires: Array = []         # {l: OmniLight3D, g: ShaderMaterial, ph}
 
 
 func _band_mat(c1: Color, c2: Color, c3: Color, grain: Texture2D, scale := 2.0) -> ShaderMaterial:
@@ -134,7 +136,7 @@ func build(host: Node3D) -> void:
 	for fm in [m_sand, m_far_sand]:   # areia reflete luz do céu: sombras de mesas não ficam pretas
 		fm.emission_enabled = true
 		fm.emission_texture = sand_pair[0]
-		fm.emission_energy_multiplier = 0.35
+		fm.emission_energy_multiplier = 0.0 if variant == "noite" else 0.35
 	var m_rock := _band_mat(Color(0.62, 0.38, 0.26), Color(0.80, 0.60, 0.40), Color(0.45, 0.26, 0.20), grain, 2.2)
 	var m_rock_far := _band_mat(Color(0.74, 0.54, 0.40), Color(0.86, 0.68, 0.50), Color(0.62, 0.42, 0.34), grain, 1.1)
 	var m_wood := _lit(Color(0.32, 0.20, 0.12), 0.95)
@@ -148,9 +150,16 @@ func build(host: Node3D) -> void:
 	var m_dark := _lit(Color(0.03, 0.025, 0.025), 1.0)
 	var cloud_tex := _noise_tex(71, 0.01, 256, 128)
 	# ---------------- céu: sol branco, véu de poeira no horizonte, poucas nuvens finas
-	_shader_quad(GLOW_SHADER, Vector2(42, 42), Vector3(10.0, 22.0, -60.0), {"tint": Color(1.0, 0.92, 0.72, 0.55), "power": 1.4})
-	_shader_quad(GLOW_SHADER, Vector2(9, 9), Vector3(10.0, 22.0, -59.5), {"tint": Color(1.0, 1.0, 0.95, 1.0), "power": 0.45})
-	_shader_quad(GLOW_SHADER, Vector2(160, 14), Vector3(0, 3.0, -58.0), {"tint": Color(1.0, 0.82, 0.58, 0.5), "power": 0.9})
+	var night := variant == "noite"
+	if night:   # lua cheia e véu frio no horizonte; as estrelas vêm abaixo
+		_shader_quad(GLOW_SHADER, Vector2(34, 34), Vector3(-9.0, 21.0, -60.0), {"tint": Color(0.55, 0.65, 0.95, 0.40), "power": 1.6})
+		_shader_quad(GLOW_SHADER, Vector2(5.0, 5.0), Vector3(-9.0, 21.0, -59.5), {"tint": Color(0.92, 0.95, 1.0, 1.0), "power": 0.5})
+		_shader_quad(GLOW_SHADER, Vector2(160, 12), Vector3(0, 3.0, -58.0), {"tint": Color(0.30, 0.38, 0.62, 0.40), "power": 0.9})
+		_stars(70 if quality > 0 else 30)
+	else:
+		_shader_quad(GLOW_SHADER, Vector2(42, 42), Vector3(10.0, 22.0, -60.0), {"tint": Color(1.0, 0.92, 0.72, 0.55), "power": 1.4})
+		_shader_quad(GLOW_SHADER, Vector2(9, 9), Vector3(10.0, 22.0, -59.5), {"tint": Color(1.0, 1.0, 0.95, 1.0), "power": 0.45})
+		_shader_quad(GLOW_SHADER, Vector2(160, 14), Vector3(0, 3.0, -58.0), {"tint": Color(1.0, 0.82, 0.58, 0.5), "power": 0.9})
 	var cs := Shader.new()
 	cs.code = "shader_type spatial;\nrender_mode unshaded, blend_mix, depth_draw_never, fog_disabled;\nuniform sampler2D noise_tex;\nvoid fragment() {\n\tfloat n = texture(noise_tex, UV * vec2(2.2, 0.8) + vec2(TIME * 0.004, 0.0)).r;\n\tfloat e = smoothstep(0.0, 0.4, UV.y) * smoothstep(1.0, 0.6, UV.y);\n\tALBEDO = vec3(1.0, 0.96, 0.9);\n\tALPHA = smoothstep(0.55, 0.8, n) * e * 0.55;\n}\n"
 	for cy in [{"y": 26.0, "z": -59.0}, {"y": 17.0, "z": -58.5}]:
@@ -303,6 +312,7 @@ func build(host: Node3D) -> void:
 		_seg(Vector3(0, 0.0, 0), Vector3(0, 1.1, 0), 0.17, 0.14, m_sil, wn, 6)
 		_blob(Vector3(0, 1.3, 0), Vector3(0.13, 0.15, 0.13), 990 + w, m_sil, wn)
 		_seg(Vector3(0.1, 1.0, 0), Vector3(0.45, 0.6, 0), 0.03, 0.03, m_sil, wn, 4)   # picareta
+		wn.visible = variant != "noite"   # [C] trabalham sob o sol; à noite o deserto fica vazio
 		workers.append({"n": wn, "x0": wn.position.x, "sp": rng.randf_range(0.15, 0.3), "ph": rng.randf() * 6.0})
 	# ---------------- tempestade de areia (parede ao fundo + camada fina, sempre atrás dos lutadores) e fiapos de areia
 	var ssh := Shader.new()
@@ -361,6 +371,12 @@ func build(host: Node3D) -> void:
 		devil_bits.append({"n": dm, "h": float(i) / 26.0, "ph": float(i) * 0.9})
 
 
+	if variant == "noite":   # fogueira do acampamento e tochas nos esteios da mina
+		_fire(Vector3(-3.0, 0.0, -3.8), 1.0, true, 0.9, 5.5)
+		_fire(Vector3(mine_x - 1.7, 3.55, -5.7), 0.45, true, 0.5, 4.0)
+		_fire(Vector3(mine_x + 1.4, 3.4, -5.7), 0.45, false)
+
+
 func _cyl_band(parent: Node3D, y: float, m: Material) -> void:
 	var cy := CylinderMesh.new()
 	cy.top_radius = 0.3
@@ -375,15 +391,67 @@ func _cyl_band(parent: Node3D, y: float, m: Material) -> void:
 
 
 ## Sol de meio-dia: luz forte e quente de cima; sombras curtas e duras; preenchimento do céu.
+## Fogueira/tocha (só no noturno): chama simples + brilho + luz que tremula.
+func _fire(pos: Vector3, scale := 1.0, light := true, energy := 0.8, rng_m := 5.0) -> void:
+	var m_fl := _unshaded(Color(1.0, 0.55, 0.18, 0.9))
+	for i in 3:
+		var c := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = 0.0
+		cm.bottom_radius = (0.16 - 0.04 * float(i)) * scale
+		cm.height = (0.55 + 0.2 * float(i)) * scale
+		cm.radial_segments = 6
+		c.mesh = cm
+		c.material_override = m_fl if i < 2 else _unshaded(Color(1.0, 0.85, 0.4, 0.9))
+		c.position = pos + Vector3(0.05 * float(i - 1), cm.height * 0.5, 0.0)
+		add_child(c)
+	var g := _shader_quad(GLOW_SHADER, Vector2(2.4, 2.4) * scale, pos + Vector3(0, 0.5 * scale, 0.1), {"tint": Color(1.0, 0.55, 0.22, 0.5), "power": 1.4})
+	var ol: OmniLight3D = null
+	if light:
+		ol = OmniLight3D.new()
+		ol.light_color = Color(1.0, 0.6, 0.28)
+		ol.light_energy = energy
+		ol.omni_range = rng_m
+		ol.position = pos + Vector3(0, 0.8 * scale, 0.5)
+		add_child(ol)
+	fires.append({"l": ol, "g": g, "ph": rng.randf() * 6.0, "e": energy})
+
+
+func _stars(n: int) -> void:
+	var sm := MultiMesh.new()
+	sm.transform_format = MultiMesh.TRANSFORM_3D
+	var sq := QuadMesh.new()
+	sq.size = Vector2(0.2, 0.2)
+	sm.mesh = sq
+	sm.instance_count = n
+	for i in n:
+		sm.set_instance_transform(i, Transform3D(Basis(), Vector3(rng.randf_range(-45.0, 45.0), rng.randf_range(9.0, 34.0), -57.0)))
+	var mt := ShaderMaterial.new()
+	var sh := Shader.new()
+	sh.code = "shader_type spatial;\nrender_mode unshaded, blend_add, depth_draw_never, fog_disabled;\nvoid fragment() {\n\tfloat d = clamp(1.0 - length(UV - vec2(0.5)) * 2.0, 0.0, 1.0);\n\tALBEDO = vec3(0.85, 0.9, 1.0);\n\tALPHA = pow(d, 1.6) * (0.5 + 0.5 * sin(TIME * 2.0 + FRAGCOORD.x * 0.37));\n}\n"
+	mt.shader = sh
+	var mi := MultiMeshInstance3D.new()
+	mi.multimesh = sm
+	mi.material_override = mt
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.custom_aabb = AABB(Vector3(-60, 0, -60), Vector3(120, 60, 20))
+	add_child(mi)
+
+
 func post_build(k: DirectionalLight3D, fill: DirectionalLight3D, e: Environment) -> void:
 	key = k
 	env_ref = e
 	k.rotation_degrees = Vector3(-52, 28, 0)
 	k.light_color = Color(1.0, 0.92, 0.78)
+	if variant == "noite":
+		k.light_color = Color(0.60, 0.70, 1.0)
+		key_base = 0.10
+		amb_base = 0.07
+		k.rotation_degrees = Vector3(-38, -35, 0)
 	k.light_energy = key_base
 	fill.rotation_degrees = Vector3(-20, -150, 0)
 	fill.light_color = Color(0.70, 0.80, 1.0)
-	fill.light_energy = 0.45
+	fill.light_energy = 0.04 if variant == "noite" else 0.45
 	e.ambient_light_energy = amb_base
 	fog_base = e.fog_density if e.fog_enabled else 0.006
 
@@ -398,6 +466,11 @@ func _do_beat() -> void:
 
 func tick(dt: float, fill: DirectionalLight3D) -> void:
 	clock += dt
+	for fr in fires:   # chamas tremulam (só no noturno)
+		var fl := 0.85 + 0.15 * sin(clock * 11.0 + float(fr["ph"])) + 0.08 * sin(clock * 23.0 + float(fr["ph"]) * 2.0)
+		if fr["l"] != null:
+			(fr["l"] as OmniLight3D).light_energy = float(fr["e"]) * fl
+		(fr["g"] as ShaderMaterial).set_shader_parameter("tint", Color(1.0, 0.55, 0.22, 0.5 * fl))
 	# trabalhadores distantes andam devagar de um lado a outro
 	for w in workers:
 		var n: Node3D = w["n"]

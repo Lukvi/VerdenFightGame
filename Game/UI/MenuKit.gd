@@ -154,14 +154,13 @@ static func logo(c: Control, p: Vector2, size: int, tt: float, a: float, width :
 # ------------------------------------------------------------------ painéis
 ## Painel ornamentado: fundo escuro, brilho superior, moldura dourada, cantos em losango.
 static func panel(c: Control, r: Rect2, sel := false, a := 0.86, accent := GOLD) -> void:
-	c.draw_rect(Rect2(r.position + Vector2(4, 6), r.size), Color(0, 0, 0, 0.35 * a))
-	c.draw_rect(r, Color(INK.r, INK.g, INK.b, a))
-	c.draw_rect(Rect2(r.position, Vector2(r.size.x, r.size.y * 0.5)), Color(0.20, 0.10, 0.28, 0.10 * a))
-	c.draw_rect(Rect2(r.position + Vector2(1, 1), Vector2(r.size.x - 2, minf(r.size.y * 0.3, 16.0))), Color(1, 1, 1, 0.05 if not sel else 0.10))
-	c.draw_rect(r, Color(accent.r, accent.g, accent.b, 0.95 if sel else 0.45), false, 2.0 if sel else 1.0)
-	c.draw_rect(r.grow(-5), Color(accent.r, accent.g, accent.b, 0.18 if sel else 0.10), false, 1.0)
-	for k in [r.position, r.position + Vector2(r.size.x, 0), r.position + Vector2(0, r.size.y), r.end]:
-		_diamond(c, k, 4.5 if sel else 3.5, Color(accent.r, accent.g, accent.b, 1.0 if sel else 0.7))
+	## Painel no estilo do menu novo: chapa escura lisa, barra de acento à esquerda e fio no topo (sem moldura ornamental).
+	c.draw_rect(Rect2(r.position + Vector2(0, 8), r.size), Color(0, 0, 0, 0.28 * a))
+	c.draw_rect(r, Color(INK.r * 0.8, INK.g * 0.8, INK.b * 0.9, a * 0.96))
+	c.draw_rect(Rect2(r.position, Vector2(r.size.x, minf(r.size.y, 90.0))), Color(accent.r, accent.g, accent.b, 0.05 * a))
+	c.draw_rect(Rect2(r.position, Vector2(r.size.x, 1)), Color(accent.r, accent.g, accent.b, (0.7 if sel else 0.35) * a))
+	c.draw_rect(Rect2(r.position, Vector2(4 if sel else 3, r.size.y)), Color(accent.r, accent.g, accent.b, (1.0 if sel else 0.75) * a))
+	c.draw_rect(r, Color(accent.r, accent.g, accent.b, 0.22 if not sel else 0.6), false, 1.0)
 
 
 static func _diamond(c: Control, p: Vector2, r: float, col: Color) -> void:
@@ -312,7 +311,7 @@ static func top_shade(c: Control, h := 150.0, a := 0.7) -> void:
 
 
 ## Cabeçalho de tela: título grande, subtítulo, filete.
-static func header(c: Control, title: String, sub: String, k: float, center := true) -> void:
+static func header(c: Control, title: String, sub: String, k: float, center := false) -> void:
 	var a := clampf(k, 0.0, 1.0)
 	var off := (1.0 - ease_out(k)) * -26.0
 	if center:

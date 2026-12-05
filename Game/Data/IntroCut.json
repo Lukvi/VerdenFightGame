@@ -1,0 +1,162 @@
+{
+ "_nota": "Cutscenes de introdução em close (estilo de apresentação de luta). Falas = ADAPTAÇÃO [A] rascunhadas para aprovação; só citam traços de combate já descritos no roster, sem criar canon. 'beats' usa os clipes mapeados em KinemIQ.MAP (mesmo formato de IntroSeq.json). Cores em RGB 0-1.",
+ "pairs": {
+  "trinity|dan": {
+   "shots": [
+    {
+     "cam": "face",
+     "who": "trinity",
+     "dur": 125,
+     "up": 0.15,
+     "ang": 48,
+     "low": 0.22,
+     "dist": [
+      1.15,
+      0.85
+     ],
+     "fov": [
+      26,
+      20
+     ],
+     "roll": 2.0,
+     "dark": 0.62,
+     "beats": [
+      [
+       "idle",
+       0.2
+      ],
+      [
+       "intro_0",
+       0.62
+      ],
+      [
+       "intro_1",
+       1.0
+      ]
+     ],
+     "speaker": "TRINITY",
+     "line": "Suas asas são rápidas. Meu olhar, mais.",
+     "key": [
+      1.0,
+      0.72,
+      0.5
+     ],
+     "rim": [
+      1.0,
+      0.25,
+      0.18
+     ],
+     "ember": [
+      1.0,
+      0.55,
+      0.2
+     ],
+     "fx": "trinity"
+    },
+    {
+     "cam": "face",
+     "who": "dan",
+     "dur": 125,
+     "up": 0.05,
+     "ang": 38,
+     "low": 0.1,
+     "dist": [
+      1.15,
+      0.85
+     ],
+     "fov": [
+      26,
+      20
+     ],
+     "roll": -2.0,
+     "dark": 0.62,
+     "beats": [
+      [
+       "idle",
+       0.2
+      ],
+      [
+       "intro_2",
+       0.55
+      ],
+      [
+       "intro_0",
+       1.0
+      ]
+     ],
+     "speaker": "DAN",
+     "line": "Leia isto: três dardos e um soco.",
+     "key": [
+      0.75,
+      0.88,
+      1.0
+     ],
+     "rim": [
+      0.35,
+      0.6,
+      1.0
+     ],
+     "ember": [
+      0.8,
+      0.92,
+      1.0
+     ],
+     "fx": "dan"
+    },
+    {
+     "cam": "two",
+     "dur": 95,
+     "dark": 0.3,
+     "fov": [
+      40,
+      34
+     ],
+     "roll": [
+      3.0,
+      0.0
+     ],
+     "flash_end": 0.7,
+     "beats": {
+      "trinity": [
+       [
+        "intro_2",
+        0.5
+       ],
+       [
+        "idle",
+        1.0
+       ]
+      ],
+      "dan": [
+       [
+        "intro_1",
+        0.5
+       ],
+       [
+        "idle",
+        1.0
+       ]
+      ]
+     },
+     "speaker": "",
+     "line": "",
+     "key": [
+      1.0,
+      0.9,
+      0.8
+     ],
+     "rim": [
+      0.6,
+      0.5,
+      1.0
+     ],
+     "ember": [
+      1.0,
+      0.8,
+      0.5
+     ]
+    }
+   ]
+  }
+ }
+}

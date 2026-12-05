@@ -554,3 +554,109 @@ Classificação: [C] nomes/falas/ultimates do briefing do responsável; [A] adap
 - Hipóteses (não confirmadas — não tenho a Godot 4.7.2: o download foi negado pelo ambiente): (a) arquivos de patches aplicados fora de ordem/faltando (ex.: MurosHorror.gd antigo ainda declara `var quality`, que passou a existir no ArenaKit → erro de parse e módulo vazio); (b) incompatibilidade de script na 4.7.2 que a 4.3 aceita.
 - Endurecimento: Stage3D agora detecta módulo que não carrega, grava push_error claro e escreve um aviso na própria arena (antes falhava calado); AmbientBed também protegido. Novo Tests/arena_load_test.gd: roda na Godot do usuário e diz exatamente qual arquivo não compila/construiu.
 - Entregue pacote cumulativo (todos os arquivos de arena desde Karamarraw v3) para eliminar mistura de versões.
+
+## Parte 13 — Variantes de hora do dia/clima (1ª: Yettus à NOITE)
+- Mecanismo: Stage3D.VARIANTS (por arena: paleta "th" sobrescrita + `variant` repassado ao módulo), Stage3D.variant_options(id); Menu: tecla [Alt]/Y na seleção de arena alterna a variante da arena selecionada (chip "◐ NOITE [ALT] alternar" no painel, dica na barra); cfg "arena_variant" → App.gd → FightScene3D.arena_variant → Stage3D.setup(id, variant).
+- Yettus NOITE: céu noturno, lua e véu frio no horizonte, estrelas, luz de lua, areia sem emissão, trabalhadores ausentes ([C] trabalham sob o sol), fogueira do acampamento e tochas nos esteios da mina (luz tremulante, só visual). Eventos (tempestade de areia, desabamento, redemoinho, rajada) continuam.
+- Testes: arena_load_test OK, menu_test 24, run_tests 234, arena_quality_test 30, echo_test 39, luta completa em Yettus noite (round 1→2). Capturas reais do menu e da arena.
+- NÃO feito: miniatura da variante na grade (mostra a padrão), variantes das outras arenas, áudio específico da noite (grilos etc.). NÃO testado: Godot 4.7.2, GPU real, jogo humano.
+- retratos de Trinity e Dan regenerados do modelo 3D (Tests/portrait_capture.gd: trinity 1.58 1.4 18; dan 1.72 1.4 18); arte conceitual preservada em Portrait/concept.png
+
+## Estilo MK — Fatia 1: intro em close Trinity × Dan (2026-11-25)
+- Novo: Game/Data/IntroCut.json (planos por confronto), Game/Combat/IntroCut.gd (diretor), FighterView3D.head_pos() + ctx "intro_clip", FightScene3D._cut_camera/_cut_off (câmera no osso Head, luz key/rim coloridas, fundo escuro, brasas), FightOverlay._draw_cut (nome + fala legendada).
+- Planos: close Trinity (125 qd) → close Dan (125) → plano aberto dos dois com flash leve (95). Duração da intro = 110 + 345 + 70. Confrontos sem cutscene mantêm os cartões antigos.
+- Falas = [A] rascunho (as duas já estavam em IntroLines.json); aguardam aprovação.
+- Testes: introcut_test 138 ok; run_tests 234, introseq 280, round_transition 397, menu 24, echo 39. Capturas: Tests/introcut_shots.gd.
+- NÃO testado: GPU real / Godot 4.7.2 / áudio / jogo humano. Limites: clipes existentes (Trinity inclina a cabeça no clipe intro_0), sem animação nova de rosto/boca, partículas simples.
+
+## Rostos animados — piloto Trinity (2026-11-26)
+- Diagnóstico: modelos sem blendshapes/ossos de rosto; UV picotado (≈2 500 ilhas). Solução: **região de rosto limpa no atlas** (Tools/Audit/face_chart.py: projeção frontal da camada de pele mais ao fundo — a pele que a franja esconde —, atlas 2048×3200, vértices de rosto marcados com COLOR_0.r=1), **variantes de olho/boca** (Tools/Audit/face_paint.py: olho meio fechado e fechado por *deformação da própria textura*; bocas A/B/O) e **troca em tempo real no toon.gdshader** (uniforms face_*; face_on=0 = nada muda).
+- Game/Characters/FaceAnim.gd: piscar automático, olhar pesado (glare), fala por texto (vogais → A/B/O), formato de boca manual. Dados em Assets/Characters/<id>/Face/rig.json (sem rig = sem efeito).
+- FighterView3D: cria FaceAnim; `_head_look` vira a cabeça para a câmera nos closes; ctx intro_speak/intro_glare/intro_look vindos da FightScene3D.
+- Originais preservados: trinity.glb.orig, trinity_albedo.png.orig / .jpg.orig (as ferramentas sempre partem deles).
+- Testes: Tests/face_test.gd (11), introcut_test (139), run_tests 234, introseq 280, round_transition 397, menu 24, echo 39.
+- Limites: só a Trinity tem rig; fala não tem áudio; olho fechado é um quadro curto de piscada (aceitável a 0,16 s, não para pose parada); linhas pretas do contorno do cabelo cruzam o rosto (já existiam); sem 4.7.2/GPU real/jogo humano.
+- Próximos: Dan, Marie, Lena, Hethepheres, Penelope (olhos+boca), Caesar e Razor (só boca; olhos cobertos).
+
+## Rosto animado — todos os personagens (fatia 2)
+- Rig de rosto (piscar, olhar pesado, boca por vogal/texto) aplicado a Dan, Marie, Lena, Hethepheres, Penelope (olhos+boca) e Caesar, Razor (só boca; olhos escondidos por franja/chapéu).
+- Pipeline: `Tools/Audit/face_geo.py` (picos em `Tools/Face/regions.json` → malha) → `face_auto.py` (gráfico em 2 camadas: olhos pela camada de trás, boca/queixo pela da frente; proposta + overlay) → `face_paint.py` → `face_install.sh` (faz backup `.orig`). Backups originais: `*.glb.orig`, `*_albedo.png/.jpg.orig` em cada personagem.
+- Posições de olhos/boca de 6 dos 7 foram propostas automaticamente e conferidas só em capturas estáticas (`Tools/Audit/face_states.gd`); ajustes manuais: Hethepheres e Caesar (boca +), Marie (linha de emenda). **Não testado em partida real nem em movimento**; Caesar/Razor sem olhos, e olho direito de Dan parcialmente coberto pelo contorno (pré-existente).
+- Testes: `face_test` 81/81.
+
+## Hethepheres — rosto estilizado
+- O rosto fotográfico foi reestilizado no gráfico limpo (`Tools/Audit/face_style.py`, chamado por `face_paint.py` via `STYLE`): pele chapada com sombra suave, bigode e lábios chapados, sobrancelhas e olhos pintados no estilo do elenco. Sem ficha de referência (o usuário autorizou seguir o estilo dos outros). Backup: `hethepheres_albedo.*.orig`. Geometria inalterada.
+- Marie: pele estourada corrigida (ganho por canal na metade de baixo do rosto, `TONE` em face_paint.py). Só textura; backup .orig.
+
+## Cabelo longo da Penelope balança
+- `ClothRig.apply_hair`: 3 cadeias `HairR<k>_1..4` (filhas de Head) criadas em tempo de carga; os vértices do cabelo de TRÁS (z atrás da cabeça, abaixo da cabeça, cor rosa da textura) passam a ser pesados nelas, com mistura suave para a raiz. Mechas da frente ficam rígidas (puxá-las para trás esticava a malha). `ClothSim` simula as cadeias (inércia ao correr/pular). Só apresentação.
+- Teste: `Tests/hair_check.gd` (OK) e captura da corrida (`Tests/cloth_check.gd`); run_tests 234/234. NÃO visto em partida real; a captura mostra mechas finas esticadas no meio do cabelo quando ele voa para trás. Parâmetros em `ClothRig.HAIR` (k, drag, cone).
+
+## MK fatia 2 — peso do KO
+- No KO (não por tempo): câmera lenta (80 quadros), hit-stop extra de 9, anel de choque + faíscas + estilhaços no derrotado e a câmera de luta se aproxima do derrotado por ~1,5 s e volta (`FightScene3D._ko_moment`, `_ko_cam_weight`). Só apresentação; os eventos de finalização/ultimate (`sim.cine`) mantêm a própria câmera.
+- Capturas: `Tests/ko_shots.gd` (Trinity × Dan, cemitério; HP do Dan zerado à força, por isso ele fica de pé). Testes: run_tests 234, round_transition 420, hitfeel 18, introseq 280. NÃO validado no feeling real nem com queda/animação de KO verdadeira.
+
+## MK fatia 3 — câmera de luta
+- Câmera de luta um pouco mais próxima (distância mínima 7.4→7.0, folga 3.4→3.2) e **plongée de derrubada**: enquanto alguém está caído/levantando (`S.DOWN`/`S.GETUP`), a câmera sobe ~0,4 m, olha para baixo e se inclina para o caído (`cam_dive`, suavizado). Zoom em golpes fortes já existia (HitFeel). Só apresentação.
+- Captura `Tests/dive_shots.gd` (estado forçado). Testes: 234 / 420 / 18 / 280. NÃO validado jogando; o ajuste de distância mexe no enquadramento de todas as lutas, então vale conferir se ninguém sai do quadro nas bordas.
+
+## MK fatia 4 — intro em close para TODOS os confrontos
+- `IntroCut.default_shots`: qualquer par dos 8 lutadores (56 ordens) ganha a intro em close (rosto A → rosto B → plano duplo) com luz de contorno/brasas na cor de destaque de cada lutador (paleta de `MenuKit.accent`) e a fala de `IntroLines.json` (as mesmas [A] de antes — nada novo inventado). `IntroCut.json` continua mandando onde há roteiro próprio (Trinity × Dan). Altura do olho por lutador em `IntroCut.EYE_UP` (ajustada por captura de 6 pares).
+- `FightOverlay._draw_cut`: falas longas quebram em até 2 linhas; sem fala (alguns pares, ex. Lena × Caesar) não desenha aspas vazias.
+- Testes: introcut 756 (inclui os 56 pares), run_tests 234, round_transition 420, introseq 280, menu 24. Capturas de Marie×Lena, Hethepheres×Caesar, Razor×Penelope, Lena×Caesar; os demais pares não foram vistos. NÃO jogado; o framing do rosto pode precisar de ajuste fino por par (ex.: Lena e Caesar, cabelo cobre os olhos).
+- VFX elemental no corpo (fogo na mão etc.) NÃO feito: precisa da lista de poderes canônicos por lutador; só há cor + brasas.
+
+## MK fatia 5 — close de vitória
+- Ao fim da luta (não nos Ecos), antes do painel de resultado: close de ~2,3 s no rosto do vencedor (contra-plongée leve, fundo escuro, luz de contorno na cor dele, brasas), faixas de cinema, nome e a fala de vitória [A] legendados, olhar firme e boca sincronizada com a fala. Enter pula o close. O painel de resultado e o menu só aceitam comandos depois (`FightScene3D.VICTORY_CLOSE`, `result_gate()`; `IntroCut.victory_shot`).
+- Captura `Tests/victory_shots.gd` (Trinity vence Dan). Testes: run_tests 234, round_transition 420, personality 62, profile 63, tournament_flow 20, echo 39, introcut 756, tower_flow sem falhas. Só Trinity × Dan vista; NÃO jogado. Cena de finalização (fatality-like) segue com as cinemáticas existentes.
+
+## MK fatia 6 — efeito de corpo nos closes (a partir do livro)
+- Leitura por trechos do livro (agentes de pesquisa) → `GDD/References/Powers-Reference.md` atualizado com citações/linhas. `IntroCut.FX`: cada lutador tem faíscas + névoa/vapor conforme o canon ([A] só a forma visual): Trinity gotas de água; Dan vapor dos cilindros; Marie névoa carmesim; Lena luz lilás + fumaça do chi; Hethephéres faíscas douradas da runa; Caesar luz dourada; Razor aura negra; Penélope aura rosada + névoa. Usado nas intros em close e no close de vitória (`FightScene3D._cut_body_fx`).
+- Não feito: brilho dos olhos de Razor (vermelho) e Penélope (verde) e efeitos nas mãos; transformações de Caesar são mecânica de jogo à parte. Capturas: Razor×Marie, Dan×Penélope, Hethephéres×Lena. Testes: introcut 772, run_tests 234. NÃO jogado.
+
+## Brilho dos olhos (Marie, Penélope)
+- `toon.gdshader` (`face_glow`) + `FaceAnim.GLOW`: nas intros/vitória (olhar pesado), os pixels coloridos da íris emitem luz — Marie vermelho ([C] "brilho sinistro" [1356]), Penélope verde-claro ([C] olhos esverdeados brilhando [7377]); some ao piscar. Visto na captura da Marie; na da Penélope a franja cobria os olhos, então NÃO confirmado visualmente. Razor (olhos vermelhos [C]) NÃO feito: o rosto dele não tem gráfico de olhos (chapéu/sombra); precisaria de pintura do olho na textura ou de sprites presos à cabeça. Testes: face_test 81, run_tests 234.
+
+## 28/11 — Brilho dos olhos do Razor
+- FaceAnim.EYES3D: dois pontos de luz aditivos presos ao osso Head (Razor não tem gráfico de olhos). Ligam com o olhar pesado (intro/vitória) e somem ao piscar. Cor vermelha [C: aura/olhos vermelhos]. Não testado por humano.
+
+## 28/11 — Título de finalização (FATALITY/BRUTALITY)
+- Game/UI/FinTitle.gd: título grande vermelho com faixa escura, entra com tremor e some em 2,5 s; camada própria (o HUD escurece a 25% nas cinemáticas).
+- FightScene3D: ao iniciar a finalização, hit-stop 14 quadros, tremor e anel vermelho no alvo. Só apresentação; combate intacto (run_tests 234).
+- Não testado por humano. Captura: Trinity × Dan. Falta: pausa/câmera antes da finalização e impacto no golpe final.
+
+## 28/11 — Finalização: close no vencedor e impacto no golpe final
+- A finalização começa 2 s após o K.O. (antes 1,2 s): 1 s de dive no derrotado e 1 s de corte seco no rosto do vencedor (victory_shot), sem o banner K.O. por cima.
+- Golpe final da finalização: hit-stop 24 quadros, tremor forte, pulso de tela, dois anéis (branco e vermelho) e explosão de faíscas. Só apresentação; run_tests 234.
+- Capturado só Trinity × Dan; as outras finalizações não foram vistas. Sem teste humano.
+- 28/11: o close do vencedor antes da finalização agora liga o olhar pesado (ctx intro_glare) → brilho dos olhos (Marie/Penélope/Razor). Visto na captura Marie × Razor (olho vermelho aceso). Sem teste humano.
+
+## 28/11 — Falas de intro completas (56 pares)
+- Preenchidas as 16 falas que faltavam em Game/Data/IntroLines.json. Todas ADAPTAÇÃO [A], só traços de combate já descritos (aura negra, vapor, chi, runa, espíritos, transformações); aguardam aprovação do autor. introcut_test 772, run_tests 234.
+
+## 28/11 — Abertura profissional e menu principal novo
+- Game/UI/BootScreen.gd + App._boot: logo animado, brasas e barra de progresso real (ResourceLoader.load_threaded_request nos 8 modelos, prévias das arenas e música; mínimo 3 s). Em headless ou com VERDEN_NOBOOT=1 pula a abertura (testes).
+- Tela de título (screen "title", só na 1ª abertura): logo grande, "PRESSIONE QUALQUER TECLA", dois lutadores ao fundo.
+- Menu principal novo (screen "main"): 6 categorias + SAIR numa faixa inferior (Jogar, Aventuras, Treino, Perfil, Galeria, Opções), título grande, texto e lista do que há dentro, um herói 3D por categoria, chip de nível/título do perfil. Substitui a lista vertical de 13 itens (constante MAIN removida; agora HUB).
+- Sub-telas de cartões "cards_adv" (Ecos, Torre, Torneio, Desafio diário) e "cards_train" (Tutorial, Treinamento, CPU x CPU); o Voltar de cada modo retorna ao hub de origem (_back_to). VERSUS saiu da lista principal: continua em Jogar > Combate local.
+- Testes: menu_test 30, run_tests 234, tournament_flow 20; tower_flow já tinha 5 erros de script antes (process_mode em nó liberado), não causados por esta mudança. Sem teste humano de sensação/navegação com controle.
+- 29/11 — Fundo do menu trocado: saiu o cenário 3D com personagem; entrou Game/UI/MenuBackdrop.gd, fundo 2D procedural sem personagens: lua-eclipse com o emblema da categoria gravado e anel rúnico girando, 3 camadas de torres em ruínas em paralaxe, lago negro com reflexo, névoa carmesim, penas e cinzas caindo, onda de acento ao trocar de categoria. Usado em título, menu principal e cartões; a arena 3D fica oculta nessas telas. Capturado (main, título, cartões). Atenção: menu_test não desenha, então um erro de sintaxe no fundo não é pego por ele; conferir por captura (menu_shots).
+
+## Combate — fatia 1: ferimentos novos
+- Ferimentos agora são pintados na textura (toon.gdshader: corte, hematoma, arranhões, ralado, respingos), presos à pele/roupa pelo UV do vértice atingido; nunca no remendo do rosto; golpes na cabeça vão para pescoço/ombro.
+- WoundLayer reescrito (mesma API); DamageFx não é mais aplicado. Apenas visual.
+- Verificado: run_tests 234, hitfeel 18, combat_plus 58, captura de luta. Não testado por humano.
+
+## Combate — fatia 2: impacto
+- Clarão branco na vítima (uniform hit_flash no toon.gdshader, via WoundLayer.flash), faíscas em leque na direção do golpe (Vfx3D.dir_sparks), achatar/esticar da vítima durante o hitstop (FighterView3D.squash), câmera lenta curta (12 quadros, reutiliza slow_left) nos golpes de nível 3. Parâmetros em HitFeel (FLASH, SQUASH, SPARKS, SLOW). Só apresentação.
+- Verificado: run_tests 234, hitfeel 18, combat_plus 58; capturas mostram o clarão e as faíscas. Squash e câmera lenta não conferidos visualmente; sem playtest humano.
+
+## Acabamento — etapa 1: telas no estilo do menu novo
+- MenuKit.panel redesenhado (chapa lisa, barra de acento, sem moldura ornamental); MenuKit.header à esquerda por padrão; botão VOLTAR no canto inferior esquerdo.
+- Opções, Perfil, Desafio diário, Ecos e Torneio usam o fundo 2D (MenuBackdrop) em vez do cenário 3D; Galeria com abas no canto superior direito. Seleção e arena mantêm o palco 3D (precisam dos modelos), com o novo painel.
+- Verificado por captura: Opções, Galeria, Perfil, Arena. Seleção, Daily, Ecos e Torneio não reconferidos visualmente depois da mudança.
+
+## Acabamento — etapa 2: pausa e estabilidade
+- Menu de pausa redesenhado (título grande à esquerda, lista com placa inclinada); a mesma lista estilizada vale para a tela de resultado (botões). Capturada a pausa; o resultado não foi capturado depois da mudança.
+- App._fight: corrigido o erro de "process_mode em nó liberado" quando a luta é descartada durante o carregamento; tower_flow_test agora roda sem erros de script.
+- Já existiam (não refeitos): Opções completas com salvamento, tutorial, dicas de carregamento, sons de interface, estatísticas na tela de resultado.

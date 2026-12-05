@@ -10,11 +10,144 @@ const RECIPES := {
 	# tabardo frontal do Dan: só o setor da frente, perto do corpo
 	"dan":      {"n_sectors": 3, "segs": 3, "leg_r": 0.0, "margin": 0.02, "top": 0.00, "bottom": 0.45, "angle": [20.0, 160.0], "front_z": 0.09, "k": 0.09, "drag": 0.28, "cone": 55.0, "x_max": 0.16},
 }
+# cabelo longo: cadeias HairR<k>_1..n (3 setores em X), vértices escolhidos pela cor do cabelo na textura (matiz/saturação)
+const HAIR := {
+	"penelope": {"xs": [-0.09, 0.0, 0.09], "segs": 4, "bottom": 0.93, "back": 0.06, "zmax": 0.0, "hue": [0.83, 0.02], "sat": 0.43, "val": 0.43, "k": 0.09, "drag": 0.30, "cone": 30.0},
+}
 const SOURCE := ["Hips", "Spine", "LeftUpperLeg", "RightUpperLeg", "LeftLowerLeg", "RightLowerLeg"]
 
 
 static func specs(fid: String) -> Dictionary:
 	return RECIPES.get(fid, {})
+
+
+static func apply_hair(model: Node, sk: Skeleton3D, fid: String, path: String) -> int:
+	if not HAIR.has(fid):
+		return 0
+	var rec: Dictionary = HAIR[fid]
+	var head := sk.find_bone("Head")
+	if head < 0:
+		return 0
+	var hg: Vector3 = sk.get_bone_global_rest(head).origin
+	var y_top: float = hg.y
+	var y_bot: float = float(rec["bottom"])
+	var segs: int = rec["segs"]
+	var xs: Array = rec["xs"]
+	var bone_idx: Array = []
+	var seg_h := (y_top - y_bot) / float(segs)
+	for s in xs.size():
+		var row := []
+		var parent := head
+		for j in segs:
+			var bi := sk.add_bone("HairR%d_%d" % [s, j + 1])
+			sk.set_bone_parent(bi, parent)
+			var g := Transform3D(Basis.IDENTITY, Vector3(float(xs[s]), y_top - float(j) * seg_h, hg.z - float(rec["back"])))
+			var loc := sk.get_bone_global_rest(parent).affine_inverse() * g
+			sk.set_bone_rest(bi, loc)
+			sk.set_bone_pose_position(bi, loc.origin)
+			sk.set_bone_pose_rotation(bi, loc.basis.get_rotation_quaternion())
+			row.append(bi)
+			parent = bi
+		bone_idx.append(row)
+	var im := _hair_image(path)
+	if im == null:
+		return 0
+	var meshes: Array = []
+	_collect(model, meshes)
+	var count := 0
+	for mi in meshes:
+		count += _bake_hair(mi, im, sk, rec, y_top, y_bot, bone_idx, hg.z + float(rec.get("zmax", 0.0)))
+	return count
+
+
+static func _hair_image(path: String) -> Image:
+	for ext in ["png", "jpg"]:
+		var f: String = path.get_basename() + "_albedo." + str(ext)
+		if FileAccess.file_exists(f):
+			var im := Image.new()
+			if im.load(f) == OK:
+				return im
+	return null
+
+
+static func _bake_hair(mi: MeshInstance3D, im: Image, sk: Skeleton3D, rec: Dictionary, y_top: float, y_bot: float, bone_idx: Array, z_max: float) -> int:
+	var skin: Skin = mi.skin
+	var m: ArrayMesh = mi.mesh
+	var bind_of := {}
+	for row in bone_idx:
+		for bi in row:
+			skin.add_bind(bi, sk.get_bone_global_rest(bi).affine_inverse())
+			bind_of[bi] = skin.get_bind_count() - 1
+	var xs: Array = rec["xs"]
+	var segs: int = rec["segs"]
+	var surfaces: Array = []
+	var changed := 0
+	for s in m.get_surface_count():
+		var arr := m.surface_get_arrays(s)
+		var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		var uv = arr[Mesh.ARRAY_TEX_UV]
+		var bi = arr[Mesh.ARRAY_BONES]
+		var bw = arr[Mesh.ARRAY_WEIGHTS]
+		if bi != null and bw != null and uv != null and v.size() > 0:
+			var per: int = bi.size() / v.size()
+			var iw := im.get_width()
+			var ih := im.get_height()
+			for i in v.size():
+				var p: Vector3 = v[i]
+				if p.y > y_top or p.y < y_bot - 0.02 or p.z > z_max:   # só o cabelo de trás; as mechas da frente ficam rígidas
+					continue
+				var c := im.get_pixel(clampi(int(uv[i].x * iw), 0, iw - 1), clampi(int(uv[i].y * ih), 0, ih - 1))
+				var hue_ok: bool = c.h >= float(rec["hue"][0]) or c.h <= float(rec["hue"][1])
+				if not (hue_ok and c.s > float(rec["sat"]) and c.v > float(rec["val"])):
+					continue
+				var t := clampf((y_top - p.y) / maxf(y_top - y_bot, 0.001), 0.0, 0.999) * float(segs)
+				var b := smoothstep(0.0, 0.5, t / float(segs) * 1.0) * 1.0
+				if b <= 0.02:
+					continue
+				var cand: Array = []
+				for sidx in xs.size():
+					var wx := maxf(0.0, 1.0 - absf(p.x - float(xs[sidx])) / 0.09)
+					if wx <= 0.0:
+						continue
+					for j in segs:
+						var wj := maxf(0.0, 1.0 - absf(t - (float(j) + 0.5)))
+						if wj > 0.0:
+							cand.append([bind_of[bone_idx[sidx][j]], wx * wj])
+				if cand.is_empty():
+					continue
+				var tot := 0.0
+				for c2 in cand:
+					tot += c2[1]
+				var order: Array = []
+				for c2 in cand:
+					order.append([c2[0], c2[1] / tot * b])
+				for k in per:
+					if bw[i * per + k] > 0.0:
+						order.append([int(bi[i * per + k]), float(bw[i * per + k]) * (1.0 - b)])
+				order.sort_custom(func(a, b2): return a[1] > b2[1])
+				if order.size() > per:
+					order.resize(per)
+				var tt := 0.0
+				for c3 in order:
+					tt += c3[1]
+				for k in per:
+					bi[i * per + k] = 0
+					bw[i * per + k] = 0.0
+				for k in order.size():
+					bi[i * per + k] = int(order[k][0])
+					bw[i * per + k] = float(order[k][1]) / tt
+				changed += 1
+			arr[Mesh.ARRAY_BONES] = bi
+			arr[Mesh.ARRAY_WEIGHTS] = bw
+		surfaces.append([arr, m.surface_get_material(s), m.surface_get_name(s)])
+	m.clear_surfaces()
+	for ent in surfaces:
+		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ent[0])
+		var idx := m.get_surface_count() - 1
+		m.surface_set_material(idx, ent[1])
+		if String(ent[2]) != "":
+			m.surface_set_name(idx, ent[2])
+	return changed
 
 
 static func apply(model: Node, sk: Skeleton3D, fid: String) -> int:
