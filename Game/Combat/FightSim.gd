@@ -236,6 +236,8 @@ func _resolve_hits() -> void:
 			_wall_splat(i)
 			if a.lifesteal > 0.0 and a.hp > 0:
 				a.hp = mini(a.max_hp, a.hp + int(round(float(hp_before - d.hp) * a.lifesteal)))
+			if float(a.move.get("drain", 0.0)) > 0.0 and a.hp > 0:   # golpe que drena vida (Assalto Vital do Varhen)
+				a.hp = mini(a.max_hp, a.hp + int(round(float(hp_before - d.hp) * float(a.move["drain"]))))
 
 
 # ------------------------------------------------------------------ esquiva perfeita e clash

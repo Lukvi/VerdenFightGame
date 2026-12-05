@@ -1,7 +1,7 @@
 {
  "id": "varhen",
  "name": "Varhen",
- "origin": "Varhen Dominus Blake, aprendiz de Merlim [C]; varinha, runas vermelhas, deslocamento rúnico/vórtice negro, Fulgor Rubrum, Fulgor Verdun, Assalto Vital, serpente de sangue em chamas e cinco guerreiros espectrais [C]. Números, ligação de golpes, nomes das ultimates (exceto Fulgor/Assalto/Guerreiros Espectrais) e finalizações: ADAPTAÇÃO [A]/criação [O] a aprovar. Elegância Arcana/despertar: NÃO IMPLEMENTADO (pendente do autor).",
+ "origin": "Varhen Dominus Blake, aprendiz de Merlim [C]; varinha, runas vermelhas, deslocamento rúnico/vórtice negro, Fulgor Rubrum, Fulgor Verdun, Assalto Vital, serpente de sangue em chamas (livro) e cinco guerreiros espectrais [C]. Números, ligação de golpes, nomes das ultimates (exceto Fulgor/Assalto/Guerreiros Espectrais) e finalizações: ADAPTAÇÃO [A]/criação [O] a aprovar. Proposta (documento do autor): ultimates Tempestade de Verdun/Colapso Ósseo/Círculo Divino, fatality Consumação pelo Assalto Vital [C/A]. Elegância Arcana, Purificação Arcana e Esquiva Espectral: NÃO implementadas ainda.",
  "archetype": "Zoner arcano: projéteis, espaço e punição por runas",
  "max_hp": 920,
  "walk_speed": 0.05,
@@ -126,7 +126,8 @@
    "height": "grab",
    "knockback": 0.22,
    "meter": 11.0,
-   "cancels": []
+   "cancels": [],
+   "drain": 0.5
   },
   "air_m": {
    "startup": 7,
@@ -413,47 +414,57 @@
    },
    "cancels": [],
    "cinematic": {
-    "id": "v1_serpente",
-    "frames": 370,
-    "gap": 1.4,
+    "id": "v1_tempestade",
+    "frames": 380,
+    "gap": 1.3,
     "hits": [
      {
-      "f": 120,
-      "dmg": 26,
-      "fx": "flame"
+      "f": 110,
+      "dmg": 20,
+      "fx": "spectre"
      },
      {
-      "f": 150,
-      "dmg": 26,
-      "fx": "flame"
+      "f": 128,
+      "dmg": 20,
+      "fx": "spectre"
      },
      {
-      "f": 180,
-      "dmg": 26,
-      "fx": "flame"
+      "f": 146,
+      "dmg": 20,
+      "fx": "spectre"
      },
      {
-      "f": 225,
+      "f": 164,
+      "dmg": 20,
+      "fx": "spectre"
+     },
+     {
+      "f": 182,
+      "dmg": 20,
+      "fx": "spectre"
+     },
+     {
+      "f": 250,
       "dmg": 30,
-      "fx": "flame"
+      "fx": "spectre"
      },
      {
-      "f": 260,
-      "dmg": 30,
-      "fx": "flame"
+      "f": 300,
+      "dmg": 40,
+      "fx": "verdun"
      },
      {
-      "f": 360,
-      "dmg": 130,
+      "f": 370,
+      "dmg": 120,
       "fx": "final"
      }
     ],
     "end": {
-     "knock": 0.7,
-     "stun": 50
+     "knock": 0.8,
+     "stun": 55
     }
    },
-   "line": "Serpente de Sangue e Fogo"
+   "line": "Tempestade de Verdun & Legião Espectral"
   },
   "ult_v2": {
    "startup": 12,
@@ -462,7 +473,7 @@
    "damage": 0,
    "hitstun": 0,
    "blockstun": 0,
-   "range": 2.6,
+   "range": 1.6,
    "height": "mid",
    "knockback": 0,
    "meter": 0,
@@ -472,57 +483,42 @@
    },
    "cancels": [],
    "cinematic": {
-    "id": "v2_espectros",
-    "frames": 360,
-    "gap": 1.2,
+    "id": "v2_colapso",
+    "frames": 330,
+    "gap": 1.1,
     "hits": [
      {
-      "f": 110,
-      "dmg": 22,
-      "fx": "spectre"
-     },
-     {
-      "f": 128,
-      "dmg": 22,
-      "fx": "spectre"
-     },
-     {
-      "f": 146,
-      "dmg": 22,
-      "fx": "spectre"
-     },
-     {
-      "f": 164,
-      "dmg": 22,
-      "fx": "spectre"
-     },
-     {
-      "f": 182,
-      "dmg": 22,
-      "fx": "spectre"
-     },
-     {
-      "f": 250,
+      "f": 100,
       "dmg": 40,
-      "fx": "spectre"
+      "fx": "rune"
      },
      {
-      "f": 300,
-      "dmg": 40,
-      "fx": "spectre"
+      "f": 150,
+      "dmg": 30,
+      "fx": "bone"
      },
      {
-      "f": 350,
-      "dmg": 78,
+      "f": 190,
+      "dmg": 30,
+      "fx": "bone"
+     },
+     {
+      "f": 230,
+      "dmg": 30,
+      "fx": "bone"
+     },
+     {
+      "f": 320,
+      "dmg": 110,
       "fx": "final"
      }
     ],
     "end": {
-     "knock": 0.6,
-     "stun": 50
+     "knock": 0.4,
+     "stun": 60
     }
    },
-   "line": "Guerreiros Espectrais"
+   "line": "Runa do Assalto Vital: Colapso Ósseo"
   },
   "ult_v3": {
    "startup": 12,
@@ -531,7 +527,7 @@
    "damage": 0,
    "hitstun": 0,
    "blockstun": 0,
-   "range": 3.0,
+   "range": 3.2,
    "height": "mid",
    "knockback": 0,
    "meter": 0,
@@ -541,38 +537,48 @@
    },
    "cancels": [],
    "cinematic": {
-    "id": "v3_circulo",
-    "frames": 380,
-    "gap": 1.4,
+    "id": "v3_circulo_divino",
+    "frames": 400,
+    "gap": 1.5,
     "hits": [
      {
-      "f": 130,
-      "dmg": 28,
+      "f": 120,
+      "dmg": 30,
       "fx": "ring"
      },
      {
-      "f": 154,
-      "dmg": 28,
+      "f": 170,
+      "dmg": 30,
       "fx": "ring"
      },
      {
-      "f": 178,
-      "dmg": 28,
+      "f": 220,
+      "dmg": 30,
       "fx": "ring"
      },
      {
-      "f": 202,
-      "dmg": 28,
-      "fx": "ring"
+      "f": 270,
+      "dmg": 14,
+      "fx": "hands"
      },
      {
-      "f": 226,
-      "dmg": 28,
-      "fx": "ring"
+      "f": 290,
+      "dmg": 14,
+      "fx": "hands"
      },
      {
-      "f": 370,
-      "dmg": 150,
+      "f": 310,
+      "dmg": 14,
+      "fx": "hands"
+     },
+     {
+      "f": 330,
+      "dmg": 14,
+      "fx": "hands"
+     },
+     {
+      "f": 390,
+      "dmg": 130,
       "fx": "final"
      }
     ],
@@ -581,7 +587,7 @@
      "stun": 60
     }
    },
-   "line": "Círculo de Fulgor Rubrum"
+   "line": "O Círculo Divino: Casthiel, Lunarys e Plads"
   },
   "fin_v1": {
    "startup": 12,
@@ -590,7 +596,7 @@
    "damage": 0,
    "hitstun": 0,
    "blockstun": 0,
-   "range": 3.0,
+   "range": 1.6,
    "height": "mid",
    "knockback": 0,
    "meter": 0,
@@ -600,19 +606,19 @@
    },
    "cancels": [],
    "cinematic": {
-    "id": "v4_pira",
+    "id": "v4_consumacao",
     "frames": 340,
     "gap": 1.3,
     "hits": [
      {
       "f": 100,
       "dmg": 0,
-      "fx": "flame"
+      "fx": "rune"
      },
      {
       "f": 170,
       "dmg": 0,
-      "fx": "flame"
+      "fx": "rune"
      },
      {
       "f": 300,
@@ -625,7 +631,7 @@
      "stun": 40
     }
    },
-   "line": "Pira Rubra",
+   "line": "Consumação pelo Assalto Vital",
    "finisher": true
   },
   "fin_v2": {
@@ -645,19 +651,19 @@
    },
    "cancels": [],
    "cinematic": {
-    "id": "v5_vortice",
+    "id": "v5_pira",
     "frames": 340,
     "gap": 1.3,
     "hits": [
      {
       "f": 100,
       "dmg": 0,
-      "fx": "spectre"
+      "fx": "flame"
      },
      {
       "f": 170,
       "dmg": 0,
-      "fx": "spectre"
+      "fx": "flame"
      },
      {
       "f": 300,
@@ -670,7 +676,7 @@
      "stun": 40
     }
    },
-   "line": "Vórtice Negro",
+   "line": "Pira Rubra [O]",
    "finisher": true
   }
  },

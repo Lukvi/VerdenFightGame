@@ -137,7 +137,7 @@
    "id": "varhen",
    "name": "Varhen",
    "tag": "APRENDIZ DE MERLIM",
-   "style": "Varinha, runas vermelhas e vórtices negros. Domina o espaço com Fulgor Rubrum e Verdun, recua em runas e pune de perto com Assalto Vital.",
+   "style": "Zoner arcano de varinha: Fulgor Rubrum e Verdun dominam o espaço, espectros cobrem as costas e o Assalto Vital drena a vida de quem chega perto.",
    "difficulty": 4,
    "stats": {
     "Ataque": 3,
@@ -145,8 +145,8 @@
     "Alcance": 5,
     "Mobilidade": 4
    },
-   "intro": "Uma luta? Que desperdício do meu tempo. Mas tudo bem, eu me divirto.",
-   "win": "Eu avisei que dava conta sozinho.",
+   "intro": "Se é para lutar, que seja com classe.",
+   "win": "Se é para vencer, que seja com classe.",
    "lose": "Tsc... isso não conta."
   }
  ],

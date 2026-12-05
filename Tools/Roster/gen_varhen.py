@@ -47,17 +47,18 @@ m["sp_passo"] = special(3, 8, 18, {"fulgor": 20}, rng=0.1, no_hit=True, invuln=[
 m["sp_espectros"] = special(16, 2, 26, {"fulgor": 35}, no_hit=True,
     spawn=[proj(17, 1.15, 0.9, 0.02, 72, "specters", "sp_espectros_proj", 26, 22, 14, 0.04, radius=0.55, ry=0.6, hits=3, rate=20)])
 m["sp_rubrum_air"] = special(7, 1, 16, {"fulgor": 15}, air_move=True, spawn=[proj(8, 0.6, 1.0, 0.16, 44, "orb", "sp_rubrum_air_proj", 50, 19, 12, 0.07, radius=0.26, ry=0.5, vy=-0.11, h="overhead")])
-m["ult_v1"] = ult("v1_serpente", 370, 1.4, hits([(120, 26, "flame"), (150, 26, "flame"), (180, 26, "flame"), (225, 30, "flame"), (260, 30, "flame"), (360, 130, "final")]),
-                  {"knock": 0.7, "stun": 50}, rng=3.0, line="Serpente de Sangue e Fogo")
-m["ult_v2"] = ult("v2_espectros", 360, 1.2, hits([(110 + 18 * i, 22, "spectre") for i in range(5)] + [(250, 40, "spectre"), (300, 40, "spectre"), (350, 78, "final")]),
-                  {"knock": 0.6, "stun": 50}, rng=2.6, line="Guerreiros Espectrais")
-m["ult_v3"] = ult("v3_circulo", 380, 1.4, hits([(130 + 24 * i, 28, "ring") for i in range(5)] + [(370, 150, "final")]),
-                  {"knock": 0.8, "stun": 60}, rng=3.0, line="Círculo de Fulgor Rubrum")
-m["fin_v1"] = ult("v4_pira", 340, 1.3, hits([(100, 0, "flame"), (170, 0, "flame"), (300, 0, "final")]), {"knock": 0.1, "stun": 40}, rng=3.0, line="Pira Rubra", finisher=True)
-m["fin_v2"] = ult("v5_vortice", 340, 1.3, hits([(100, 0, "spectre"), (170, 0, "spectre"), (300, 0, "final")]), {"knock": 0.1, "stun": 40}, rng=3.0, line="Vórtice Negro", finisher=True)
+m["ult_v1"] = ult("v1_tempestade", 380, 1.3, hits([(110 + 18 * i, 20, "spectre") for i in range(5)] + [(250, 30, "spectre"), (300, 40, "verdun"), (370, 120, "final")]),
+                  {"knock": 0.8, "stun": 55}, rng=3.0, line="Tempestade de Verdun & Legião Espectral")
+m["ult_v2"] = ult("v2_colapso", 330, 1.1, hits([(100, 40, "rune"), (150, 30, "bone"), (190, 30, "bone"), (230, 30, "bone"), (320, 110, "final")]),
+                  {"knock": 0.4, "stun": 60}, rng=1.6, line="Runa do Assalto Vital: Colapso Ósseo")
+m["ult_v3"] = ult("v3_circulo_divino", 400, 1.5, hits([(120, 30, "ring"), (170, 30, "ring"), (220, 30, "ring")] + [(270 + 20 * i, 14, "hands") for i in range(4)] + [(390, 130, "final")]),
+                  {"knock": 0.8, "stun": 60}, rng=3.2, line="O Círculo Divino: Casthiel, Lunarys e Plads")
+m["fin_v1"] = ult("v4_consumacao", 340, 1.3, hits([(100, 0, "rune"), (170, 0, "rune"), (300, 0, "final")]), {"knock": 0.1, "stun": 40}, rng=1.6, line="Consumação pelo Assalto Vital", finisher=True)
+m["fin_v2"] = ult("v5_pira", 340, 1.3, hits([(100, 0, "flame"), (170, 0, "flame"), (300, 0, "final")]), {"knock": 0.1, "stun": 40}, rng=3.0, line="Pira Rubra [O]", finisher=True)
+m["grab"]["drain"] = 0.5   # Assalto Vital: devolve metade do dano como vida
 base.update({
     "id": "varhen", "name": "Varhen",
-    "origin": "Varhen Dominus Blake, aprendiz de Merlim [C]; varinha, runas vermelhas, deslocamento rúnico/vórtice negro, Fulgor Rubrum, Fulgor Verdun, Assalto Vital, serpente de sangue em chamas e cinco guerreiros espectrais [C]. Números, ligação de golpes, nomes das ultimates (exceto Fulgor/Assalto/Guerreiros Espectrais) e finalizações: ADAPTAÇÃO [A]/criação [O] a aprovar. Elegância Arcana/despertar: NÃO IMPLEMENTADO (pendente do autor).",
+    "origin": "Varhen Dominus Blake, aprendiz de Merlim [C]; varinha, runas vermelhas, deslocamento rúnico/vórtice negro, Fulgor Rubrum, Fulgor Verdun, Assalto Vital, serpente de sangue em chamas (livro) e cinco guerreiros espectrais [C]. Números, ligação de golpes, nomes das ultimates (exceto Fulgor/Assalto/Guerreiros Espectrais) e finalizações: ADAPTAÇÃO [A]/criação [O] a aprovar. Proposta (documento do autor): ultimates Tempestade de Verdun/Colapso Ósseo/Círculo Divino, fatality Consumação pelo Assalto Vital [C/A]. Elegância Arcana, Purificação Arcana e Esquiva Espectral: NÃO implementadas ainda.",
     "archetype": "Zoner arcano: projéteis, espaço e punição por runas",
     "max_hp": 920, "walk_speed": 0.05, "jump_vy": 0.215, "jump_vx": 0.05, "style": "mage_wand",
     "specials": {"neutral": "sp_rubrum", "fwd": "sp_verdun", "back": "sp_passo", "down": "sp_espectros", "air": "sp_rubrum_air"},

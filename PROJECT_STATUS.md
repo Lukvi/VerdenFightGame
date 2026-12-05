@@ -722,5 +722,5 @@ Classificação: [C] nomes/falas/ultimates do briefing do responsável; [A] adap
 ## Varhen (jogável, 1ª versão) — dez/2026
 - Modelo rigado (rig_external.py, LANDMARKS "varhen" + `arm_z`), retrato, kit zoner (`Tools/Roster/gen_varhen.py`), Identity vermelho/escarlate, recurso FULGOR no HUD.
 - Canônico [C] (livro): varinha, Assalto Vital (agarrão), Fulgor Rubrum (orbe), Fulgor Verdun (onda verde), Guerreiros Espectrais (vórtice negro, 5 espectros), serpente de sangue em chamas, deslocamento rúnico.
-- [A]/[O] a aprovar: números, falas de confronto (IntroLines), final da Torre, nomes "Pira Rubra"/"Vórtice Negro"/"Círculo de Fulgor Rubrum", finalizações. "Elegância Arcana"/despertar: NÃO implementado (a proposta anexada foi perdida no reset; reenviar).
+- Alinhado ao documento do autor (reenviado): ultimates Tempestade de Verdun & Legião Espectral, Colapso Ósseo, Círculo Divino; confrontos com Dan/Penélope/Trinity/Razor e frases de vitória literais; Assalto Vital drena 50% do dano (campo `drain`). Falta: Elegância Arcana, Purificação Arcana, Esquiva Espectral, despertar próprio, arenas e trajes alternativos.
 - Pendente: rosto animado (Face/chart+rig), coreografia própria das ultimates (hoje usam o fallback genérico), SFX próprios, capturas de projéteis.

@@ -9,7 +9,7 @@
    "caesar": "Pronto para o treino na praia, Caesar? Vê se não cai na areia!",
    "razor": "Isso termina aqui, Razor! Você não vai colocar as mãos no Vestígio!",
    "penelope": "Pronta para mostrar a força da Aliança, Penélope?",
-   "varhen": "Vi um instante do que vem. Você ainda não percebeu."
+   "varhen": "Poupe seu 'estilo' e sua 'classe', Varhen. Foque em não perder sua varinha de novo."
   },
   "dan": {
    "trinity": "Leia isto: três dardos e um soco.",
@@ -19,7 +19,7 @@
    "penelope": "Médium, é? Meus dardos não acreditam em fantasmas. Mas acertam.",
    "caesar": "Ouvi dizer que você vira bicho. Ótimo: dados novos para o caderno.",
    "razor": "Aura negra não atravessa vapor. Vamos testar a teoria.",
-   "varhen": "Espero que dessa vez você escute antes de se gabar."
+   "varhen": "E você veio brincar de mágico aristocrata enquanto os outros trabalham, Varhen?"
   },
   "marie": {
    "trinity": "Você enxerga o golpe. Não o que vem depois dele.",
@@ -69,7 +69,7 @@
    "dan": "Seus protótipos não me assustam, príncipe. Já falei com coisas piores.",
    "lena": "Seu chi é calmo. Os mortos ao meu redor, nem tanto. Fique perto.",
    "hethepheres": "Marechal, até a sua runa deixa um eco. Eu consigo ouvi-lo.",
-   "varhen": "Meu povo não é o que você pensa. Os fios te mostram."
+   "varhen": "Guarde seu preconceito pra você, feiticeiro! Eu vi quem você realmente é no plano astral!"
   },
   "razor": {
    "caesar": "Está tremendo, garoto? Sabe qual é o som de um crânio se partindo?",
@@ -79,19 +79,19 @@
    "penelope": "A filha do conselheiro... Que tal ver seu desespero derreter como fiz com Darius?",
    "dan": "Asas de príncipe... quebram com o mesmo som de qualquer outra coisa.",
    "lena": "Calma e luz. Será divertido ver isso apagar.",
-   "varhen": "Quer ver o que é o nada, aprendiz?"
+   "varhen": "Acha mesmo que uma varinha e umas runas no chão podem parar um deus, garoto?"
   },
   "varhen": {
-   "trinity": "Ler o futuro não vai te salvar de uma varinha.",
-   "dan": "Príncipezinho de asas. Dessa vez, sem palitos de dente.",
+   "trinity": "Nada mal, garota... Se quiser aprender magia elemental com alguém com classe, talvez eu aceite.",
+   "dan": "Vejo que o príncipezinho de asas veio sujar a cara de fuligem outra vez.",
    "marie": "Névoa carmesim? Eu faço melhor, e com classe.",
    "lena": "Você precisou de mim uma vez. Não espere que eu repita.",
    "hethepheres": "Orgulho é meu, Hethephéres. Não tente tomar.",
    "caesar": "Gatinho. Fique longe do meu manto.",
-   "razor": "Marionetes me entediam. Vamos terminar logo.",
-   "penelope": "Você me incomoda. Vamos ver se aguenta mais que o seu orgulho."
+   "razor": "Você não é um deus, Razor... é só uma anomalia que precisa ser devidamente selada.",
+   "penelope": "Como ousam permitir que uma nagdaariana ande livremente por Flerin?"
   }
  },
  "_pending": [],
- "_nota_varhen": "Falas de confronto do Varhen: ADAPTAÇÃO [A] com base em cenas do livro (Dan, Penélope, Lena, Hethephéres, Trinity, Caesar)."
+ "_nota_varhen": "Confrontos Varhen×Dan/Penélope/Trinity/Razor: texto do documento do autor. Os demais (Lena, Heth, Caesar, Marie): ADAPTAÇÃO [A]."
 }
