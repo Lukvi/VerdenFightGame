@@ -25,6 +25,7 @@ var _threat_frames := 0
 var _out := {}
 var _next_btn := ""
 var _down_next := false
+var _tech_at := -1
 var _fwd_next := 0
 
 
@@ -71,6 +72,35 @@ static func special_roles(fl) -> Dictionary:
 
 
 func decide(sim) -> Dictionary:
+	return _extras(sim, _decide_core(sim))
+
+
+## Defesa avançada e reforço (escape de agarrão, quebra-combo, golpe de despertar, especial reforçado), por nível.
+func _extras(sim, out: Dictionary) -> Dictionary:
+	var me = sim.f[idx]
+	var op = sim.f[1 - idx]
+	if sim.cine != null or sim.winner != -1 or me.state == S.CINE or me.state == S.KO:
+		return out
+	var lv := clampi(level, 0, 2)
+	if me.state == S.HITSTUN and me.combo_hits >= FighterLogic.BREAKER_MIN_HITS and not me.breaker_used \
+			and me.meter >= FighterLogic.BREAKER_COST and rng.randf() < [0.0, 0.05, 0.1][lv]:
+		out["x"] = me.facing
+		out["heavy"] = true
+		return out
+	if me.state == S.GETUP and me.meter >= FighterLogic.WAKE_COST and lv >= 1 and rng.randf() < [0.0, 0.08, 0.15][lv]:
+		out["heavy"] = true
+		return out
+	if op.state == S.ATTACK and not op.move.is_empty() and str(op.move.get("height", "")) == "grab" and absf(op.x - me.x) < 1.8 and me.y <= 0.0:
+		if op.move_frame == 1:
+			_tech_at = maxi(2, int(op.move["startup"]) - 3) if rng.randf() < [0.1, 0.35, 0.6][lv] else -1
+		if _tech_at > 0 and op.move_frame == _tech_at:
+			out["grab"] = true
+	if out.get("special", false) and not out.get("ult", false) and me.meter >= FighterLogic.EX_COST and lv >= 1 and rng.randf() < 0.3:
+		out["medium"] = true
+	return out
+
+
+func _decide_core(sim) -> Dictionary:
 	var me = sim.f[idx]
 	var op = sim.f[1 - idx]
 	var out := {"x": 0, "up": false, "down": false}

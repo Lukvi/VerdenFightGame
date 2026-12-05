@@ -14,6 +14,7 @@ var vol_music := -8.0
 var vol_ambient := 0.0 ## dB (áudio ambiente das arenas; <= -30 = mudo)
 var tune_pitch := 1.0     ## música dinâmica: andamento e volume alvo (suavizados em _process)
 var tune_db := 0.0
+var duck_db := 0.0   ## abaixa a música temporariamente (pausa, finalização); definido por quem toca e suavizado aqui
 
 
 ## host: nó que hospeda o player de áudio se ainda não existir uma instância (o App cria uma persistente).
@@ -117,7 +118,7 @@ func _process(_dt: float) -> void:
 		return
 	mus.pitch_scale = lerpf(mus.pitch_scale, tune_pitch, 0.04)
 	if _fade == null or not _fade.is_running():
-		mus.volume_db = lerpf(mus.volume_db, vol_music + tune_db, 0.06)
+		mus.volume_db = lerpf(mus.volume_db, vol_music + tune_db + duck_db, 0.06)
 
 
 func set_music_volume(db: float) -> void:

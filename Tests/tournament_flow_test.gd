@@ -40,7 +40,7 @@ func _run() -> void:
 	await _wait_fight(app)
 	check(app.cur is FightScene and app.cur.tournament and app.cur.ids[0] == "marie", "luta em modo Torneio com o jogador à esquerda")
 	check(app.cur.cpu_cfg == [-1, 0], "CPU na dificuldade escolhida")
-	app.cur.result = {"winner": 0, "idx": 0, "t": 0}
+	app.cur.result = {"winner": 0, "idx": 0, "t": 0, "name": "", "line": "", "stats": []}
 	check(app.cur.result_items() == ["Continuar", "Sair do torneio"], "menu do resultado")
 	app.cur.wins = [2, 1]
 	app.cur.exit_requested.emit("tour_win")

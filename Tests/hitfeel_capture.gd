@@ -19,10 +19,10 @@ func _process(_d: float) -> bool:
 		root.add_child(f)
 	if f != null and n > 150:
 		maxp = maxf(maxp, f.cam_punch)
-		if shots < 4 and f.hitstop >= 7 and n % 7 == 0:
+		if shots < 4 and f.hitstop >= 3 and f.hitstop % 3 == 0 and n % 5 == 0:
 			root.get_texture().get_image().save_png("%s/hf_%d.png" % [dir, shots])
 			shots += 1
-	if n > 700:
+	if n > 1300:
 		print("cam_punch máximo: %.2f  capturas: %d" % [maxp, shots])
 		return true
 	return false

@@ -3,15 +3,19 @@ extends Node
 const MenuScene = preload("res://Game/UI/MenuScene.gd")
 const FightScene = preload("res://Game/Combat/FightScene3D.gd")
 const LoadingScreen = preload("res://Game/UI/LoadingScreen.gd")
+const BootScreen = preload("res://Game/UI/BootScreen.gd")
 const GameAudio = preload("res://Game/Core/GameAudio.gd")
 const TowerRun = preload("res://Game/Modes/TowerRun.gd")
 const TowerCard = preload("res://Game/UI/TowerCard.gd")
+const SurvivalRun = preload("res://Game/Modes/SurvivalRun.gd")
+const SurvivalCard = preload("res://Game/UI/SurvivalCard.gd")
 const Tournament = preload("res://Game/Modes/Tournament.gd")
 const TournamentCard = preload("res://Game/UI/TournamentCard.gd")
 const ProfileDB = preload("res://Game/Core/Profile.gd")
 var cur: Node = null
 var last_cfg := {}
 var tower: RefCounted = null   ## partida do modo Torre em andamento (null fora dele)
+var surv: RefCounted = null    ## corrida de Sobrevivência em andamento
 var roster_by_id := {}
 var tour: RefCounted = null    ## Torneio dos Reinos em andamento
 var tour_match := {}
@@ -24,7 +28,64 @@ func _ready() -> void:
 	if ic != null and DisplayServer.get_name() != "headless":
 		DisplayServer.set_icon(ic)   # ícone da janela (o ícone do executável vem do project.godot)
 	GameAudio.get_inst(self)
-	_menu("main")
+	if DisplayServer.get_name() == "headless" or OS.get_environment("VERDEN_NOBOOT") != "":
+		_menu("main")
+	else:
+		_boot()
+
+
+## Abertura: carrega de verdade (modelos, prévias das arenas, música) enquanto mostra o logo e a barra; depois abre a tela de título.
+func _boot() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 60
+	var bs := BootScreen.new()
+	layer.add_child(bs)
+	add_child(layer)
+	var paths: Array = ["res://Assets/Music/menu.mp3"]
+	var rj = JSON.parse_string(FileAccess.get_file_as_string("res://Game/Data/Roster.json"))
+	if rj is Dictionary:
+		for r in rj["fighters"]:
+			paths.append("res://Assets/Characters/%s/Model/%s.glb" % [r["id"], r["id"]])
+	var aj = JSON.parse_string(FileAccess.get_file_as_string("res://Game/Data/Arenas.json"))
+	if aj is Dictionary:
+		for ar in aj["arenas"]:
+			var pv := "res://Assets/Arenas/%s_preview.png" % ar["id"]
+			if ResourceLoader.exists(pv):
+				paths.append(pv)
+	var reqs: Array = []
+	for pth in paths:
+		if ResourceLoader.exists(pth) and ResourceLoader.load_threaded_request(pth) == OK:
+			reqs.append(pth)
+	var phrases := ["Acordando o Vestígio", "Convocando os lutadores", "Erguendo o cemitério", "Afinando a trilha", "Quase lá"]
+	var t0 := Time.get_ticks_msec()
+	var min_s := 3.0   # tempo mínimo para o logo respirar, mesmo com tudo em cache
+	while true:
+		var tot := 0.0
+		var all_done := true
+		for pth in reqs:
+			var pr := []
+			var st := ResourceLoader.load_threaded_get_status(pth, pr)
+			if st == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+				all_done = false
+				tot += float(pr[0]) if pr.size() > 0 else 0.0
+			else:
+				tot += 1.0
+		var real := tot / maxf(1.0, float(reqs.size()))
+		var el := float(Time.get_ticks_msec() - t0) / 1000.0
+		var shown := minf(real, clampf(el / min_s, 0.0, 1.0)) * 0.94
+		bs.set_stage(phrases[mini(int(shown / 0.94 * phrases.size()), phrases.size() - 1)], shown)
+		if all_done and el >= min_s:
+			break
+		await get_tree().process_frame
+	for pth in reqs:
+		ResourceLoader.load_threaded_get(pth)
+	bs.set_stage("Montando o menu", 0.97)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_menu("title")
+	bs.set_stage("Pronto", 1.0)
+	await get_tree().create_timer(0.5).timeout
+	bs.closing = true
 
 
 func _swap(n: Node) -> void:
@@ -32,12 +93,32 @@ func _swap(n: Node) -> void:
 		cur.queue_free()
 	cur = n
 	add_child(n)
+	_fade_in()
 
 
-func _menu(_screen: String) -> void:
+## Entrada suave da nova cena (preto -> transparente), para não haver corte seco entre luta, cartões e menus.
+func _fade_in(dur := 0.4) -> void:
+	if DisplayServer.get_name() == "headless" or not is_inside_tree():
+		return
+	var layer := CanvasLayer.new()
+	layer.layer = 90
+	var r := ColorRect.new()
+	r.color = Color(0.02, 0.01, 0.04, 1.0)
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	r.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(r)
+	add_child(layer)
+	var tw := create_tween()
+	tw.tween_property(r, "color:a", 0.0, dur)
+	tw.tween_callback(layer.queue_free)
+
+
+func _menu(screen_id: String) -> void:
 	var m := MenuScene.new()
+	m.screen = screen_id
 	m.start_fight.connect(_fight)
 	m.start_tower.connect(_tower_start)
+	m.start_survival.connect(_surv_start)
 	m.start_tournament.connect(_tour_start)
 	m.quit_game.connect(func(): get_tree().quit())
 	_swap(m)
@@ -63,9 +144,12 @@ func _fight(cfg: Dictionary) -> void:
 	f.ids = cfg["ids"]
 	f.mode = cfg["mode"]
 	f.arena_id = cfg["arena"]
+	f.arena_variant = String(cfg.get("arena_variant", ""))
 	f.cpu_cfg = cfg["cpu"]
 	f.show_intro = true
 	f.tower = tower != null
+	f.survival = surv != null
+	f.carry_hp = float(cfg.get("carry_hp", -1.0))
 	f.tournament = tour != null and bool(cfg.get("tournament", false))
 	f.tutorial_on = bool(cfg.get("tutorial", false))
 	f.mutator_ids = cfg.get("mutators", [])
@@ -78,12 +162,16 @@ func _fight(cfg: Dictionary) -> void:
 	await get_tree().process_frame
 	cur = f
 	add_child(f)                                  # montagem síncrona (modelos, arena, VFX)
-	ls.set_stage("Quase pronto", 0.9)
+	if is_instance_valid(ls):
+		ls.set_stage("Quase pronto", 0.9)
 	await get_tree().create_timer(1.6).timeout     # tempo mínimo para ler a dica e ver os adversários
-	ls.set_stage("Pronto", 1.0)
+	if is_instance_valid(ls):
+		ls.set_stage("Pronto", 1.0)
 	await get_tree().create_timer(0.5).timeout
-	f.process_mode = Node.PROCESS_MODE_INHERIT
-	ls.closing = true
+	if is_instance_valid(f) and cur == f:   # a luta pode ter sido descartada durante o carregamento (sair/trocar de modo)
+		f.process_mode = Node.PROCESS_MODE_INHERIT
+	if is_instance_valid(ls):
+		ls.closing = true
 
 
 func _on_exit(action: String) -> void:
@@ -104,6 +192,13 @@ func _on_exit(action: String) -> void:
 				return
 			_:
 				tower = null
+	if surv != null:
+		match action:
+			"surv_win", "surv_loss":
+				_surv_report(action == "surv_win")
+				return
+			_:
+				surv = null
 	_menu("main")
 	if action == "select":
 		var m: Node = cur
@@ -284,3 +379,52 @@ func _tour_end() -> void:
 		names.append(String(a.get("name", a.get("id", ""))) if a is Dictionary else str(a))
 	tour_match = {}
 	_tour_card("end", {"hero": hero, "placement": sum["placement"], "xp": rep["xp"], "level_up": rep["level_up"], "unlocked": names})
+
+
+# ---------------------------------------------------------------- modo Sobrevivência
+func _surv_start(player_id: String) -> void:
+	surv = SurvivalRun.create(player_id, _roster().keys(), _arena_ids(), int(Time.get_unix_time_from_system()) % 100000)
+	_surv_card("pre")
+
+
+func _surv_card(kind: String, new_best := false) -> void:
+	var c := SurvivalCard.new()
+	c.run = surv
+	c.roster = _roster()
+	c.kind = kind
+	c.best = ProfileDB.open(profile_path).stat("survival_best")
+	c.new_best = new_best
+	c.done.connect(func(action: String):
+		if action == "menu" or kind == "ending":
+			surv = null
+			_menu("main")
+		else:
+			_surv_fight())
+	_swap(c)
+
+
+func _surv_fight() -> void:
+	_fight({
+		"ids": [surv.player, surv.opponent()],
+		"mode": "versus",
+		"arena": surv.arena(),
+		"cpu": [-1, surv.ai_level()],
+		"ui_mode": "cpu",
+		"cpu_level": surv.ai_level(),
+		"carry_hp": surv.carry,
+	})
+
+
+func _surv_report(player_won: bool) -> void:
+	var frac := 0.0
+	if cur != null and "sim" in cur and cur.sim != null:
+		frac = float(cur.sim.f[0].hp) / float(maxi(1, cur.sim.f[0].max_hp))
+	var r: String = surv.report(player_won, frac)
+	if r == "over":
+		var pf = ProfileDB.open(profile_path)
+		var nb: bool = surv.wins > pf.stat("survival_best")
+		pf.set_max("survival_best", surv.wins)
+		pf.save()
+		_surv_card("ending", nb)
+	else:
+		_surv_card("pre")

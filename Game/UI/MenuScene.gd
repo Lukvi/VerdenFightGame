@@ -1,9 +1,11 @@
 extends Node3D
+const Stage3D = preload("res://Game/Arenas/Stage3D.gd")
 ## Menu 3D reformulado: principal, modos, seleção, arena/configuração, versus, galeria e opções (kit visual: MenuKit.gd).
 ## Fundo: a própria arena 3D com os lutadores em pose de apresentação (modelos reais do jogo).
 const UiFit = preload("res://Game/UI/UiFit.gd")
 signal start_fight(cfg: Dictionary)
 signal start_tower(player_id: String)
+signal start_survival(player_id: String)
 signal start_tournament(cfg: Dictionary)
 signal quit_game
 
@@ -22,6 +24,10 @@ const GOLD := Color(0.86, 0.70, 0.36)
 const MenuKit = preload("res://Game/UI/MenuKit.gd")
 
 var screen := "main"
+var origin_hub := "main"      ## de qual hub o modo foi aberto (para o Voltar)
+var hero_t := 9.0             ## tempo desde que o herói do menu trocou
+var cards_cur := 0
+var title_go := false
 var pending := ""
 var trans := 0.0
 var tt := 0.0
@@ -31,6 +37,7 @@ var phase := 0                # seleção: 0=P1, 1=P2
 var cur := 0
 var pick := [-1, -1]
 var arena_cur := 0
+var arena_var := {}   # id da arena -> índice da variante escolhida (hora do dia/clima)
 const ARENA_PER := 8   # cartões por linha na seleção de arena
 var cpu_level := 1
 var roster: Array = []
@@ -47,25 +54,56 @@ var gal_clip := 0
 var gal_spin := 0.0
 var gal_freeze := false
 var gal_prog := -1.0
+var welcome := false         ## aviso de primeiro acesso (uma vez): tutorial ou direto ao menu
+var welcome_sel := 0
 var rects: Array = []         # {r:Rect2, act:String}
 var portraits := {}
 var settings := {"music": -8.0, "sfx": 0.0, "voice": 0.0, "ambient": 0.0, "fullscreen": false, "post": 2, "arena_q": 2, "cpu_default": 1, "tips": true, "shake": 1.0, "flash": 1.0, "fight_text": 1}
 
-const MAIN := [
-	["JOGAR", "play", "Escolha como lutar: contra a CPU ou em combate local de dois jogadores."],
-	["ECOS DE VERDEN", "play_echoes", "Reviva batalhas que aconteceram nos livros, com cena, falas e objetivos históricos. Jogue qualquer um dos lados."],
-	["TORRE", "play_tower", "Sete lutas seguidas contra a CPU, com dificuldade crescente, e um final para cada lutador."],
-	["TORNEIO", "play_tournament", "Torneio dos Reinos: chave de 4 ou 8 lutadores, com lutas CPU x CPU simuladas de verdade e salão dos campeões."],
-	["DESAFIO DIÁRIO", "play_daily", "Um desafio novo por dia, igual para todos: adversário, arena e dois modificadores sorteados pela data. Pontue e mantenha a sequência."],
-	["TUTORIAL", "play_tutorial", "Aprenda a lutar: lições jogáveis de movimento, defesa, golpes aéreos, combos, especial e ultimate."],
-	["VERSUS", "play_versus", "Duelo local: dois jogadores no mesmo teclado ou com controles."],
-	["TREINAMENTO", "play_training", "Boneco de treino com vida e medidor que se recuperam. F9 abre as ferramentas."],
-	["CPU x CPU", "play_watch", "Assista dois lutadores controlados pela IA."],
-	["PERFIL", "profile", "Seu nível, estatísticas, conquistas e as últimas partidas."],
-	["GALERIA", "gallery", "Personagens, animações, cenários e artes do jogo."],
-	["OPÇÕES", "options", "Áudio, vídeo, controles, jogabilidade e acessibilidade."],
-	["SAIR", "quit", "Fechar o jogo."],
+## Menu principal em 6 categorias + SAIR (faixa inferior). "items": o que existe dentro; "hero": lutador em 3D da categoria.
+const HUB := [
+	{"name": "JOGAR", "act": "play", "icon": "swords", "hero": "trinity", "tag": "Duelos",
+	 "txt": "Escolha como lutar: contra a CPU, com dificuldade ajustável, ou em combate local para dois jogadores.",
+	 "items": ["Combate contra a CPU", "Combate local para dois jogadores"]},
+	{"name": "AVENTURAS", "act": "adv", "icon": "tower", "hero": "marie", "tag": "Modos de jornada",
+	 "txt": "Reviva batalhas dos livros, suba a Torre, dispute o Torneio dos Reinos e encare o desafio de cada dia.",
+	 "items": ["Ecos de Verden", "Torre", "Torneio dos Reinos", "Desafio diário"]},
+	{"name": "TREINO", "act": "train", "icon": "dummy", "hero": "dan", "tag": "Aprendizado e prática",
+	 "txt": "Aprenda do zero, afine seus combos no boneco de treino ou assista dois lutadores da IA se enfrentarem.",
+	 "items": ["Tutorial", "Treinamento", "CPU x CPU"]},
+	{"name": "PERFIL", "act": "profile", "icon": "crown", "hero": "lena", "tag": "Sua trajetória",
+	 "txt": "Seu nível, estatísticas, conquistas e as últimas partidas.",
+	 "items": ["Nível e título", "Conquistas", "Últimas partidas"]},
+	{"name": "GALERIA", "act": "gallery", "icon": "frame", "hero": "penelope", "tag": "Arquivo do jogo",
+	 "txt": "Veja os personagens em 3D, suas animações, os cenários e as artes do jogo.",
+	 "items": ["Personagens", "Animações", "Cenários", "Artes"]},
+	{"name": "OPÇÕES", "act": "options", "icon": "gear", "hero": "razor", "tag": "Ajustes",
+	 "txt": "Áudio, vídeo, controles, jogabilidade e acessibilidade.",
+	 "items": ["Áudio", "Vídeo", "Controles", "Jogabilidade", "Acessibilidade"]},
+	{"name": "SAIR", "act": "quit", "icon": "door", "hero": "caesar", "tag": "Fechar o jogo",
+	 "txt": "Fechar o jogo e voltar para o sistema.", "items": []},
 ]
+## Sub-telas de cartões (Aventuras e Treino)
+const CARDS := {
+	"adv": {"title": "AVENTURAS", "sub": "ESCOLHA SUA JORNADA", "cards": [
+		{"name": "ECOS DE VERDEN", "tag": "Batalhas dos livros", "act": "play_echoes", "hero": "marie",
+		 "txt": "Reviva batalhas que aconteceram nos livros, com cena, falas e objetivos históricos. Jogue qualquer um dos lados."},
+		{"name": "TORRE", "tag": "Sete lutas seguidas", "act": "play_tower", "hero": "caesar",
+		 "txt": "Sete lutas contra a CPU, com dificuldade crescente, e um final para cada lutador."},
+		{"name": "SOBREVIVÊNCIA", "tag": "Quantas você aguenta?", "act": "play_survival", "hero": "dan",
+		 "txt": "Lutas seguidas sem fim, com uma vida só. Você recupera um pouco de vida entre lutas e a CPU fica mais forte a cada vitória. Bata seu recorde."},
+		{"name": "TORNEIO", "tag": "Torneio dos Reinos", "act": "play_tournament", "hero": "hethepheres",
+		 "txt": "Chave de 4 ou 8 lutadores, com lutas CPU x CPU simuladas de verdade e salão dos campeões."},
+		{"name": "DESAFIO DIÁRIO", "tag": "Novo todo dia", "act": "play_daily", "hero": "razor",
+		 "txt": "Um desafio por dia, igual para todos: adversário, arena e dois modificadores sorteados pela data. Mantenha a sequência."}]},
+	"train": {"title": "TREINO", "sub": "APRENDA E PRATIQUE", "cards": [
+		{"name": "TUTORIAL", "tag": "Do zero", "act": "play_tutorial", "hero": "lena",
+		 "txt": "Lições jogáveis de movimento, defesa, golpes aéreos, combos, especial e ultimate."},
+		{"name": "TREINAMENTO", "tag": "Boneco de treino", "act": "play_training", "hero": "dan",
+		 "txt": "Boneco com vida e medidor que se recuperam. F9 abre as ferramentas de teste."},
+		{"name": "CPU x CPU", "tag": "Assista e aprenda", "act": "play_watch", "hero": "penelope",
+		 "txt": "Assista dois lutadores controlados pela IA e estude como eles jogam."}]},
+}
 const CLIP_LIST: Array = PresentationMap.CLIPS
 
 
@@ -107,14 +145,15 @@ class ShowFighter extends Node3D:
 
 
 # ---------------------------------------------------------------- estado extra da nova interface
-const MUSIC := {"echoes": "menu_2", "daily": "menu_2", "tournament": "menu_2", "profile": "menu_3", "main": "menu", "modes": "menu", "select": "menu_2", "arena": "menu_2", "versus": "menu_2", "gallery": "menu_3", "options": "menu_3", "controls": "menu_3"}
+const MUSIC := {"title": "menu", "cards_adv": "menu", "cards_train": "menu", "echoes": "menu_2", "daily": "menu_2", "tournament": "menu_2", "profile": "menu_3", "main": "menu", "modes": "menu", "select": "menu_2", "arena": "menu_2", "versus": "menu_2", "gallery": "menu_3", "options": "menu_3", "controls": "menu_3"}
 const GAL_TABS := ["PERSONAGENS", "ANIMAÇÕES", "CENÁRIOS", "ARTES"]
 const OPT_TABS := ["ÁUDIO", "VÍDEO", "CONTROLES", "JOGABILIDADE", "ACESSIBILIDADE"]
 const STAT_LABEL := {"Ataque": "FORÇA", "Defesa": "DEFESA", "Alcance": "ALCANCE", "Mobilidade": "VELOCIDADE"}
-const MODE_NAMES := {"cpu": "CONTRA A CPU", "versus": "VERSUS LOCAL", "training": "TREINAMENTO", "watch": "CPU x CPU", "tower": "TORRE", "tutorial": "TUTORIAL", "daily": "DESAFIO DIÁRIO", "tournament": "TORNEIO DOS REINOS"}
+const MODE_NAMES := {"cpu": "CONTRA A CPU", "versus": "VERSUS LOCAL", "training": "TREINAMENTO", "watch": "CPU x CPU", "tower": "TORRE", "survival": "SOBREVIVÊNCIA", "tutorial": "TUTORIAL", "daily": "DESAFIO DIÁRIO", "tournament": "TORNEIO DOS REINOS"}
 const VERSION_TAG := "PROTÓTIPO · 2026.11"
 const EchoRun = preload("res://Game/Modes/EchoRun.gd")
 const MenuIcons = preload("res://Game/UI/MenuIcons.gd")
+const MenuBackdrop = preload("res://Game/UI/MenuBackdrop.gd")
 const ProfileDB = preload("res://Game/Core/Profile.gd")
 const DailyChallenge = preload("res://Game/Modes/DailyChallenge.gd")
 const Mutators = preload("res://Game/Combat/Mutators.gd")
@@ -260,6 +299,7 @@ func _process(d: float) -> void:
 	hover_kick = maxf(0.0, hover_kick - d * 2.2)
 	desc_t += d
 	conf_t += d
+	hero_t += d
 	if Input.get_connected_joypads().size() > 0:
 		pad_on = true
 	if pending != "":
@@ -284,6 +324,9 @@ func _enter(s: String) -> void:
 	idx[s] = idx.get(s, 0)
 	scr_t = 0.0
 	desc_t = 0.0
+	if s == "main" and not _welcomed():
+		welcome = true
+		welcome_sel = 0
 	anim.clear()
 	audio.music(String(MUSIC.get(s, "menu")))
 	if s == "select":
@@ -299,6 +342,11 @@ func _enter(s: String) -> void:
 		opt_row = 0
 	if s == "modes":
 		modes_cur = 0
+	if s == "main":
+		hero_t = 0.0
+		prof = ProfileDB.open()
+	if s in ["cards_adv", "cards_train"]:
+		hero_t = 0.0
 	if s == "profile":
 		prof = ProfileDB.open()
 		prof_scroll = 0
@@ -313,6 +361,20 @@ func _enter(s: String) -> void:
 		if echo_list.is_empty():
 			echo_list = EchoRun.load_data().get("echoes", [])
 		echo_save = EchoRun.load_save()
+
+
+static func _welcomed() -> bool:
+	if DisplayServer.get_name() == "headless":
+		return true   # testes automáticos nunca recebem o aviso
+	var c := ConfigFile.new()
+	return c.load("user://verden.cfg") == OK and bool(c.get_value("meta", "welcomed", false))
+
+
+static func mark_welcomed() -> void:
+	var c := ConfigFile.new()
+	c.load("user://verden.cfg")
+	c.set_value("meta", "welcomed", true)
+	c.save("user://verden.cfg")
 
 
 func _fighter_count() -> int:
@@ -332,13 +394,37 @@ func _input_nav() -> void:
 	var ok := Input.is_action_just_pressed("nav_ok")
 	var back := Input.is_action_just_pressed("nav_back")
 	var alt := Input.is_action_just_pressed("nav_alt")
+	if welcome:
+		if left or right or up or down:
+			welcome_sel = 1 - welcome_sel
+			audio.sfx("ui_move")
+		if ok:
+			_act("welcome_tut" if welcome_sel == 0 else "welcome_skip")
+		elif back:
+			_act("welcome_skip")
+		return
 	match screen:
+		"title":
+			if ok or back or up or down or left or right:
+				_title_go()
 		"main":
-			if up or down:
-				idx["main"] = (idx.get("main", 0) + (1 if down else MAIN.size() - 1)) % MAIN.size()
+			if left or right or up or down:
+				var fwd := right or down
+				idx["main"] = (idx.get("main", 0) + (1 if fwd else HUB.size() - 1)) % HUB.size()
 				_main_changed()
 			if ok:
-				_act(MAIN[idx.get("main", 0)][1])
+				_act(String(HUB[idx.get("main", 0)]["act"]))
+		"cards_adv", "cards_train":
+			var cs: Array = CARDS[screen.substr(6)]["cards"]
+			if left or right:
+				cards_cur = (cards_cur + (1 if right else cs.size() - 1)) % cs.size()
+				audio.sfx("ui_move")
+				hero_t = 0.0
+			if ok:
+				_act(String(cs[cards_cur]["act"]))
+			if back:
+				audio.sfx("ui_back")
+				go(_back_to())
 		"profile":
 			if up:
 				prof_scroll = maxi(0, prof_scroll - 1)
@@ -346,14 +432,14 @@ func _input_nav() -> void:
 				prof_scroll = mini(maxi(0, prof.ach_defs.size() - 7), prof_scroll + 1)
 			if back:
 				audio.sfx("ui_back")
-				go("main")
+				go(_back_to())
 		"daily":
 			if ok:
 				mode = "daily"
 				go("select")
 			if back:
 				audio.sfx("ui_back")
-				go("main")
+				go(_back_to())
 		"tournament":
 			if up or down:
 				tour_row = (tour_row + (1 if down else 3)) % 4
@@ -368,7 +454,7 @@ func _input_nav() -> void:
 					_tour_toggle(true)
 			if back:
 				audio.sfx("ui_back")
-				go("main")
+				go(_back_to())
 		"echoes":
 			if up or down:
 				echo_row = (echo_row + (1 if down else 3)) % 4
@@ -391,7 +477,7 @@ func _input_nav() -> void:
 					_input_echo_toggle()
 			if back:
 				audio.sfx("ui_back")
-				go("main")
+				go(_back_to())
 		"modes":
 			if left or right:
 				modes_cur = 1 - modes_cur
@@ -407,7 +493,7 @@ func _input_nav() -> void:
 				go("select")
 			if back:
 				audio.sfx("ui_back")
-				go("main")
+				go(_back_to())
 		"select":
 			var n := _slot_total()
 			if left or right:
@@ -423,7 +509,7 @@ func _input_nav() -> void:
 					cur = pick[0]
 					pick[0] = -1
 				else:
-					go("main")
+					go(_back_to())
 		"arena":
 			var n_ar := arenas.size() + arena_locked
 			var r: int = idx.get("arena_row", 0)
@@ -447,6 +533,12 @@ func _input_nav() -> void:
 					audio.sfx("ui_move")
 				if up:
 					idx["arena_row"] = 0
+					audio.sfx("ui_move")
+			if alt and arena_cur < arenas.size():   # alterna hora do dia/clima da arena selecionada
+				var vo: Array = Stage3D.variant_options(String(arenas[arena_cur]["id"]))
+				if vo.size() > 1:
+					var aid := String(arenas[arena_cur]["id"])
+					arena_var[aid] = (int(arena_var.get(aid, 0)) + 1) % vo.size()
 					audio.sfx("ui_move")
 			if ok:
 				if arena_cur < arenas.size():
@@ -485,7 +577,7 @@ func _input_nav() -> void:
 						audio.sfx("ui_move")
 			if back:
 				audio.sfx("ui_back")
-				go("main")
+				go(_back_to())
 		"options":
 			var rows2 := _opt_rows(opt_tab)
 			if alt:
@@ -503,10 +595,34 @@ func _input_nav() -> void:
 					_opt_tab_set((opt_tab + 1) % OPT_TABS.size())
 			if back:
 				audio.sfx("ui_back")
-				go("main")
+				go(_back_to())
+
+
+func _title_go() -> void:
+	if title_go:
+		return
+	title_go = true
+	audio.sfx("ui_select")
+	go(_back_to())
+
+
+func _unhandled_input(ev: InputEvent) -> void:
+	if screen == "title" and pending == "" and tt > 0.6:
+		if (ev is InputEventKey and ev.pressed and not ev.echo) or (ev is InputEventJoypadButton and ev.pressed):
+			_title_go()
+
+
+## Para onde o "Voltar" leva: modos abertos de um hub voltam ao hub; seleção de CPU/local volta a "modes".
+func _back_to() -> String:
+	if screen in ["echoes", "daily", "tournament", "select"]:
+		if screen == "select" and mode in ["cpu", "versus"]:
+			return "modes"
+		return origin_hub
+	return "main"
 
 
 func _main_changed() -> void:
+	hero_t = 0.0
 	audio.sfx("ui_move")
 	react = 1.0
 	react_side = -react_side
@@ -533,7 +649,25 @@ func _has_cpu() -> bool:
 
 func _act(a: String) -> void:
 	audio.sfx("ui_select")
+	if a in ["welcome_tut", "welcome_skip"]:
+		welcome = false
+		mark_welcomed()
+		if a == "welcome_tut":
+			_act("play_tutorial")
+		return
+	if a in ["play_echoes", "play_tower", "play_survival", "play_tournament", "play_daily"]:
+		origin_hub = "cards_adv"
+	elif a in ["play_tutorial", "play_training", "play_watch"]:
+		origin_hub = "cards_train"
+	else:
+		origin_hub = "main"
 	match a:
+		"adv":
+			cards_cur = 0
+			go("cards_adv")
+		"train":
+			cards_cur = 0
+			go("cards_train")
 		"play":
 			go("modes")
 		"play_echoes":
@@ -546,6 +680,9 @@ func _act(a: String) -> void:
 			go("profile")
 		"play_tower":
 			mode = "tower"
+			go("select")
+		"play_survival":
+			mode = "survival"
 			go("select")
 		"play_tutorial":
 			mode = "tutorial"
@@ -577,6 +714,9 @@ func _select_confirm() -> void:
 	pick[phase] = cur
 	if mode == "tower":
 		start_tower.emit(String(roster[cur]["id"]))
+		return
+	if mode == "survival":
+		start_survival.emit(String(roster[cur]["id"]))
 		return
 	if mode == "daily":
 		var mine := String(roster[cur]["id"])
@@ -659,11 +799,17 @@ func _launch_echo() -> void:
 	start_fight.emit(cfg)
 
 
+func _variant_id(aid: String) -> String:
+	var vo: Array = Stage3D.variant_options(aid)
+	return String(vo[clampi(int(arena_var.get(aid, 0)), 0, vo.size() - 1)]["id"])
+
+
 func _launch() -> void:
 	var cfg := {
 		"ids": [roster[pick[0]]["id"], roster[pick[1]]["id"]],
 		"mode": "training" if mode == "training" else "versus",
 		"arena": arenas[arena_cur]["id"],
+		"arena_variant": _variant_id(String(arenas[arena_cur]["id"])),
 		"cpu": [-1, -1],
 		"ui_mode": mode,
 		"pick": [pick[0], pick[1]],
@@ -816,7 +962,15 @@ func _mouse_hit(act: String, click: bool, pos: Vector2, r: Rect2) -> void:
 				idx["main"] = i
 				_main_changed()
 			if click:
-				_act(MAIN[i][1])
+				_act(String(HUB[i]["act"]))
+		"card":
+			var ci := int(p[1])
+			if cards_cur != ci:
+				cards_cur = ci
+				hero_t = 0.0
+				audio.sfx("ui_move")
+			if click:
+				_act(String(CARDS[screen.substr(6)]["cards"][ci]["act"]))
 		"tour_row":
 			var tr := int(p[1])
 			if tour_row != tr:
@@ -899,20 +1053,25 @@ func _mouse_hit(act: String, click: bool, pos: Vector2, r: Rect2) -> void:
 			if click:
 				drag_opt = i
 				_option_change(opt_tab, i, 0, clampf((pos.x - r.position.x - 8.0) / maxf(r.size.x - 16.0, 1.0), 0.0, 1.0))
+		"welcome_tut", "welcome_skip":
+			if welcome:
+				welcome_sel = 0 if String(p[0]) == "welcome_tut" else 1
+				if click:
+					_act(String(p[0]))
 		"back":
-			if click:
+			if click and not welcome:
 				audio.sfx("ui_back")
 				match screen:
 					"select":
-						go("main")
+						go(_back_to())
 					"arena":
 						go("select")
 					"versus":
 						go("arena")
 					"modes":
-						go("main")
+						go(_back_to())
 					_:
-						go("main")
+						go(_back_to())
 
 
 # ---------------------------------------------------------------- 3D
@@ -932,14 +1091,21 @@ func _rid(id: String, fallback: int) -> String:
 	return String(roster[clampi(fallback, 0, roster.size() - 1)]["id"])
 
 
+const FLAT_SCREENS := ["title", "main", "cards_adv", "cards_train", "options", "profile", "daily", "echoes", "tournament"]
+
+
 func _layout3d(snap: bool) -> void:
 	for k in shows:
 		shows[k].visible = false
+	if arena != null:
+		arena.visible = not (screen in FLAT_SCREENS)
 	var tgt_pos := Vector3(0, 1.5, 7.5)
 	var tgt_look := Vector3(0, 1.4, 0)
 	var fov := 32.0
 	match screen:
-		"main", "modes":
+		"title", "main", "cards_adv", "cards_train", "options", "profile", "daily", "echoes", "tournament":
+			pass   # fundo 2D procedural (MenuBackdrop): sem personagens nem cenário 3D
+		"modes":
 			var ida := _rid("trinity", 0)
 			var idb := _rid("hethepheres", roster.size() - 1)
 			var sel: int = idx.get("main", 0)
@@ -958,19 +1124,6 @@ func _layout3d(snap: bool) -> void:
 				tgt_pos = Vector3(sin(a) * 0.8, 1.35, 6.0)
 				tgt_look = Vector3(0, 1.25, 0)
 				fov = 30.0
-		"daily", "profile":
-			tgt_pos = Vector3(0, 1.45, 9.5)
-			fov = 34.0
-		"echoes", "tournament":
-			tgt_pos = Vector3(0, 1.45, 9.5)
-			fov = 34.0
-		"options":
-			_show(_rid("trinity", 0), 0, Vector3(-1.5, 0, 0), 1, "idle")
-			_show(_rid("hethepheres", roster.size() - 1), 1, Vector3(1.5, 0, 0), -1, "idle")
-			var a2 := tt * 0.12
-			tgt_pos = Vector3(sin(a2) * 1.0, 1.5, 8.4)
-			tgt_look = Vector3(0, 1.3, 0)
-			fov = 34.0
 		"select":
 			var a0: int = pick[0] if pick[0] >= 0 else (cur if phase == 0 else 0)
 			var a1: int = pick[1] if pick[1] >= 0 else (cur if phase == 1 else -1)
@@ -1046,20 +1199,53 @@ func _hints(items: Array) -> void:
 
 func _back_button(k: float) -> void:
 	var a := clampf(k, 0.0, 1.0)
-	var r := Rect2(24, 22, 150, 38)
+	var r := Rect2(40, 666, 150, 38)
 	rects.append({"r": r, "act": "back"})
 	var hot := _fa("back_hot", 1.0 if r.has_point(ui.get_local_mouse_position() - UiFit.offset(ui.get_viewport_rect().size)) else 0.0, get_process_delta_time(), 8.0)
-	_text("◄", Vector2(28, 50), 22, Color(MenuKit.GOLD, a), 24, HORIZONTAL_ALIGNMENT_LEFT, Fonts.label(true))
-	_text("VOLTAR", Vector2(56, 50), 20, Color(1, 0.95, 0.8, (0.55 + 0.4 * hot) * a), 120, HORIZONTAL_ALIGNMENT_LEFT, Fonts.label(true))
+	_text("◄", Vector2(44, 694), 22, Color(MenuKit.GOLD, a), 24, HORIZONTAL_ALIGNMENT_LEFT, Fonts.label(true))
+	_text("VOLTAR", Vector2(72, 694), 20, Color(1, 0.95, 0.8, (0.55 + 0.4 * hot) * a), 120, HORIZONTAL_ALIGNMENT_LEFT, Fonts.label(true))
+
+
+func _draw_welcome() -> void:
+	ui.draw_rect(MenuKit.FULLR, Color(0.01, 0.0, 0.03, 0.78))
+	var r := Rect2(300, 190, 680, 340)
+	MenuKit.panel(ui, r, true, 0.98)
+	MenuKit.spaced(ui, "BEM-VINDO A VERDEN", Vector2(340, 248), 17, MenuKit.GOLD, 3.0, Fonts.label(true))
+	ui.draw_string(Fonts.title(800), Vector2(338, 312), "Primeira vez por aqui?", HORIZONTAL_ALIGNMENT_LEFT, 600, 44, Color(1, 0.96, 0.85))
+	ui.draw_string(Fonts.label(), Vector2(340, 352), "O tutorial leva poucos minutos e ensina movimento, bloqueio,", HORIZONTAL_ALIGNMENT_LEFT, 600, 20, Color(0.82, 0.8, 0.88))
+	ui.draw_string(Fonts.label(), Vector2(340, 378), "esquiva e ultimate com um boneco de treino.", HORIZONTAL_ALIGNMENT_LEFT, 600, 20, Color(0.82, 0.8, 0.88))
+	var labels := ["FAZER O TUTORIAL", "IR AO MENU"]
+	for i in 2:
+		var br := Rect2(340 + i * 300, 430, 280, 54)
+		if i == welcome_sel:
+			MenuKit.plate(ui, br, 1.0)
+		else:
+			ui.draw_rect(br, Color(0.06, 0.05, 0.1, 0.8))
+			ui.draw_rect(br, Color(MenuKit.GOLD, 0.3), false, 1.0)
+		ui.draw_string(Fonts.title(700), Vector2(br.position.x, br.position.y + 35), labels[i], HORIZONTAL_ALIGNMENT_CENTER, br.size.x, 20, Color(1, 0.95, 0.8) if i == welcome_sel else Color(0.72, 0.7, 0.78))
+		rects.append({"r": br, "act": "welcome_tut" if i == 0 else "welcome_skip"})
 
 
 func _draw_ui() -> void:
 	rects.clear()
+	if welcome:
+		_draw_ui_inner()
+		rects.clear()
+		_draw_welcome()
+		return
+	_draw_ui_inner()
+
+
+func _draw_ui_inner() -> void:
 	if ui.is_inside_tree():
 		ui.draw_set_transform(UiFit.offset(ui.get_viewport_rect().size), 0.0, Vector2.ONE)
 	match screen:
+		"title":
+			_draw_title()
 		"main":
 			_draw_main()
+		"cards_adv", "cards_train":
+			_draw_cards()
 		"modes":
 			_draw_modes()
 		"echoes":
@@ -1080,7 +1266,7 @@ func _draw_ui() -> void:
 			_draw_gallery()
 		"options":
 			_draw_options()
-	MenuKit.embers(ui, tt, Rect2(-200, 0, 1680, 720), 34 if screen in ["main", "modes", "options"] else 18, 1.0)
+	MenuKit.embers(ui, tt, Rect2(-200, 0, 1680, 720), 34 if screen in ["title", "main", "modes", "options", "cards_adv", "cards_train"] else 18, 1.0)
 	_draw_status_bar()
 	MenuKit.sweep(ui, trans, tt)
 
@@ -1096,34 +1282,132 @@ func _draw_status_bar() -> void:
 
 
 # ---------------------------------------------------------------- 2D: menu principal
+func _draw_title() -> void:
+	var dt := get_process_delta_time()
+	MenuBackdrop.draw(ui, tt, Color(0.85, 0.25, 0.32), "", 0.0, Vector2(640, 215), 1.15, 0.85)
+	for gi in 20:   # sombra de baixo para cima: o logo e o convite ficam legíveis sobre a cena
+		var gy := 720.0 - gi * 20.0
+		ui.draw_rect(Rect2(-4000, gy, 9280, 20), Color(0.02, 0.01, 0.05, 0.52 * pow(1.0 - float(gi) / 20.0, 1.6)))
+	MenuKit.vignette(ui, 0.8)
+	var lt: Texture2D = MenuKit.tex("res://Assets/UI/logo_verden.png")
+	var la := MenuKit.ease_out(scr_t * 0.8)
+	if lt != null:
+		var w := 720.0 * (0.94 + 0.06 * la)
+		var h := w * float(lt.get_height()) / float(lt.get_width())
+		var r := Rect2(640.0 - w * 0.5, 190.0 - h * 0.5 - (1.0 - la) * 16.0, w, h)
+		var br := 0.93 + 0.07 * sin(tt * 1.3)
+		ui.draw_texture_rect(lt, r, false, Color(br, br, br, la))
+		var sw := fmod(tt * 0.3, 2.4) - 0.7
+		if sw > 0.0 and sw < 1.0:
+			ui.draw_rect(Rect2(r.position.x + r.size.x * sw - 22.0, r.position.y + r.size.y * 0.3, 44.0, r.size.y * 0.35), Color(MenuKit.GOLD_HI, 0.05 * la * sin(sw * PI)))
+	else:
+		MenuKit.logo(ui, Vector2(300, 220), 150, tt, la)
+	var pa := clampf(scr_t - 1.0, 0.0, 1.0)
+	var pulse := 0.55 + 0.45 * sin(tt * 3.2)
+	MenuKit.divider(ui, 640, 536, 260.0 * pa, pa)
+	MenuKit.spaced(ui, "PRESSIONE QUALQUER TECLA", Vector2(0, 584), 22, Color(MenuKit.GOLD_HI, pa * pulse), 4.0, Fonts.label(true), 1280.0)
+	MenuKit.divider(ui, 640, 604, 260.0 * pa, pa)
+	_text(VERSION_TAG, Vector2(0, 700), 14, Color(0.8, 0.78, 0.86, 0.6 * pa), 1280, HORIZONTAL_ALIGNMENT_CENTER, Fonts.label())
+	rects.append({"r": Rect2(-4000, -4000, 9280, 8720), "act": "title"})
+
+
+# ---------------------------------------------------------------- 2D: menu principal (hub)
 func _draw_main() -> void:
 	var dt := get_process_delta_time()
-	# faixa escura à esquerda para legibilidade do menu
-	for gi in 26:
-		ui.draw_rect(Rect2(-4000 + 0.0, -4000, 4000 + 40 + gi * 18.0, 8720), Color(0.02, 0.01, 0.05, 0.50 * (1.0 - float(gi) / 26.0) * (1.0 - float(gi) / 26.0)))
-	MenuKit.vignette(ui, 0.6)
-	var la := MenuKit.ease_out(scr_t * 1.2)
-	MenuKit.logo(ui, Vector2(60 - (1.0 - la) * 60.0, 156), 98, tt, la)
-	var y0 := 242.0
 	var sel: int = idx.get("main", 0)
-	for i in MAIN.size():
-		var k := MenuKit.stagger(scr_t - 0.35, i, 0.07, 0.5)
-		var r := Rect2(54 - (1.0 - k) * 90.0, y0 + i * 31.0 - 29.0, 390, 29)
-		rects.append({"r": Rect2(54, y0 + i * 31.0 - 29.0, 390, 29), "act": "main:%d" % i})
-		var f := _fa("m%d" % i, 1.0 if i == sel else 0.0, dt, 9.0)
-		MenuKit.plate(ui, r, f, MenuKit.GOLD)
-		var col := Color(1, 0.95, 0.8).lerp(Color(0.74, 0.70, 0.74), 1.0 - f)
-		col.a = k
-		_text(String(MAIN[i][0]), Vector2(r.position.x + 24 + f * 10.0, r.position.y + 23), 21 + int(f * 2.0), col, 360, HORIZONTAL_ALIGNMENT_LEFT, Fonts.title(700))
-		if f > 0.05:
-			var cx := r.position.x + 16.0
-			ui.draw_colored_polygon(PackedVector2Array([Vector2(cx - 5, r.position.y + 22), Vector2(cx, r.position.y + 17), Vector2(cx + 5, r.position.y + 22), Vector2(cx, r.position.y + 27)]), Color(MenuKit.GOLD_HI, f))
-	# descrição contextual
-	var da := clampf(desc_t * 4.0, 0.0, 1.0) * clampf(scr_t * 2.0 - 0.8, 0.0, 1.0)
-	var dpos := Vector2(54, 668)
-	ui.draw_rect(Rect2(54, 644, 3, 36), Color(MenuKit.GOLD, da))
-	_text(String(MAIN[sel][2]), dpos + Vector2(14 + (1.0 - MenuKit.ease_out(desc_t * 4.0)) * 14.0, -10), 19, Color(0.9, 0.88, 0.95, 0.95 * da), 780, HORIZONTAL_ALIGNMENT_LEFT, Fonts.label())
-	_hints([["↑↓", "navegar", "D-pad"], ["Enter", "confirmar", "A"], ["Esc", "voltar", "B"]])
+	var cat: Dictionary = HUB[sel]
+	var acc := MenuKit.accent(String(cat["hero"]))
+	MenuBackdrop.draw(ui, tt, acc, String(cat["icon"]) if String(cat["icon"]) != "door" else "", maxf(0.0, 1.0 - hero_t * 1.6), Vector2(930, 300), 0.9)
+	for gi in 28:   # sombra à esquerda (texto) e embaixo (faixa de categorias)
+		ui.draw_rect(Rect2(-4000, -4000, 4000 + 30 + gi * 20.0, 8720), Color(0.02, 0.01, 0.05, 0.62 * pow(1.0 - float(gi) / 28.0, 2.0)))
+	for gi in 12:
+		ui.draw_rect(Rect2(-4000, 560.0 + gi * 13.0, 9280, 13), Color(0.02, 0.01, 0.05, 0.12 + 0.05 * gi))
+	MenuKit.vignette(ui, 0.55)
+	var la := MenuKit.ease_out(scr_t * 1.4)
+	# marca pequena no canto
+	var lt: Texture2D = MenuKit.tex("res://Assets/UI/logo_verden.png")
+	if lt != null:
+		var lw := 210.0
+		ui.draw_texture_rect(lt, Rect2(48, 26 - (1.0 - la) * 14.0, lw, lw * float(lt.get_height()) / float(lt.get_width())), false, Color(1, 1, 1, la))
+	# bloco de texto da categoria (reanima ao trocar)
+	var ck := MenuKit.ease_out(clampf(hero_t * 2.6, 0.0, 1.0))
+	var tx := 64.0 - (1.0 - ck) * 36.0
+	MenuKit.spaced(ui, "%02d / %02d  ·  %s" % [sel + 1, HUB.size(), String(cat["tag"]).to_upper()], Vector2(tx, 170), 17, Color(acc, 0.95 * ck), 2.5, Fonts.label(true))
+	_text_fit(String(cat["name"]), Vector2(tx - 2, 252), 84, Color(1, 0.95, 0.8, ck), 560, HORIZONTAL_ALIGNMENT_LEFT, Fonts.title(900), 44)
+	ui.draw_rect(Rect2(tx, 272, 300.0 * ck, 3), Color(acc, ck))
+	ui.draw_rect(Rect2(tx + 300.0 * ck, 272, 10, 3), Color(1, 1, 1, ck * 0.8))
+	MenuKit.para(ui, String(cat["txt"]), Vector2(tx, 316), 470, 20, Color(0.92, 0.9, 0.96, 0.95 * ck), 26.0, Fonts.label(), 4)
+	var items: Array = cat["items"]
+	for i in items.size():
+		var ik := MenuKit.stagger(hero_t - 0.15, i, 0.06, 0.35)
+		var iy := 412.0 + i * 30.0
+		var dx := tx + 4.0 - (1.0 - ik) * 20.0
+		ui.draw_colored_polygon(PackedVector2Array([Vector2(dx, iy - 6), Vector2(dx + 6, iy - 12), Vector2(dx + 12, iy - 6), Vector2(dx + 6, iy)]), Color(acc, 0.9 * ik))
+		_text(String(items[i]), Vector2(dx + 24, iy), 21, Color(0.96, 0.94, 0.9, ik), 440, HORIZONTAL_ALIGNMENT_LEFT, Fonts.label(true))
+	# faixa de categorias
+	var n := HUB.size()
+	for i in n:
+		var quit_tab := i == n - 1
+		var tw := 108.0 if quit_tab else 166.0
+		var tx0 := 64.0 + i * 174.0
+		var k := MenuKit.stagger(scr_t - 0.2, i, 0.06, 0.5)
+		var f := _fa("t%d" % i, 1.0 if i == sel else 0.0, dt, 9.0)
+		var ty := 612.0 + (1.0 - k) * 40.0 - f * 8.0
+		var r := Rect2(tx0, ty, tw, 58.0)
+		rects.append({"r": Rect2(tx0, 604.0, tw, 66.0), "act": "main:%d" % i})
+		var ac := MenuKit.accent(String(HUB[i]["hero"]))
+		ui.draw_rect(Rect2(r.position + Vector2(3, 5), r.size), Color(0, 0, 0, 0.35 * k))
+		ui.draw_rect(r, Color(0.05, 0.03, 0.09, (0.82 + 0.1 * f) * k))
+		ui.draw_rect(Rect2(r.position, Vector2(r.size.x, r.size.y)), Color(ac, 0.22 * f * k))
+		ui.draw_rect(Rect2(r.position.x, r.position.y, r.size.x, 3.0 + f * 2.0), Color(ac if i == sel else MenuKit.GOLD, (0.95 if i == sel else 0.35) * k))
+		ui.draw_rect(r, Color(MenuKit.GOLD, (0.25 + 0.6 * f) * k), false, 1.0)
+		var icol := Color(1, 0.92, 0.7).lerp(Color(0.7, 0.66, 0.74), 1.0 - f)
+		icol.a = k
+		MenuIcons.draw(ui, String(HUB[i]["icon"]), Vector2(r.position.x + 25, r.position.y + 30), 24.0 + f * 3.0, icol, 2.0)
+		var lcol := Color(1, 0.95, 0.8).lerp(Color(0.74, 0.7, 0.78), 1.0 - f)
+		lcol.a = k
+		_text_fit(String(HUB[i]["name"]), Vector2(r.position.x + 48, r.position.y + 37), 19, lcol, tw - 54, HORIZONTAL_ALIGNMENT_LEFT, Fonts.title(800), 12)
+	# chip do perfil
+	if prof != null:
+		var lp: Array = prof.level_progress()
+		var pk := clampf(scr_t * 2.0 - 0.5, 0.0, 1.0)
+		var cr := Rect2(1018, 74, 214, 40)
+		ui.draw_rect(cr, Color(0.03, 0.02, 0.07, 0.75 * pk))
+		ui.draw_rect(cr, Color(MenuKit.GOLD, 0.45 * pk), false, 1.0)
+		_text("NÍVEL %d  ·  %s" % [prof.level(), String(prof.title()).to_upper()], Vector2(cr.position.x + 10, cr.position.y + 19), 15, Color(1, 0.95, 0.8, pk), cr.size.x - 16, HORIZONTAL_ALIGNMENT_LEFT, Fonts.label(true))
+		ui.draw_rect(Rect2(cr.position.x + 10, cr.position.y + 27, cr.size.x - 20, 5), Color(0.2, 0.16, 0.26, pk))
+		ui.draw_rect(Rect2(cr.position.x + 10, cr.position.y + 27, (cr.size.x - 20) * float(lp[0]) / maxf(1.0, float(lp[1])), 5), Color(MenuKit.GOLD, pk))
+	_hints([["◄ ►", "categoria", "D-pad"], ["Enter", "entrar", "A"], ["Esc", "voltar", "B"]])
+
+
+# ---------------------------------------------------------------- 2D: sub-telas de cartões (Aventuras / Treino)
+func _draw_cards() -> void:
+	var dt := get_process_delta_time()
+	var set: Dictionary = CARDS[screen.substr(6)]
+	var cards: Array = set["cards"]
+	var cur_hero := String(cards[cards_cur]["hero"])
+	MenuBackdrop.draw(ui, tt, MenuKit.accent(cur_hero), "tower" if screen == "cards_adv" else "dummy", maxf(0.0, 1.0 - hero_t * 1.6), Vector2(640, 330), 0.95, 0.6)
+	MenuKit.vignette(ui, 0.6)
+	MenuKit.header(ui, String(set["title"]), String(set["sub"]), MenuKit.ease_out(scr_t * 2.0))
+	_back_button(scr_t * 2.0)
+	var n := cards.size()
+	var cw := 268.0 if n == 4 else 330.0
+	var gap := 22.0 if n == 4 else 30.0
+	var x0 := (1280.0 - (n * cw + (n - 1) * gap)) * 0.5
+	for i in n:
+		var c: Dictionary = cards[i]
+		var k := MenuKit.stagger(scr_t - 0.1, i, 0.09, 0.5)
+		var f := _fa("cd%d" % i, 1.0 if i == cards_cur else 0.0, dt, 8.0)
+		var r := Rect2(x0 + i * (cw + gap) - f * 6.0, 150.0 + (1.0 - k) * 60.0 - f * 12.0, cw + f * 12.0, 430.0 + f * 12.0)
+		rects.append({"r": Rect2(x0 + i * (cw + gap), 150.0, cw, 430.0), "act": "card:%d" % i})
+		var ac := MenuKit.accent(String(c["hero"]))
+		var ay := MenuKit.art_card(ui, r, portraits.get(String(c["hero"])), ac, k * (0.7 + 0.3 * f), 230.0)
+		_text_fit(String(c["name"]), Vector2(r.position.x + 20, ay + 40), 27, Color(1, 0.95, 0.8, k), r.size.x - 36, HORIZONTAL_ALIGNMENT_LEFT, Fonts.title(800), 17)
+		_text(String(c["tag"]).to_upper(), Vector2(r.position.x + 22, ay + 64), 15, Color(ac, k), r.size.x - 36, HORIZONTAL_ALIGNMENT_LEFT, Fonts.label(true))
+		MenuKit.para(ui, String(c["txt"]), Vector2(r.position.x + 22, ay + 94), r.size.x - 44, 17, Color(0.88, 0.86, 0.92, k), 21.0, Fonts.label(), 5)
+		if i == cards_cur:
+			_text("ENTER ►", Vector2(r.position.x, r.end.y - 20), 17, Color(MenuKit.GOLD_HI, k * (0.6 + 0.4 * sin(tt * 5.0))), r.size.x - 22, HORIZONTAL_ALIGNMENT_RIGHT, Fonts.label(true))
+	_hints([["◄ ►", "escolher", "D-pad"], ["Enter", "entrar", "A"], ["Esc", "voltar", "B"]])
 
 
 # ---------------------------------------------------------------- 2D: modos (JOGAR)
@@ -1230,7 +1514,7 @@ func _draw_select() -> void:
 	MenuKit.top_shade(ui, 170.0, 0.75)
 	MenuKit.vignette(ui, 0.55)
 	var hk := MenuKit.ease_out(scr_t * 2.2)
-	var who := ["JOGADOR 1" if (mode not in ["tower", "tutorial", "tournament"] or (mode == "tournament" and tour_players == 2)) else "SEU LUTADOR", "JOGADOR 2" if (mode == "versus" or (mode == "tournament" and tour_players == 2)) else ("OPONENTE (CPU)" if mode in ["cpu", "watch"] else "BONECO DE TREINO")]
+	var who := ["JOGADOR 1" if (mode not in ["tower", "survival", "tutorial", "tournament"] or (mode == "tournament" and tour_players == 2)) else "SEU LUTADOR", "JOGADOR 2" if (mode == "versus" or (mode == "tournament" and tour_players == 2)) else ("OPONENTE (CPU)" if mode in ["cpu", "watch"] else "BONECO DE TREINO")]
 	if mode == "watch":
 		who[0] = "CPU 1"
 	MenuKit.header(ui, "ESCOLHA O LUTADOR", String(MODE_NAMES.get(mode, "")) + "  ·  " + String(who[phase]), hk)
@@ -1317,6 +1601,10 @@ func _draw_arena() -> void:
 		_panel(Rect2(80, 126 - (1.0 - pk) * 40.0, 540, 190), false, 0.9 * pk)
 		var parts: PackedStringArray = String(a["name"]).split(" — ")
 		_text(parts[0].to_upper(), Vector2(104, 170), 28, Color(1, 0.95, 0.8, pk), 500, HORIZONTAL_ALIGNMENT_LEFT, Fonts.title(800))
+		var vopt: Array = Stage3D.variant_options(String(a["id"]))
+		if vopt.size() > 1:   # chip da variante (hora do dia/clima)
+			var vl := String(vopt[clampi(int(arena_var.get(String(a["id"]), 0)), 0, vopt.size() - 1)]["label"])
+			_text("◐ %s   [ALT] alternar" % vl, Vector2(104, 292), 13, Color(MenuKit.GOLD, pk), 480, HORIZONTAL_ALIGNMENT_LEFT, Fonts.label(true))
 		var dy := 204.0
 		if parts.size() > 1:
 			_text(parts[1].to_upper(), Vector2(104, 196), 14, Color(MenuKit.GOLD, pk), 500, HORIZONTAL_ALIGNMENT_LEFT, Fonts.label(true))
@@ -1353,7 +1641,7 @@ func _draw_arena() -> void:
 				MenuKit._diamond(ui, Vector2(692, ty - 6), 4.0, Color(MenuKit.GOLD, pk))
 				_text(tools[ti], Vector2(708, ty), 17, Color(0.92, 0.9, 0.96, pk), 470, HORIZONTAL_ALIGNMENT_LEFT, Fonts.label(true))
 			_text("Esc na ferramenta fecha o painel · reiniciar: ferramenta 'Resetar'", Vector2(684, 400), 14, Color(0.7, 0.66, 0.8, pk), 500, HORIZONTAL_ALIGNMENT_LEFT, Fonts.label())
-	_hints([["◄ ►", "arena", "D-pad"], ["↑↓", "opções", "D-pad"], ["Enter", "avançar", "A"], ["Esc", "voltar", "B"]])
+	_hints([["◄ ►", "arena", "D-pad"], ["↑↓", "opções", "D-pad"], ["Alt", "hora/clima", "Y"], ["Enter", "avançar", "A"], ["Esc", "voltar", "B"]])
 
 
 # ---------------------------------------------------------------- 2D: tela VERSUS
@@ -1431,9 +1719,9 @@ func _draw_gallery() -> void:
 	_back_button(hk)
 	# abas
 	var tw := 190.0
-	var tx0 := 640.0 - (GAL_TABS.size() * (tw + 8.0) - 8.0) * 0.5
+	var tx0 := 1226.0 - (GAL_TABS.size() * (tw + 8.0) - 8.0)
 	for i in GAL_TABS.size():
-		var r := Rect2(tx0 + i * (tw + 8.0), 116, tw, 34)
+		var r := Rect2(tx0 + i * (tw + 8.0), 82, tw, 34)
 		rects.append({"r": r, "act": "galtab:%d" % i})
 		var on := gal_tab == i
 		var f := _fa("gt%d" % i, 1.0 if on else 0.0, get_process_delta_time(), 9.0)
@@ -1514,8 +1802,13 @@ func _draw_gallery() -> void:
 
 
 # ---------------------------------------------------------------- 2D: opções
+func _flat_bg(hero: String, icon := "") -> void:
+	MenuBackdrop.draw(ui, tt, MenuKit.accent(hero), icon, 0.0, Vector2(1000, 330), 0.9, 0.6)
+	ui.draw_rect(MenuKit.FULLR, Color(0.02, 0.01, 0.05, 0.55))
+
+
 func _draw_options() -> void:
-	ui.draw_rect(MenuKit.FULLR, Color(0.02, 0.01, 0.05, 0.62))
+	_flat_bg("razor", "gear")
 	MenuKit.vignette(ui, 0.55)
 	var hk := MenuKit.ease_out(scr_t * 2.2)
 	MenuKit.header(ui, "OPÇÕES", "As alterações são salvas automaticamente", hk)
@@ -1598,8 +1891,8 @@ func _draw_controls_panel(cp: Rect2, pk: float) -> void:
 
 # ---------------------------------------------------------------- 2D: Ecos de Verden
 func _draw_echoes() -> void:
+	_flat_bg("hethepheres", "frame")
 	MenuKit.vignette(ui, 0.6)
-	ui.draw_rect(MenuKit.FULLR, Color(0.03, 0.01, 0.04, 0.5))
 	var k := MenuKit.ease_out(scr_t * 2.0)
 	MenuKit.header(ui, "ECOS DE VERDEN", "BATALHAS QUE ACONTECERAM NOS LIVROS", k)
 	_back_button(scr_t * 2.0)
@@ -1653,8 +1946,8 @@ func _draw_echoes() -> void:
 
 # ---------------------------------------------------------------- Torneio dos Reinos
 func _draw_tournament() -> void:
+	_flat_bg("caesar", "crown")
 	MenuKit.vignette(ui, 0.6)
-	ui.draw_rect(MenuKit.FULLR, Color(0.03, 0.01, 0.04, 0.5))
 	var k := MenuKit.ease_out(scr_t * 2.0)
 	MenuKit.header(ui, "TORNEIO DOS REINOS", "CHAVE DE ELIMINAÇÃO · CPU x CPU SIMULADO DE VERDADE", k)
 	_back_button(scr_t * 2.0)
@@ -1717,8 +2010,8 @@ func _daily_today() -> Dictionary:
 
 
 func _draw_daily() -> void:
+	_flat_bg("penelope", "star")
 	MenuKit.vignette(ui, 0.6)
-	ui.draw_rect(MenuKit.FULLR, Color(0.03, 0.01, 0.04, 0.5))
 	var k := MenuKit.ease_out(scr_t * 2.0)
 	var ch := daily_ch if not daily_ch.is_empty() else _daily_today()
 	MenuKit.header(ui, "DESAFIO DIÁRIO", String(ch["date"]).replace("-", " · "), k)
@@ -1771,8 +2064,8 @@ func _draw_daily() -> void:
 
 # ---------------------------------------------------------------- Perfil
 func _draw_profile() -> void:
+	_flat_bg("lena", "crown")
 	MenuKit.vignette(ui, 0.6)
-	ui.draw_rect(MenuKit.FULLR, Color(0.03, 0.01, 0.04, 0.5))
 	var k := MenuKit.ease_out(scr_t * 2.0)
 	MenuKit.header(ui, "PERFIL", "NÍVEL, ESTATÍSTICAS E CONQUISTAS", k)
 	_back_button(scr_t * 2.0)

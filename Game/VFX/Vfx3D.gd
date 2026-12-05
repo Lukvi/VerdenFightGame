@@ -131,6 +131,26 @@ func burst(pos: Vector3, col: Color, count: int, speed: float, life: int, size :
 			(nd.material_override as StandardMaterial3D).albedo_color.a = col.a * (1.0 - k))
 
 
+## Faíscas em leque na direção do golpe (dir = +1/-1 no eixo x), com gravidade: substitui o anel plano nos acertos.
+func dir_sparks(pos: Vector3, col: Color, dir: int, count: int, speed: float, life: int, size := 0.06, gravity := 0.004) -> void:
+	for i in count:
+		var n := MeshInstance3D.new()
+		var b := BoxMesh.new()
+		b.size = Vector3(size * 4.0, size * 0.35, size * 0.35)
+		n.mesh = b
+		n.material_override = mat(col)
+		n.position = pos
+		var ang := randf_range(-0.7, 0.7)
+		var v := Vector3(cos(ang) * dir, sin(ang) + 0.15, (randf() - 0.5) * 0.4) * speed * randf_range(0.45, 1.0)
+		var p0 := pos
+		_add(n, life, func(nd, k):
+			var tt: float = k * float(life)
+			nd.position = p0 + v * tt - Vector3(0, gravity * tt * tt * 0.5, 0)
+			nd.rotation.z = atan2(v.y - gravity * tt, v.x)
+			nd.scale = Vector3(1.0 - k * 0.6, 1.0, 1.0)
+			(nd.material_override as StandardMaterial3D).albedo_color.a = col.a * (1.0 - k * k))
+
+
 func puff(pos: Vector3, col: Color, r0: float, r1: float, life: int, rise := 0.01, drift := Vector3.ZERO) -> void:
 	var n := MeshInstance3D.new()
 	var s := SphereMesh.new()
@@ -199,6 +219,9 @@ func decal(pos: Vector3, col: Color, r: float, life: int) -> void:
 func impact(pos: Vector3, kind: String, dir: int, strong: bool, who := "") -> void:
 	if NewCharFx.has(who):
 		NewCharFx.impact(self, pos, kind, dir, strong, who)
+		return
+	if kind in ["hit", "heavy"] and NewCharFx.has_identity(who) and not manifest().is_empty():
+		NewCharFx.identity_hit(self, pos, dir, strong, who)
 		return
 	var ext := not manifest().is_empty() and who != ""
 	var pal := "gold" if who == "trinity" else "orange"

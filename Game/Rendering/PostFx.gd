@@ -11,6 +11,29 @@ const SCREEN := preload("res://Game/Rendering/post_screen.gdshader")
 const NAMES := ["DESLIGADO", "MÉDIO", "ALTO"]
 
 static var instance: Node = null
+static var arena_hint := ""   ## id da arena em luta (a cena de luta define antes de montar a arena); "" = gradação padrão (menu, galeria)
+
+## Gradação de cor por arena [A]: tons derivados da ambientação descrita em Arenas.json (hora do dia, clima, luz). s = sombras, l = luzes,
+## sat/con = saturação/contraste, vig = vinheta, mix = força do tom dividido. Só apresentação.
+const GRADES := {
+	"cemetery": {"s": Color(0.90, 0.94, 1.10), "l": Color(1.0, 0.98, 0.95), "sat": 1.05, "mix": 0.65},
+	"jord": {"s": Color(0.95, 0.97, 1.06), "l": Color(1.07, 1.0, 0.90), "sat": 1.10},
+	"portao": {"s": Color(1.0, 0.90, 0.95), "l": Color(1.08, 0.95, 0.88), "sat": 1.06, "vig": 0.34},
+	"santuario": {"s": Color(0.92, 0.95, 1.06), "l": Color(1.02, 1.0, 0.98), "sat": 0.98},
+	"taverna": {"s": Color(0.98, 0.93, 0.92), "l": Color(1.10, 1.0, 0.86), "sat": 1.08, "vig": 0.36},
+	"masmorra": {"s": Color(0.88, 0.98, 1.0), "l": Color(1.04, 0.98, 0.9), "sat": 0.92, "vig": 0.42, "mix": 0.7},
+	"palacio": {"s": Color(1.0, 0.96, 0.9), "l": Color(1.08, 1.02, 0.9), "sat": 1.04, "vig": 0.22},
+	"quartel": {"s": Color(0.94, 0.95, 1.04), "l": Color(1.05, 1.0, 0.92), "sat": 1.0},
+	"palusfor": {"s": Color(0.88, 0.97, 1.12), "l": Color(0.96, 1.0, 1.07), "sat": 0.94, "con": 1.04},
+	"flerin": {"s": Color(1.0, 0.92, 0.96), "l": Color(1.12, 0.98, 0.82), "sat": 1.16, "vig": 0.3},
+	"camara_areia": {"s": Color(1.0, 0.92, 0.94), "l": Color(1.12, 0.98, 0.84), "sat": 1.12, "vig": 0.34},
+	"karamarraw": {"s": Color(0.98, 0.88, 1.08), "l": Color(1.10, 0.94, 0.90), "sat": 1.12, "vig": 0.36, "mix": 0.7},
+	"muros_horror": {"s": Color(0.86, 0.94, 1.06), "l": Color(0.98, 1.02, 0.98), "sat": 0.90, "con": 1.12, "vig": 0.42, "mix": 0.7},
+	"yettus": {"s": Color(1.0, 0.94, 0.9), "l": Color(1.12, 1.02, 0.86), "sat": 1.10, "con": 1.08, "vig": 0.26},
+	"gron": {"s": Color(0.88, 1.02, 0.96), "l": Color(1.0, 1.05, 0.90), "sat": 1.06, "vig": 0.40, "mix": 0.7},
+	"montainezz": {"s": Color(0.96, 0.97, 1.06), "l": Color(1.07, 1.01, 0.94), "sat": 1.12, "vig": 0.20},
+	"rodi": {"s": Color(0.94, 0.94, 1.06), "l": Color(1.09, 1.0, 0.88), "sat": 1.12, "vig": 0.32},
+}
 
 var level := 2
 var env: Environment
@@ -172,6 +195,14 @@ func _screen() -> void:
 	if level == 1:
 		mat.set_shader_parameter("grain", 0.0)
 		mat.set_shader_parameter("chroma", 0.0003)
+	if GRADES.has(arena_hint):
+		var g: Dictionary = GRADES[arena_hint]
+		mat.set_shader_parameter("shadow_tone", Vector3(g["s"].r, g["s"].g, g["s"].b))
+		mat.set_shader_parameter("light_tone", Vector3(g["l"].r, g["l"].g, g["l"].b))
+		mat.set_shader_parameter("saturation", float(g.get("sat", 1.08)))
+		mat.set_shader_parameter("contrast", float(g.get("con", 1.06)))
+		mat.set_shader_parameter("vignette", float(g.get("vig", 0.28)))
+		mat.set_shader_parameter("tone_mix", float(g.get("mix", 0.55)))
 	rect.material = mat
 	layer.add_child(rect)
 

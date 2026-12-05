@@ -86,3 +86,51 @@ static func spawn_fx(v, kind: String, p: Vector3, facing: int) -> void:
 		"light_beam", "light_vines":
 			v.glow_fx(p, "star_04", Color(1.0, 0.9, 0.5), 0.6, 8, 1.3)
 			v.spark_fx(p, Color(1.0, 0.93, 0.65), 4, 0.18, 10, facing)
+
+
+## ---- Identidade de golpe do elenco original restante (Caesar, Razor, Penélope) — antes usavam o visual genérico do Dan.
+## Cores = o acento do lutador (IntroCut.ACCENT); a FORMA do efeito vem do estilo descrito em Roster.json. [A] adaptação visual, sem canon novo.
+##   Caesar (rushdown de Lumina): corte dourado curto + rastro de luz. Razor (marionetista do nada): sombra violeta + estilhaços.
+##   Penélope (fio de prata): fios finos que se cruzam + brilho prateado-rosa.
+const ID_PAL := {
+	"caesar": {"main": Color(1.0, 0.78, 0.30), "glow": Color(1.0, 0.92, 0.6), "slash": "gold", "tint": Color(1.0, 0.9, 0.6)},
+	"razor": {"main": Color(0.62, 0.42, 1.0), "glow": Color(0.8, 0.65, 1.0), "slash": "blue", "tint": Color(1.0, 0.5, 1.0)},
+	"penelope": {"main": Color(1.0, 0.55, 0.80), "glow": Color(0.92, 0.9, 1.0), "slash": "blue", "tint": Color(1.0, 0.7, 0.9)},
+}
+
+
+static func has_identity(who: String) -> bool:
+	return ID_PAL.has(who)
+
+
+## Golpe comum/pesado com a assinatura do lutador. v = Vfx3D.
+static func identity_hit(v, pos: Vector3, dir: int, strong: bool, who: String) -> void:
+	var p: Dictionary = ID_PAL[who]
+	var main: Color = p["main"]
+	var glow: Color = p["glow"]
+	var tint: Color = p["tint"]
+	var rot := -20.0 if dir > 0 else 20.0
+	match who:
+		"caesar":
+			v.slash_fx(pos, "gold", 2 if not strong else 1, 0.6 if not strong else 1.0, dir, rot, 9, tint)
+			v.glow_fx(pos, "trace_01", main, 0.7 if not strong else 1.1, 8, 1.4)
+			v.spark_fx(pos, glow, 4 if not strong else 8, 0.2, 10, dir)
+			if strong:
+				v.flip_fx(pos, "lightstreaks", main, 1.2, 10, {"energy": 1.2, "alpha_mul": 0.9})
+				v.ring(pos, main, 0.12, 0.7, 10, true, 0.014)
+		"razor":
+			v.puff(pos, Color(0.18, 0.08, 0.3, 0.55), 0.15, 0.6 if not strong else 0.95, 20, 0.004, Vector3(dir * 0.01, 0, 0))
+			v.slash_fx(pos, "blue", 3 if not strong else 1, 0.7 if not strong else 1.1, dir, rot, 12, tint)
+			v.glow_fx(pos, "magic_02", main, 0.5 if not strong else 0.9, 10, 1.3)
+			v.shards(pos, Color(0.45, 0.25, 0.8), 4 if not strong else 9, 0.07, 18, 0.08, 0.004, Vector3(dir * 0.04, 0, 0), true)
+			if strong:
+				v.ring(pos, main, 0.10, 0.7, 14, true, 0.016)
+		"penelope":
+			v.slash_fx(pos, "blue", 5 if not strong else 4, 0.8 if not strong else 1.15, dir, rot, 11, tint)
+			v.slash_fx(pos, "blue", 5, 0.6 if not strong else 0.95, dir, -rot, 11, Color(0.92, 0.9, 1.0))   # segundo fio cruzando
+			v.glow_fx(pos, "star_04", glow, 0.45 if not strong else 0.8, 10, 1.3)
+			v.spark_fx(pos, glow, 3 if not strong else 7, 0.18, 12, dir)
+			if strong:
+				v.glow_fx(pos, "star_04", main, 1.1, 12, 1.4)
+				v.ring(pos, main, 0.10, 0.65, 12, true, 0.012)
+	v.dust_fx(Vector3(pos.x, 0.1, 0.3), Color(0.62, 0.58, 0.6, 0.5), 0.45 if not strong else 0.7, 2 if not strong else 3, 0.4, 24)

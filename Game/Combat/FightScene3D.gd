@@ -25,7 +25,8 @@ const FightOverlay = preload("res://Game/UI/FightOverlay.gd")
 const GameAudio = preload("res://Game/Core/GameAudio.gd")
 
 signal exit_requested(action: String)   ## "menu" | "select"
-const PAUSE_ITEMS := ["Continuar", "Reiniciar luta", "Lista de golpes (F5–F8)", "Voltar ao menu"]
+const PAUSE_ITEMS := ["Continuar", "Reiniciar luta", "Lista de golpes (F5–F8)", "Ajustes de áudio", "Voltar ao menu"]
+const PAUSE_AUDIO := [["Música", "music", -40.0], ["Efeitos", "sfx", -20.0], ["Vozes", "voice", -30.0]]   # rótulo, chave em verden.cfg, dB mínimo
 const TutorialRun = preload("res://Game/Modes/Tutorial.gd")
 const TutorialPanel = preload("res://Game/UI/TutorialPanel.gd")
 var tutorial_on := false   ## modo Tutorial (treino com lições)
@@ -39,6 +40,8 @@ var hit_fov := 0.0
 var hit_jit := [0.0, 0.0]   ## vibração da vítima durante o hitstop
 const RESULT_ITEMS := ["Revanche", "Selecionar personagens", "Menu principal"]
 var tournament := false  ## Torneio dos Reinos: sem revanche; o resultado segue a chave
+var survival := false   ## modo Sobrevivência: derrota encerra a corrida
+var carry_hp := -1.0    ## fração de vida do jogador 1 ao começar a luta (-1 = cheia)
 var tower := false   ## modo Torre: o resultado oferece continuar/tentar de novo em vez de revanche
 
 
@@ -46,9 +49,11 @@ const ProfileDB = preload("res://Game/Core/Profile.gd")
 const MatchStats = preload("res://Game/Combat/MatchStats.gd")
 const Mutators = preload("res://Game/Combat/Mutators.gd")
 const IntroSeq = preload("res://Game/Characters/IntroSeq.gd")
+const IntroCut = preload("res://Game/Combat/IntroCut.gd")
 const RoundTransition = preload("res://Game/Combat/RoundTransition.gd")
 const Voice = preload("res://Game/Core/Voice.gd")
 const DailyChallenge = preload("res://Game/Modes/DailyChallenge.gd")
+const FinTitle = preload("res://Game/UI/FinTitle.gd")
 const FinisherContext = preload("res://Game/Combat/FinisherContext.gd")
 const MusicDirector = preload("res://Game/Core/MusicDirector.gd")
 const DamageFx = preload("res://Game/Combat/DamageFx.gd")
@@ -100,6 +105,41 @@ func _slow_skip() -> bool:
 	return slow_left % 2 == 1
 
 
+## Valor (dB) de um ajuste de áudio, lido do arquivo de opções (mesmo do menu principal).
+func audio_setting(key: String) -> float:
+	var c := ConfigFile.new()
+	var d := {"music": -8.0, "sfx": 0.0, "voice": 0.0}
+	if c.load("user://verden.cfg") == OK:
+		return float(c.get_value("opt", key, d[key]))
+	return float(d[key])
+
+
+func _pause_audio_input() -> void:
+	if _nav("nav_up"):
+		pause_aidx = (pause_aidx + PAUSE_AUDIO.size() - 1) % PAUSE_AUDIO.size()
+		audio.sfx("ui_move")
+	if _nav("nav_down"):
+		pause_aidx = (pause_aidx + 1) % PAUSE_AUDIO.size()
+		audio.sfx("ui_move")
+	var dir := (1 if _nav("nav_right") else 0) - (1 if _nav("nav_left") else 0)
+	if dir != 0:
+		var row: Array = PAUSE_AUDIO[pause_aidx]
+		var lo: float = row[2]
+		var v: float = clampf(audio_setting(String(row[1])) + float(dir) * (-lo) * 0.1, lo, 0.0)
+		var c := ConfigFile.new()
+		c.load("user://verden.cfg")
+		c.set_value("opt", String(row[1]), v)
+		c.save("user://verden.cfg")
+		match String(row[1]):
+			"music": audio.set_music_volume(v)
+			"sfx": audio.vol_sfx = v
+			"voice": audio.vol_voice = v
+		audio.sfx("ui_move")
+	if _nav("pause") or _nav("nav_back") or _nav("nav_ok"):
+		pause_sub = false
+		audio.sfx("ui_back")
+
+
 func result_items() -> Array:
 	if echo != null:
 		return ["Jogar novamente", "Voltar ao menu"]
@@ -107,6 +147,8 @@ func result_items() -> Array:
 		return ["Tentar de novo", "Voltar ao menu"]
 	if tournament:
 		return ["Continuar", "Sair do torneio"]
+	if survival:
+		return ["Continuar" if int(result.get("winner", 1)) == 0 else "Ver resultado", "Desistir"]
 	if tower:
 		return ["Continuar" if int(result.get("winner", 1)) == 0 else "Tentar novamente", "Sair da torre"]
 	return RESULT_ITEMS
@@ -159,9 +201,17 @@ var cpu_level := 1
 var help
 var mode := "versus"            ## versus | training
 var arena_id := "cemetery"
+var arena_variant := ""   # hora do dia/clima escolhido na seleção de arena ("" = padrão)
 var cpu_cfg := [-1, -1]         ## nível da IA por jogador (-1 = humano); definido pelo menu antes de entrar na árvore
 var show_intro := false   ## o App liga (intro longa com cartões)
 var intro_len := 120
+var cut_shots: Array = []   ## planos da cutscene de intro deste confronto (IntroCut); [] = cartões normais
+var cut_key: OmniLight3D
+var cut_rim: OmniLight3D
+var cut_fog: CPUParticles3D
+var cut_fx_who := ""
+var cut_fx: CPUParticles3D
+var cut_last := -1
 var intro_card := {}
 var match_seed := 0
 var rt = null                   ## transição física entre rounds (RoundTransition) ou null
@@ -178,6 +228,8 @@ const INTRO_CARD := 170    ## cada cartão de lutador
 const INTRO_FINAL := 70    ## guarda + ROUND/LUTE
 var pause_open := false
 var pause_idx := 0
+var pause_sub := false   ## painel de ajustes de áudio aberto dentro da pausa
+var pause_aidx := 0
 var result := {}
 var roster := {}
 var audio
@@ -186,12 +238,24 @@ var prev_move := ["", ""]
 var max_combo := [0, 0]
 var start_hp := [0, 0]
 var ko_played := false
+var cam_dive := 0.0          ## 0..1: plongée leve quando alguém está caído (suaviza entrando/saindo)
+const VICTORY_CLOSE := 140   ## quadros do close de vitória antes do painel de resultado (Enter pula)
+var ko_t := 0                ## quadros desde o KO (câmera lenta + aproximação no derrotado)
 var fin_ctx := {}         # contexto da finalização (FinisherContext)
 var fin_wait := 0         # janela de finalização (Brutality/Fatality) após o K.O. decisivo
 var fin_checked := false
 var fin_kind := ""
+var fin_ui                ## FinTitle
+var fin_title_t := 0     ## quadros restantes do título FATALITY/BRUTALITY (só apresentação)
+const FIN_TITLE := 150
+const FIN_START := 210      ## fin_wait (de 330) em que a finalização começa; 270..210 = close no vencedor
+const FIN_CLOSE_FROM := 270
 var res_cam := 0.0
 var age := 0
+var rec_mode := 0         ## treino: 0 parado, 1 gravando o boneco (P2 controla), 2 repetindo a gravação em loop
+var rec_buf: Array = []
+var rec_i := 0
+const REC_MAX := 900      ## 15 s
 var scripted = null   ## teste/captura: Callable(prefix:String)->Dictionary para substituir o teclado
 
 
@@ -215,9 +279,10 @@ func _ready() -> void:
 		var lj = JSON.parse_string(lf.get_as_text())
 		if typeof(lj) == TYPE_DICTIONARY:
 			intro_lines = lj.get("vs", {})
+	PostFx.arena_hint = arena_id
 	if Stage3D.has_theme(arena_id):
 		arena = Stage3D.new()
-		arena.setup(arena_id)
+		arena.setup(arena_id, arena_variant)
 	else:
 		arena = Cemetery3D.new()
 	add_child(arena)
@@ -267,6 +332,8 @@ func _ready() -> void:
 	add_child(cl)
 	hud = HudDraw.new()
 	cl.add_child(hud)
+	fin_ui = FinTitle.new()
+	cl.add_child(fin_ui)
 	help = HelpOverlay.new()
 	cl.add_child(help)
 	fx_ui = FightOverlay.new()
@@ -317,6 +384,8 @@ func _new_round() -> void:
 		Mutators.apply(sim, mutator_ids)
 		if round_no == 1:
 			call_deferred("_toast", "MODIFICADORES: " + " · ".join(Mutators.names(mutator_ids)), true)
+	if carry_hp >= 0.0 and round_no == 1 and wins[0] == 0 and wins[1] == 0:
+		sim.f[0].hp = maxi(1, int(round(float(sim.f[0].max_hp) * clampf(carry_hp, 0.0, 1.0))))
 	low_said = [false, false]
 	combo_said = [false, false]
 	taunt_t = [0, 0]
@@ -325,14 +394,19 @@ func _new_round() -> void:
 	help.sim = sim
 	hud.wins = wins
 	hud.combo = [{"n": 0, "t": 0}, {"n": 0, "t": 0}]
-	intro_len = (INTRO_ESTAB + INTRO_CARD * 2 + INTRO_FINAL) if (show_intro and round_no == 1 and wins[0] == 0 and wins[1] == 0) else INTRO_FRAMES
+	var long_intro: bool = show_intro and round_no == 1 and wins[0] == 0 and wins[1] == 0
+	cut_shots = IntroCut.shots(String(ids[0]), String(ids[1])) if long_intro else []
+	intro_len = (INTRO_ESTAB + (IntroCut.total(cut_shots) if not cut_shots.is_empty() else INTRO_CARD * 2) + INTRO_FINAL) if long_intro else INTRO_FRAMES
 	intro = intro_len
 	intro_card = {}
 	result = {}
 	ko_played = false
+	ko_t = 0
+	cam_dive = 0.0
 	fin_wait = 0
 	fin_checked = false
 	fin_kind = ""
+	fin_title_t = 0
 	prev_move = ["", ""]
 	if mode == "training":
 		intro = 30
@@ -368,7 +442,9 @@ func _ui_input() -> bool:
 	## Retorna true se a luta deve ficar congelada neste quadro.
 	if not result.is_empty():
 		result["t"] += 1
-		if result["t"] > 50:
+		if echo == null and int(result["t"]) < VICTORY_CLOSE and _nav("nav_ok"):
+			result["t"] = VICTORY_CLOSE   # pula o close de vitória
+		if result["t"] > result_gate():
 			if _nav("nav_up"):
 				result["idx"] = (result["idx"] + result_items().size() - 1) % result_items().size()
 				audio.sfx("ui_move")
@@ -391,6 +467,12 @@ func _ui_input() -> bool:
 						exit_requested.emit("tour_win" if int(result.get("winner", 1)) == 0 else "tour_loss")
 					else:
 						exit_requested.emit("menu")
+					return false
+				if survival:
+					if int(result["idx"]) == 0:
+						exit_requested.emit("surv_win" if int(result.get("winner", 1)) == 0 else "surv_loss")
+					else:
+						exit_requested.emit("surv_loss")
 					return false
 				if tower:
 					if int(result["idx"]) == 0:
@@ -415,6 +497,9 @@ func _ui_input() -> bool:
 		audio.sfx("ui_select")
 		return true
 	if pause_open:
+		if pause_sub:
+			_pause_audio_input()
+			return true
 		if _nav("nav_up"):
 			pause_idx = (pause_idx + PAUSE_ITEMS.size() - 1) % PAUSE_ITEMS.size()
 			audio.sfx("ui_move")
@@ -436,11 +521,15 @@ func _ui_input() -> bool:
 					pause_open = false
 					help.toggle("basic")
 				3:
+					pause_sub = true
+					pause_aidx = 0
+				4:
 					exit_requested.emit("menu")
 		return true
 	if _nav("pause"):
 		pause_open = true
 		pause_idx = 0
+		pause_sub = false
 		audio.sfx("ui_select")
 		return true
 	return false
@@ -467,6 +556,8 @@ func train_items() -> Array:
 		["Ultimate do Jogador 2  (◄ ►)", names[1]],
 		["Disparar ultimate do Jogador 1 agora", ""],
 		["Disparar ultimate do Jogador 2 agora", ""],
+		["Gravar ação do boneco (Jogador 2 controla)", ("GRAVANDO %d/%d" % [rec_buf.size(), REC_MAX]) if rec_mode == 1 else ("%d quadros" % rec_buf.size() if not rec_buf.is_empty() else "vazio")],
+		["Repetir gravação em loop", "REPETINDO" if rec_mode == 2 else ("parado" if not rec_buf.is_empty() else "grave primeiro")],
 		["Fechar", ""],
 	]
 
@@ -528,7 +619,25 @@ func _train_input() -> void:
 			sim.f[i].meter = 100.0
 			train_fire[i] = true
 			train_panel = false
-		10:
+		10:   # gravar: liga a gravação (boneco passa a obedecer ao teclado do P2); nova seleção encerra
+			if rec_mode == 1:
+				rec_mode = 0
+			else:
+				set_cpu(1, false)
+				cpu_cfg[1] = -1
+				rec_buf = []
+				rec_mode = 1
+				train_panel = false
+		11:
+			if rec_mode == 2:
+				rec_mode = 0
+			elif not rec_buf.is_empty():
+				set_cpu(1, false)
+				cpu_cfg[1] = -1
+				rec_mode = 2
+				rec_i = 0
+				train_panel = false
+		12:
 			train_panel = false
 
 
@@ -554,7 +663,51 @@ func apply_cpu_cfg() -> void:
 			set_cpu(pi, false)
 
 
+func _exit_tree() -> void:
+	PostFx.arena_hint = ""
+	if audio != null and is_instance_valid(audio):
+		audio.duck_db = 0.0
+
+
+var low_k := 0.0        ## 0..1: intensidade do aviso de vida baixa (borda vermelha pulsante), só apresentação
+var heart_t := 0
+
+
+## Vida baixa: batimento (2 pulsos) e borda vermelha. Só quando a luta está valendo.
+func _fx_low_hp() -> void:
+	var worst := 1.0
+	if sim.winner == -1 and sim.cine == null and intro <= 0 and not pause_open:
+		for i in 2:
+			worst = minf(worst, float(sim.f[i].hp) / float(sim.f[i].max_hp))
+	var target := clampf((0.22 - worst) / 0.22, 0.0, 1.0) if worst > 0.0 else 0.0
+	low_k = lerpf(low_k, target, 0.05)
+	if target <= 0.0:
+		heart_t = 0
+		return
+	heart_t += 1
+	var period := int(lerpf(78.0, 46.0, target))
+	var ph := heart_t % period
+	if ph == 0 or ph == 11:
+		audio.sfx("hit_heavy", -15.0 if ph == 0 else -19.0, 0.42)
+		PostFx.pulse(0.16 if ph == 0 else 0.09)
+
+
+## Apresentação dos reforços (especial reforçado e golpe de despertar): clarão e anel na cor do lutador.
+func _fx_boosts() -> void:
+	for i in 2:
+		var fl = sim.f[i]
+		if fl.ex_just or fl.wake_just:
+			vfx.ring(Vector3(fl.x, 1.1, 0.4), Color(1.0, 0.85, 0.4, 0.95), 0.2, 2.4, 18, true)
+			PostFx.pulse(0.4)
+			audio.sfx("parry", 0.0, 1.5)
+			if fl.wake_just:
+				_toast("DESPERTAR")
+
+
 func _physics_process(_delta: float) -> void:
+	if not is_instance_valid(audio):
+		return
+	audio.duck_db = -10.0 if pause_open else (-5.0 if (fin_wait > 0 or not result.is_empty()) else 0.0)
 	if arena.has_method("tick"):
 		arena.tick(_delta)
 	if _ui_input():
@@ -594,6 +747,8 @@ func _physics_process(_delta: float) -> void:
 		if echo != null:
 			_echo_pre_tick()
 		sim.tick(ins)
+		_fx_boosts()
+		_fx_low_hp()
 		mstats.tick()
 		_personality_step()
 		if train_info != null:
@@ -618,6 +773,11 @@ func _physics_process(_delta: float) -> void:
 			PostFx.pulse(1.0)
 			cam_punch = 0.7
 			hit_fov = -2.5
+			_ko_moment()
+		if ko_played and sim.winner != -1:
+			ko_t += 1
+		if fin_title_t > 0:
+			fin_title_t -= 1
 		if sim.winner != -1 and echo == null:
 			_finisher_step()
 		if echo != null:
@@ -634,6 +794,31 @@ func _physics_process(_delta: float) -> void:
 	_sync()
 	_update_camera(false)
 	_update_sparks()
+
+
+## Peso do KO: câmera lenta + impacto extra + estilhaços no derrotado (só apresentação).
+func _ko_moment() -> void:
+	if sim.winner < 0 or sim.winner > 1 or sim.cine != null or sim.f[1 - sim.winner].hp > 0:   # só KO (não por tempo)
+		return
+	slow_left = maxi(slow_left, 80)
+	hitstop = maxi(hitstop, 9)
+	var lo: Variant = sim.f[1 - sim.winner]
+	var wp := Vector3(float(lo.x), float(lo.y) + 1.2, 0.5)
+	vfx.shock_ring(Vector3(float(lo.x), 0.05, 0.4), Color(1.0, 0.9, 0.75, 0.9), 2.6, 26)
+	vfx.burst(wp, Color(1.0, 0.85, 0.6, 1.0), 30, 0.32, 26, 0.08)
+	vfx.shards(wp, Color(0.9, 0.85, 0.8, 1.0), 16, 0.22, 34, 0.09, 0.006)
+
+
+func _ko_cam_weight() -> float:
+	if not ko_played or sim.winner < 0 or sim.winner > 1 or sim.cine != null or sim.f[1 - sim.winner].hp > 0:
+		return 0.0
+	var t := float(ko_t)
+	return smoothstep(0.0, 14.0, t) * (1.0 - smoothstep(70.0, 110.0, t))
+
+
+## Quadros até o menu de resultado aceitar comandos (close de vitória + 50).
+func result_gate() -> int:
+	return 50 + (VICTORY_CLOSE if echo == null else 0)
 
 
 func set_cpu(player: int, enabled: bool, level := -1) -> void:
@@ -654,6 +839,14 @@ func _pad(prefix: String) -> Dictionary:
 		d = scripted.call(prefix)
 	else:
 		d = InputSetup.read(prefix)
+	if mode == "training" and pi == 1 and cpu[1] == null and scripted == null:
+		if rec_mode == 1:
+			rec_buf.append(d.duplicate())
+			if rec_buf.size() >= REC_MAX:
+				rec_mode = 0
+		elif rec_mode == 2 and not rec_buf.is_empty():
+			d = (rec_buf[rec_i % rec_buf.size()] as Dictionary).duplicate()
+			rec_i += 1
 	if train_fire[pi]:
 		train_fire[pi] = false
 		d["ult"] = true
@@ -684,7 +877,7 @@ func _finisher_step() -> void:
 	var choice := ""
 	var fins: Dictionary = sim.f[w2].data["finishers"]
 	# Automática (sem botão): após ~1,2 s do K.O. a finalização começa sozinha e a luta termina com ela.
-	if fin_wait < 270:
+	if fin_wait < FIN_START:
 		choice = String(fins[String(fin_ctx.get("pick", "down"))])
 	if choice != "" and sim.begin_finisher(w2, choice):
 		# begin_finisher roda fora do sim.tick: trata agora o "ult_start" (posições da câmera da cena, efeitos); antes ele se perdia
@@ -820,6 +1013,22 @@ func _handle_events() -> void:
 			"exhaust":
 				vfx.ring(Vector3(a.x, 1.0, 0.4), Color(0.8, 1.0, 0.95, 0.9), 0.2, 1.8, 20, true)
 				_toast("EXAUSTA")
+			"tech":
+				vfx.ring(Vector3(float(ev["pos"][0]), 1.2, 0.5), Color(0.75, 0.95, 1.0, 0.95), 0.2, 2.2, 18, true)
+				vfx.dir_sparks(Vector3(float(ev["pos"][0]), 1.2, 0.5), Color(0.85, 0.97, 1.0, 1.0), 1, 6, 0.2, 14)
+				audio.sfx("parry", 0.0, 0.8)
+				hitstop = 6
+				shake = 0.04
+				_toast("ESCAPE")
+			"breaker":
+				var bx := float(ev["pos"][0])
+				vfx.ring(Vector3(bx, 1.2, 0.5), Color(1.0, 0.75, 0.3, 1.0), 0.2, 3.4, 22, true)
+				vfx.burst(Vector3(bx, 1.2, 0.5), Color(1.0, 0.8, 0.4, 1.0), 26, 0.34, 22, 0.08)
+				audio.sfx("parry", 0.0, 0.7)
+				hitstop = 9
+				shake = 0.1
+				PostFx.pulse(0.7)
+				_toast("QUEBRA-COMBO")
 			"guard_break":
 				vfx.ring(Vector3(d.x, 1.1, 0.4), Color(0.7, 0.85, 1.0, 0.95), 0.2, 2.6, 22, true)
 				vfx.burst(Vector3(d.x, 1.1, 0.4), Color(0.7, 0.85, 1.0, 1.0), 28, 0.3, 24, 0.08)
@@ -835,11 +1044,20 @@ func _handle_events() -> void:
 					cam_push = float(hf["push"]) * a.facing
 					hit_fov = minf(hit_fov, float(hf["fov"]))
 					hit_jit[ev["defender"]] = float(hf["jitter"])
+					if t == "hit":
+						var dv = views[ev["defender"]]
+						dv.squash = float(hf["squash"])
+						if dv.wounds != null:
+							dv.wounds.flash(float(hf["flash"]))
+						if int(hf["slow"]) > 0 and sim.cine == null:
+							slow_left = maxi(slow_left, int(hf["slow"]))
 				if ev["move"].ends_with("_proj"):
 					p.x = float(ev["pos"][0])
 				else:
 					p = Vector3(d.x - a.facing * 0.25, d.y + 1.2, 0.5)
 				vfx.impact(p, t if t != "hit" else ("heavy" if heavy else "hit"), a.facing, heavy, views[ai].cid)
+				if t == "hit":
+					vfx.dir_sparks(p, Color(1.0, 0.92, 0.7, 1.0), a.facing, int(hf["sparks"]), 0.22 + 0.05 * int(hf["tier"]), 14 + 3 * int(hf["tier"]))
 				if String(ev["move"]).contains("dart"):
 					vfx.flip_fx(p, "explosion", Color(1.0, 0.85, 0.6), 1.5, 16, {"energy": 1.1})
 					vfx.dust_fx(p + Vector3(0, -0.1, 0), Color(0.5, 0.47, 0.5, 0.55), 0.6, 2, 0.4, 26, 0.008)
@@ -885,6 +1103,13 @@ func _handle_events() -> void:
 				_csfx(String(views[int(sim.cine["att"])].cid), "ult_charge", "ult_charge")
 				cine_start = [sim.f[sim.cine["att"]].x, sim.f[sim.cine["def"]].x]
 				hitstop = 0
+				if sim.cine.get("finisher", false):   # título e impacto da finalização (só apresentação)
+					fin_title_t = FIN_TITLE
+					_cut_off()
+					hitstop = 14
+					shake = 0.7
+					PostFx.pulse(1.0)
+					vfx.ring(Vector3(sim.f[int(sim.cine["def"])].x, 1.1, 0.4), Color(1.0, 0.12, 0.1, 0.95), 0.2, 4.5, 20, true)
 				vfx.ring(Vector3(a.x, 1.2, 0.3), Color(1, 1, 1, 0.9), 0.2, 2.5, 14, true)
 				var ucol := Color(1.0, 0.88, 0.55) if views[ai].cid == "trinity" else (Color(1.0, 0.25, 0.35) if views[ai].cid == "marie" else (Color(1.0, 0.9, 0.5) if views[ai].cid == "lena" else (Color(0.8, 0.88, 1.0) if views[ai].cid == "hethepheres" else Color(1.0, 0.62, 0.3))))
 				if views[ai].cid in ["marie", "lena", "hethepheres"]:
@@ -906,6 +1131,13 @@ func _handle_events() -> void:
 				hitstop = 0
 				_csfx(String(views[int(sim.cine["att"])].cid), "ult_boom" if ev["move"] == "final" else "ult_hit", "ult_boom" if ev["move"] == "final" else "ult_hit")
 				shake = 0.10 if ev["move"] != "final" else 0.3
+				if ev["move"] == "final" and sim.cine != null and sim.cine.get("finisher", false):   # impacto da finalização (só apresentação)
+					hitstop = 24
+					shake = 0.95
+					PostFx.pulse(1.6)
+					vfx.ring(Vector3(d.x, 1.1, 0.4), Color(1.0, 0.95, 0.85, 1.0), 0.2, 6.0, 16, true)
+					vfx.ring(Vector3(d.x, 1.1, 0.4), Color(1.0, 0.12, 0.1, 0.9), 0.1, 9.0, 28, true)
+					vfx.burst(Vector3(d.x, 1.2, 0.5), Color(1.0, 0.2, 0.15, 1.0), 26, 0.25, 30, 0.08)
 				var dir: int = a.facing
 				var uw = views[ev["defender"]].wounds
 				if uw != null and ev["move"] != "ghost":
@@ -998,11 +1230,19 @@ func _intro_cards() -> void:
 	var e := intro_len - intro
 	intro_card = {}
 	if intro_len > 200:
-		var cards_end := INTRO_ESTAB + INTRO_CARD * 2
+		var cards_end := INTRO_ESTAB + (IntroCut.total(cut_shots) if not cut_shots.is_empty() else INTRO_CARD * 2)
 		if e < INTRO_ESTAB:
 			intro_card = {"side": -1, "t": float(e) / float(INTRO_ESTAB), "arena": (Stage3D.theme_name(arena_id).to_upper() if Stage3D.has_theme(arena_id) else "CEMITÉRIO SOB A CATEDRAL"), "name": "%s  ×  %s" % [String(sim.f[0].data["name"]).to_upper(), String(sim.f[1].data["name"]).to_upper()], "tag": "", "line": "", "blurb": (Stage3D.arena_blurb(arena_id) if Stage3D.has_theme(arena_id) else "")}
 			if float(e) / float(INTRO_ESTAB) > 0.2 and arena.get("module") != null and arena.module.has_method("intro_beat"):
 				arena.module.intro_beat()
+		elif e < cards_end and not cut_shots.is_empty():
+			var c: Dictionary = IntroCut.at(cut_shots, e - INTRO_ESTAB)
+			var sh: Dictionary = c["shot"]
+			var who: int = ids.find(String(sh.get("who", ""))) if String(sh.get("cam", "")) == "face" else -1
+			intro_card = {"side": who, "t": float(c["t"]), "cut": sh, "name": "", "tag": "", "line": String(sh.get("line", "")), "speaker": String(sh.get("speaker", "")), "idx": int(c["i"])}
+			if int(c["i"]) != cut_last:
+				cut_last = int(c["i"])
+				audio.sfx("hit_light")
 		elif e < cards_end:
 			var side := 0 if e < INTRO_ESTAB + INTRO_CARD else 1
 			var tt := float(e - INTRO_ESTAB - side * INTRO_CARD) / float(INTRO_CARD)
@@ -1016,8 +1256,111 @@ func _intro_cards() -> void:
 			audio.sfx("gong")
 		if e == INTRO_ESTAB or e == INTRO_ESTAB + INTRO_CARD:
 			audio.sfx("hit_light")
+	if not intro_card.has("cut"):
+		_cut_off()
 	if intro == 50:
 		audio.sfx("round_start")
+
+
+## Câmera e luz de um plano de cutscene: close no rosto do falante (osso Head) ou plano aberto dos dois.
+func _cut_camera(sh: Dictionary, t: float, who: int) -> void:
+	var mid := Vector3((sim.f[0].x + sim.f[1].x) * 0.5, 1.2, 0)
+	var head := Vector3(mid.x, 1.6, 0)
+	var face := 1
+	if who >= 0:
+		head = views[who].head_pos()
+		face = int(sim.f[who].facing)
+	var c: Dictionary = IntroCut.camera(sh, t, head, face, mid)
+	fov_d = float(c["fov"])
+	cam.look_at_from_position(c["pos"], c["look"])
+	cam.rotate_object_local(Vector3(0, 0, 1), deg_to_rad(float(c["roll"])))
+	var fl := 0.0
+	if sh.has("flash_end") and t > float(sh["flash_end"]):
+		fl = clampf((t - float(sh["flash_end"])) / (1.0 - float(sh["flash_end"])), 0.0, 1.0) * 0.3
+	var base_dark := float(sh.get("dark", 0.5))
+	var dk: float = base_dark * clampf(t * 8.0, 0.0, 1.0)
+	_apply_world({"dark": dk, "flash": fl, "gold": 0.0, "sky": 0.0})
+	if cut_key == null:
+		cut_key = OmniLight3D.new(); cut_rim = OmniLight3D.new()
+		cut_key.omni_range = 5.0; cut_rim.omni_range = 4.0
+		add_child(cut_key); add_child(cut_rim)
+		cut_fx = CPUParticles3D.new()
+		cut_fx.amount = 36; cut_fx.lifetime = 2.2; cut_fx.emitting = true
+		cut_fx.direction = Vector3(0, 1, 0); cut_fx.spread = 40.0
+		cut_fx.initial_velocity_min = 0.15; cut_fx.initial_velocity_max = 0.5
+		cut_fx.gravity = Vector3(0, 0.12, 0)
+		cut_fx.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE; cut_fx.emission_sphere_radius = 0.7
+		cut_fx.scale_amount_min = 0.5; cut_fx.scale_amount_max = 1.2
+		var qm := SphereMesh.new(); qm.radius = 0.007; qm.height = 0.014; qm.radial_segments = 6; qm.rings = 3
+		var mt := StandardMaterial3D.new()
+		mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; mt.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		mt.vertex_color_use_as_albedo = true; mt.albedo_color = Color(1, 1, 1)
+		qm.material = mt; cut_fx.mesh = qm
+		add_child(cut_fx)
+	var ramp: float = clampf(t * 6.0, 0.0, 1.0)
+	var kc: Color = IntroCut.color(sh, "key", Color(1, 0.9, 0.8))
+	var rc: Color = IntroCut.color(sh, "rim", Color(0.6, 0.6, 1))
+	cut_key.visible = true; cut_rim.visible = true; cut_fx.visible = true
+	cut_key.light_color = kc; cut_rim.light_color = rc
+	cut_key.light_energy = 0.75 * ramp if who >= 0 else 0.9 * ramp
+	cut_rim.light_energy = 1.8 * ramp if who >= 0 else 1.4 * ramp
+	cut_key.position = (c["pos"] as Vector3) + Vector3(0.0, 0.35, 0.1) if who >= 0 else Vector3(mid.x, 2.4, 3.0)
+	cut_rim.position = head + Vector3(-float(face) * 0.9, 0.35, -0.9) if who >= 0 else Vector3(mid.x, 1.8, -2.0)
+	cut_fx.global_position = head + Vector3(0, -0.05, -0.3) if who >= 0 else Vector3(mid.x, 0.4, 0.3)
+	cut_fx.color = IntroCut.color(sh, "ember", Color(1, 0.7, 0.3))
+	_cut_body_fx(String(sh.get("fx", "")), head)
+
+
+## Efeito de corpo do lutador em close (faíscas + névoa/vapor conforme o poder canônico; ver IntroCut.FX).
+func _cut_body_fx(who: String, head: Vector3) -> void:
+	var f: Dictionary = IntroCut.fx(who)
+	if cut_fog == null:
+		cut_fog = CPUParticles3D.new()
+		cut_fog.lifetime = 2.6; cut_fog.direction = Vector3(0, 1, 0); cut_fog.spread = 60.0
+		cut_fog.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE; cut_fog.emission_sphere_radius = 0.28
+		var gt := GradientTexture2D.new()
+		var gr := Gradient.new(); gr.set_color(0, Color(1, 1, 1, 1)); gr.set_color(1, Color(1, 1, 1, 0))
+		gt.gradient = gr; gt.fill = GradientTexture2D.FILL_RADIAL; gt.fill_from = Vector2(0.5, 0.5); gt.fill_to = Vector2(1.0, 0.5); gt.width = 64; gt.height = 64
+		var qm := QuadMesh.new(); qm.size = Vector2(1, 1)
+		var mt := StandardMaterial3D.new()
+		mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; mt.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; mt.vertex_color_use_as_albedo = true; mt.albedo_texture = gt
+		mt.no_depth_test = false
+		qm.material = mt; cut_fog.mesh = qm
+		var sc := Curve.new(); sc.add_point(Vector2(0, 0.4)); sc.add_point(Vector2(1, 1.3)); cut_fog.scale_amount_curve = sc
+		add_child(cut_fog)
+	if who != cut_fx_who:
+		cut_fx_who = who
+		if f.has("sp"):
+			var sp: Array = f["sp"]
+			cut_fx.amount = int(sp[1]); cut_fx.initial_velocity_min = float((sp[2] as Array)[0]); cut_fx.initial_velocity_max = float((sp[2] as Array)[1])
+			cut_fx.gravity = Vector3(0, float(sp[3]), 0)
+		if f.has("fog"):
+			var fg: Array = f["fog"]
+			cut_fog.amount = int(fg[1]); cut_fog.scale_amount_min = float((fg[2] as Array)[0]) * 5.0; cut_fog.scale_amount_max = float((fg[2] as Array)[1]) * 5.0
+			cut_fog.initial_velocity_min = 0.05; cut_fog.initial_velocity_max = 0.2
+			cut_fog.gravity = Vector3(0, float(fg[3]), 0)
+			var c: Array = fg[0]
+			cut_fog.color = Color(float(c[0]), float(c[1]), float(c[2]), float(c[3]))
+		cut_fog.restart(); cut_fx.restart()
+	if f.has("sp"):
+		var sp2: Array = f["sp"]
+		cut_fx.color = Color(float((sp2[0] as Array)[0]), float((sp2[0] as Array)[1]), float((sp2[0] as Array)[2]), 1.0)
+	cut_fog.visible = f.has("fog")
+	cut_fog.emitting = f.has("fog")
+	if f.has("fog"):
+		cut_fog.global_position = head + Vector3(0, float(f.get("fy", -0.3)), -0.05)
+
+
+## Desliga luzes e partículas da cutscene (fim da intro / pulo).
+func _cut_off() -> void:
+	if cut_key != null and cut_key.visible:
+		cut_key.visible = false; cut_rim.visible = false; cut_fx.visible = false
+		if cut_fog != null:
+			cut_fog.visible = false; cut_fog.emitting = false
+		cut_fx_who = ""
+		cut_last = -1
+		_apply_world({"dark": 0.0, "flash": 0.0, "gold": 0.0, "sky": 0.0})
 
 
 func _make_moon() -> MeshInstance3D:
@@ -1037,10 +1380,25 @@ func _sync() -> void:
 		var ctx := {"idx": i, "winner": sim.winner, "intro": intro > 0, "paused": hitstop > 0, "taunt": taunt_t[i] > 0, "win_t": float(after) / 60.0, "rt": rt.phase if rt != null else ""}
 		if rt != null and String(rt.prep_clip[i]) != "":
 			ctx["rt_clip"] = String(rt.prep_clip[i])
-		if intro > 0 and not intro_card.is_empty() and int(intro_card["side"]) >= 0:
+		if intro > 0 and intro_card.has("cut"):
+			ctx["intro_clip"] = IntroCut.clip(intro_card["cut"], String(ids[i]), float(intro_card["t"]))
+			if int(intro_card["side"]) == i and String(intro_card["line"]) != "":
+				ctx["intro_speak"] = {"line": String(intro_card["line"]), "dur": float((intro_card["cut"] as Dictionary)["dur"]) / 60.0}
+			if int(intro_card["side"]) == i:
+				ctx["intro_glare"] = true
+				ctx["intro_look"] = cam.global_position
+		elif intro > 0 and not intro_card.is_empty() and int(intro_card["side"]) >= 0:
 			ctx["intro_who"] = int(intro_card["side"])
 			ctx["intro_t"] = float(intro_card["t"])
 			ctx["intro_var"] = absi(hash(String(ids[0]) + String(ids[1]) + str(match_seed))) % 3
+		if not result.is_empty() and echo == null and int(result["t"]) < VICTORY_CLOSE and int(result["winner"]) == i:
+			ctx["intro_glare"] = true
+			ctx["intro_look"] = cam.global_position
+			if String(result.get("line", "")) != "":
+				ctx["intro_speak"] = {"line": String(result.get("line", "")), "dur": float(VICTORY_CLOSE) / 60.0}
+		if fin_wait > 0 and fin_wait <= FIN_CLOSE_FROM and echo == null and sim.winner == i and sim.cine == null:
+			ctx["intro_glare"] = true   # close antes da finalização: olhar pesado (e brilho dos olhos de quem tem)
+			ctx["intro_look"] = cam.global_position
 		if sim.cine != null:
 			Cinematics.C7.cur_choice = int(sim.cine.get("choice", 0))
 			Cinematics.C7.cur_truth = int(sim.cine.get("truth", 0))
@@ -1048,6 +1406,7 @@ func _sync() -> void:
 			Cinematics.C7.cur_mash = float(sim.cine.get("mash_n", 0)) / maxf(float(sim.cine.get("mash", 1)), 1.0)
 			_choice_ui()
 			ctx["cine"] = {"id": sim.cine["id"], "frame": sim.cine["frame"], "dir": sim.f[sim.cine["att"]].facing, "hits": _cine_hits()}
+		views[i].squash = views[i].squash * (0.97 if hitstop > 0 else 0.8) if views[i].squash > 0.004 else 0.0
 		views[i].update_from(sim.f[i], ctx)
 		if absf(float(hit_jit[i])) > 0.0005:
 			if hitstop > 0:
@@ -1058,7 +1417,7 @@ func _sync() -> void:
 			views[i].position.y += float(echo_fx["lift"][i])
 			views[i].position.z += float(echo_fx["tz"][i])
 	for i in 2:
-		DamageFx.update(views[i], float(sim.f[i].hp) / float(sim.f[i].max_hp))
+		pass   # ferimentos agora são pintados na textura (WoundLayer); a camada de manchas por vida foi aposentada
 		if sim.f[i].perfect_left > 0 and age % 9 == 0:
 			vfx.burst(Vector3(sim.f[i].x, 1.0 + sim.f[i].y, 0.3), Color(1.0, 0.85, 0.35, 0.7), 3, 0.05, 20, 0.04)
 	vfx.sync_projectiles(sim.projs)
@@ -1129,6 +1488,9 @@ func _ambient_fx() -> void:
 						vfx.slash_fx(mid, String(NewCharFx.PAL[who]["slash"]), 1 if big2 else kind, 1.3 if big2 else 0.95, fl.facing, -25.0 * fl.facing, 12, NewCharFx.SLASH_TINT[who])
 				elif who == "trinity":
 					vfx.slash_fx(mid, "gold", 4 if mv == "sp_lunge" else kind, 1.5 if big else 1.1, fl.facing, -25.0 * fl.facing, 12)
+				elif mv != "grab" and NewCharFx.has_identity(who):
+					var idp: Dictionary = NewCharFx.ID_PAL[who]
+					vfx.slash_fx(mid, String(idp["slash"]), 1 if big else kind, 1.15 if big else 0.85, fl.facing, -25.0 * fl.facing, 11, idp["tint"])
 				elif mv != "grab":
 					vfx.slash_fx(mid, "orange", 4 if not big else 1, 0.8 if not big else 1.2, fl.facing, 0.0, 10)
 		_blade_was[i] = act
@@ -1329,13 +1691,16 @@ func _rt_tick() -> void:
 
 
 func _update_banner() -> void:
+	if fin_ui != null:
+		fin_ui.fin_title = fin_kind if fin_title_t > 0 else ""
+		fin_ui.fin_title_t = fin_title_t
 	if match_over:
 		return
 	if intro > 0:
 		hud.banner = ("" if not intro_card.is_empty() else ("ROUND %d" % round_no if intro > 50 else "LUTE!"))
 		hud.sub_banner = ""
 	elif fin_wait > 0:
-		hud.banner = "K.O."
+		hud.banner = "K.O." if (fin_wait > FIN_CLOSE_FROM or echo != null) else ""   # no close do vencedor o banner sairia por cima do rosto
 		hud.sub_banner = "  ·  ".join(fin_ctx.get("tags", []))
 	elif sim.cine != null and sim.cine.get("finisher", false):
 		hud.banner = ""
@@ -1346,6 +1711,12 @@ func _update_banner() -> void:
 	elif sim.winner != -1:
 		hud.banner = "EMPATE" if sim.winner == 2 else ("K.O." if sim.f[0].hp <= 0 or sim.f[1].hp <= 0 else "TEMPO")
 		hud.sub_banner = ""
+		if sim.winner == 0 or sim.winner == 1:
+			var wf = sim.f[sim.winner]
+			if wf.hp >= wf.max_hp:
+				hud.sub_banner = "PERFEITO"
+			elif float(wf.hp) <= float(wf.max_hp) * 0.1:
+				hud.sub_banner = "NA RAÇA"
 	else:
 		hud.banner = ""
 		hud.sub_banner = ""
@@ -1590,6 +1961,9 @@ func _update_camera_inner(snap: bool) -> void:
 	if not intro_card.is_empty():
 		var s: int = intro_card["side"]
 		var kk: float = float(intro_card["t"])
+		if intro_card.has("cut"):
+			_cut_camera(intro_card["cut"], kk, s)
+			return
 		if s < 0 and arena.get("module") != null and arena.module.has_method("intro_cam"):   # câmera própria da arena
 			var ic: Dictionary = arena.module.intro_cam(kk)
 			fov_d = float(ic["fov"])
@@ -1609,10 +1983,18 @@ func _update_camera_inner(snap: bool) -> void:
 		var dist: float = (4.4 - kq * 0.8) * hs * (1.0 + (hs - 1.0) * 0.4)
 		cam.look_at_from_position(look + Vector3(sin(orbit) * dist * 0.9 + float(fl.facing) * 0.6, 0.05 + kq * 0.1, cos(orbit) * dist), look)
 		return
+	if fin_wait > 0 and fin_wait <= FIN_CLOSE_FROM and echo == null and sim.winner in [0, 1] and sim.cine == null:
+		# a finalização vem aí: corte seco no rosto do vencedor (olhar pesado), como o close de vitória
+		_cut_camera(IntroCut.victory_shot(String(ids[sim.winner])), clampf(float(FIN_CLOSE_FROM - fin_wait) / float(FIN_CLOSE_FROM - FIN_START), 0.0, 1.0) * 0.6, sim.winner)
+		return
 	if not result.is_empty():
 		var w: int = result["winner"]
 		var fl = sim.f[w]
 		res_cam += 1.0 / 60.0
+		if echo == null and int(result["t"]) < VICTORY_CLOSE:   # close de vitória (rosto do vencedor, luz de contorno)
+			_cut_camera(IntroCut.victory_shot(String(ids[w])), float(result["t"]) / float(VICTORY_CLOSE), w)
+			return
+		_cut_off()
 		fov_d = 24.0
 		var tx: float = fl.x - 0.8 if w == 0 else fl.x + 0.8
 		var ang: float = res_cam * 0.25
@@ -1627,7 +2009,7 @@ func _update_camera_inner(snap: bool) -> void:
 	var a = sim.f[0]
 	var b = sim.f[1]
 	var gap: float = absf(a.x - b.x)
-	var want_d: float = clampf((gap + 3.4) / 0.95, 7.4, 13.0)
+	var want_d: float = clampf((gap + 3.2) / 0.95, 7.0, 13.0)   # um pouco mais perto (mais dramático)
 	var mid: float = (a.x + b.x) * 0.5
 	var lim: float = 4.1   # o palco vai até ±7: com 3.0 quem encostava na borda saía do quadro (visível a ~±3.5 do centro)
 	cam_d = want_d if snap else lerpf(cam_d, want_d, 0.08)
@@ -1640,7 +2022,23 @@ func _update_camera_inner(snap: bool) -> void:
 	cam_y = lerpf(cam_y, 1.55 + clampf(top * 0.45, 0.0, 1.0), 0.1)
 	var pz: float = cam_punch * acc_shake
 	var px: float = cam_push * acc_shake
-	cam.look_at_from_position(Vector3(cam_x + px, cam_y + 0.15, cam_d - pz) + off, Vector3(cam_x + px, cam_y, 0) + off)
+	var cpos := Vector3(cam_x + px, cam_y + 0.15, cam_d - pz)
+	var clook := Vector3(cam_x + px, cam_y, 0)
+	var down_i := -1
+	for di in 2:
+		if sim.f[di].state == FighterLogic.S.DOWN or sim.f[di].state == FighterLogic.S.GETUP:
+			down_i = di
+	cam_dive = lerpf(cam_dive, 1.0 if down_i >= 0 and sim.winner == -1 else 0.0, 0.07 if down_i >= 0 else 0.05)
+	if cam_dive > 0.002:   # derrubada: câmera sobe um pouco, olha para baixo e se inclina para o caído
+		var dx: float = float(sim.f[maxi(down_i, 0)].x) if down_i >= 0 else cam_x
+		cpos += Vector3((dx - cam_x) * 0.22, 0.38, -0.7) * cam_dive
+		clook += Vector3((dx - cam_x) * 0.3, -0.30, 0.0) * cam_dive
+	var kok := _ko_cam_weight()
+	if kok > 0.001:   # momento do KO: câmera se aproxima do derrotado (junto da câmera lenta)
+		var lo: Variant = sim.f[1 - sim.winner]
+		cpos = cpos.lerp(Vector3(lerpf(cam_x, float(lo.x), 0.75), 1.45, 5.6), kok * 0.85)
+		clook = clook.lerp(Vector3(float(lo.x), maxf(1.0, float(lo.y) + 0.9), 0.0), kok)
+	cam.look_at_from_position(cpos + off, clook + off)
 	cam_punch *= 0.86
 	cam_push *= 0.84
 

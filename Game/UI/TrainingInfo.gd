@@ -111,7 +111,11 @@ func _draw() -> void:
 			["DANO", str(last["damage"])],
 		]
 		var adv = last.get("adv")
-		rows.append(["VANTAGEM", ("—" if adv is String else "%+d" % int(adv)) if adv != null else "…"])
+		var veredito := ""
+		if adv != null and not (adv is String):
+			# heurística de leitura (não é regra do jogo): >0 vantagem; 0 a -3 seguro; pior que -3 o oponente tem tempo de punir
+			veredito = "  vantagem" if int(adv) > 0 else ("  seguro" if int(adv) >= -3 else "  ARRISCADO")
+		rows.append(["VANTAGEM", (("—" if adv is String else "%+d%s" % [int(adv), veredito]) if adv != null else "…")])
 		rows.append(["COMBO", "%d hits · %d" % [int(last["combo"]), int(last["combo_dmg"])]])
 		for i in rows.size():
 			var yy := y + 74.0 + i * 22.0

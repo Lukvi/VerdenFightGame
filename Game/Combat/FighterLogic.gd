@@ -12,8 +12,21 @@ const DOWN_FRAMES := 14
 const GETUP_FRAMES := 24
 const GETUP_VULN := 8      ## últimos quadros do levantar são vulneráveis (oki: golpe no tempo certo pega quem levanta)
 const JUGGLE_LIMIT := 4
+## Defesa avançada (apresentada no treino e no tutorial): escape de agarrão, quebra-combo e opções ao levantar.
+const TECH_WINDOW := 10       ## quadros em que apertar AGARRAR antes do contato escapa do agarrão
+const BREAKER_COST := 50.0    ## medidor para o quebra-combo (frente + forte durante o combo, uma vez por combo)
+const BREAKER_MIN_HITS := 2
+const WAKE_COST := 25.0       ## golpe de despertar (forte ao levantar, invulnerável até ficar ativo)
+const EX_COST := 25.0         ## especial reforçado (especial + médio juntos): +30% dano, +4 hitstun, +3 blockstun
+const ROLL_SPEED := 0.05      ## rolar para trás ao levantar (segurar para trás)
 const KD_STUN_KEEP := 4  # quadros de hitstun antes de cair (o resto do hitstun vira queda)
 var kd := false
+var tech_left := 0          ## janela de escape de agarrão (quadros restantes)
+var inv_left := 0           ## invulnerabilidade curta (quebra-combo, golpe de despertar)
+var breaker_used := false   ## um quebra-combo por combo
+var breaker_req := false    ## a simulação consome: o jogador pediu o quebra-combo neste quadro
+var ex_just := false        ## apresentação: o especial reforçado começou neste quadro
+var wake_just := false      ## apresentação: golpe de despertar começou neste quadro
 
 const DASH_WINDOW := 12  ## quadros para o segundo toque (toque duplo)
 ## Valores padrão; cada personagem pode sobrescrever em data["dash"].
@@ -166,6 +179,14 @@ func awake_mult(key: String) -> float:
 func tick(inp: Dictionary) -> void:
 	state_frame += 1
 	awake_just = false
+	wake_just = false
+	ex_just = false
+	if tech_left > 0:
+		tech_left -= 1
+	if inp.get("grab", false):
+		tech_left = TECH_WINDOW
+	if inv_left > 0:
+		inv_left -= 1
 	form_just = false
 	if form_cd > 0:
 		form_cd -= 1
@@ -214,14 +235,25 @@ func tick(inp: Dictionary) -> void:
 		S.ATTACK:
 			_tick_attack(inp)
 		S.HITSTUN, S.BLOCKSTUN:
+			if state == S.HITSTUN and ax == facing and inp.get("heavy", false) and combo_hits >= BREAKER_MIN_HITS \
+					and not breaker_used and meter >= BREAKER_COST and hp > 0:
+				breaker_req = true
 			_tick_stun()
 		S.DASH:
 			_tick_dash()
 		S.DOWN:
 			if state_frame >= DOWN_FRAMES:
 				_set_state(S.GETUP)
+				if held_back:
+					knock_vx = -float(facing) * ROLL_SPEED   # rolar para trás ao levantar
 		S.GETUP:
-			if state_frame >= GETUP_FRAMES:
+			if _buf["heavy"] > 0 and meter >= WAKE_COST and moves.has("heavy") and state_frame >= 2:
+				meter -= WAKE_COST
+				inv_left = maxi(6, int(moves["heavy"]["startup"]) - 1)
+				_consume("heavy")
+				_start_move("heavy")
+				wake_just = true
+			elif state_frame >= GETUP_FRAMES:
 				_end_combo()
 				crouching = false
 				_set_state(S.IDLE)
@@ -311,6 +343,33 @@ func _pay(mv: Dictionary) -> void:
 			res[k] = float(res[k]) - float(cost[k])
 
 
+## Especial reforçado: especial + médio no mesmo instante, com 25 de medidor, num especial que causa dano (direto ou por projétil).
+func _try_ex() -> void:
+	if _buf["medium"] <= 0 or meter < EX_COST or move.is_empty():
+		return
+	var has_proj := move.has("spawn")
+	if int(move.get("damage", 0)) <= 0 and not has_proj:
+		return
+	meter -= EX_COST
+	_consume("medium")
+	move = move.duplicate(true)
+	move["ex"] = true
+	_boost(move)
+	if has_proj:
+		for sp in move["spawn"]:
+			if sp is Dictionary and sp.has("move"):
+				_boost(sp["move"])
+	ex_just = true
+
+
+static func _boost(m: Dictionary) -> void:
+	if int(m.get("damage", 0)) > 0:
+		m["damage"] = int(round(float(m["damage"]) * 1.3))
+	if int(m.get("hitstun", 0)) > 0:
+		m["hitstun"] = int(m["hitstun"]) + 4
+		m["blockstun"] = int(m.get("blockstun", 0)) + 3
+
+
 func _try_start(name: String) -> bool:
 	if not moves.has(name) or not can_pay(moves[name]):
 		return false
@@ -359,6 +418,7 @@ func _tick_actionable(inp: Dictionary, ax: int) -> void:
 			sp = ""
 		if sp != "" and _try_start(sp):
 			_consume("special")
+			_try_ex()
 			return
 		_consume("special")
 	if _buf["grab"] > 0 and not crouching:
@@ -456,6 +516,7 @@ func _tick_air(inp: Dictionary) -> void:
 		var sp := _special_for(int(inp.get("x", 0)), false)
 		if sp != "" and _try_start(sp):
 			_consume("special")
+			_try_ex()
 			return
 	# normais aéreos: leve, médio (diagonal) e pesado (mergulho/pique). No máximo 2 por pulo (sem spam).
 	if air_actions < 2:
@@ -577,6 +638,7 @@ func _end_combo() -> void:
 	wall_used = false
 	combo_damage = 0
 	juggle_hits = 0
+	breaker_used = false
 
 
 func _tick_stun() -> void:
@@ -618,8 +680,12 @@ func receive_hit(atk_move: Dictionary, attacker_facing: int, scale: float, atk_n
 		manto_store += int(round(float(atk_move["damage"]) * scale))
 		meter = minf(100.0, meter + 3.0)
 		return "armor"
-	if state == S.DOWN or (state == S.GETUP and state_frame < GETUP_FRAMES - GETUP_VULN):
-		return ""  # caído/levantando: invulnerável e sem ações; duração fixa
+	if state == S.DOWN or (state == S.GETUP and state_frame < GETUP_FRAMES - GETUP_VULN) or inv_left > 0:
+		return ""  # caído/levantando (ou invulnerável por quebra-combo/despertar): sem ações; duração fixa
+	if str(atk_move.get("height", "")) == "grab" and tech_left > 0 and not from_proj \
+			and (state in [S.IDLE, S.WALK, S.CROUCH, S.BLOCK] or (state == S.ATTACK and str(move.get("height", "")) == "grab")):
+		tech_left = 0
+		return "tech"
 	if from_proj and state == S.DASH and awake_left > 0 and bool(data["awakening"].get("armor_proj", false)):
 		hp = maxi(1, hp - int(round(float(atk_move["damage"]) * scale * 0.3)))   # super armadura contra projéteis nos dashes (Pantera da Convicção)
 		return "armor"
