@@ -217,6 +217,34 @@
     "Por Darius.",
     "Um passo mais perto do futuro."
    ]
+  },
+  "varhen": {
+   "taunt": [
+    "Tão previsível.",
+    "Isso é tudo?",
+    "Com classe, um de cada vez."
+   ],
+   "low_hp": [
+    "Tsc... não me subestime.",
+    "Ainda não acabou."
+   ],
+   "ult": [
+    "Queimem!",
+    "Vejam o que um aprendiz de Merlim faz."
+   ],
+   "dodge": [
+    "Lento demais.",
+    "Sumiu? Eu sumi."
+   ],
+   "combo": [
+    "Fulgor!",
+    "Sem pressa, sem erro."
+   ],
+   "round_win": [
+    "Eu dava conta sozinho.",
+    "Foi fácil."
+   ]
   }
- }
+ },
+ "_pending": []
 }

@@ -1,0 +1,70 @@
+"""Gera Game/Data/Characters/varhen.json (Varhen Dominus Blake, aprendiz de Merlim). Fonte única do kit.
+Base canônica [C] vem do livro (Prelúdio do Agouro): varinha; runa vermelha na palma e deslocamento veloz (Assalto Vital: absorve energia vital);
+teletransporte por runa/vórtice negro; Fulgor Rubrum (esfera escarlate -> lança de chamas; também círculo de fogo ao redor); serpente de chamas feita do
+próprio sangue (morde o pulso); vórtice negro que invoca CINCO guerreiros espectrais com lâminas etéreas; Fulgor Verdun (brilho esverdeado que empurra).
+Números, tempos, nomes de ultimates/finalizações e a ligação de golpes: ADAPTAÇÃO [A] / criação [O] a aprovar. Escala igual à de Lena/Marie."""
+import json, os, copy
+ROOT = os.path.join(os.path.dirname(__file__), "..", "..")
+P = os.path.join(ROOT, "Game", "Data", "Characters", "varhen.json")
+base = json.load(open(os.path.join(ROOT, "Game", "Data", "Characters", "lena.json"), encoding="utf-8"))
+
+def mv(st, ac, rc, dmg, hs, bs, rng, h="mid", kb=0.06, cancels=(), **kw):
+    d = {"startup": st, "active": ac, "recovery": rc, "damage": dmg, "hitstun": hs, "blockstun": bs, "range": rng,
+         "height": h, "knockback": kb, "meter": round(dmg * 0.11, 2), "cancels": list(cancels)}
+    d.update(kw); return d
+
+def proj(frame, x, y, vx, life, kind, name, dmg, hs, bs, kb, radius=0.3, ry=0.5, hits=1, vy=None, h="mid", **extra):
+    p = {"frame": frame, "x": x, "y": y, "vx": vx, "life": life, "hits": hits, "kind": kind, "radius": radius, "ry": ry, "name": name,
+         "move": {"damage": dmg, "hitstun": hs, "blockstun": bs, "knockback": kb, "meter": round(dmg * 0.08, 2), "height": h}}
+    if vy is not None: p["vy"] = vy
+    p["move"].update(extra); return p
+
+def special(st, ac, rc, cost=None, dmg=0, hs=0, bs=0, rng=0.1, h="mid", kb=0.0, **kw):
+    d = {"startup": st, "active": ac, "recovery": rc, "damage": dmg, "hitstun": hs, "blockstun": bs, "range": rng,
+         "height": h, "knockback": kb, "meter": round(dmg * 0.11, 2), "cancels": []}
+    if cost: d["cost"] = cost
+    d.update(kw); return d
+
+def ult(cid, frames, gap, hits, end, cost=None, rng=2.0, **kw):
+    base_ = {"startup": 12, "active": 3, "recovery": 30, "damage": 0, "hitstun": 0, "blockstun": 0, "range": rng, "height": "mid",
+             "knockback": 0, "meter": 0, "unblockable": True, "cost": cost or {"meter": 100}, "cancels": [],
+             "cinematic": {"id": cid, "frames": frames, "gap": gap, "hits": hits, "end": end}}
+    base_.update(kw); return base_
+
+def hits(seq): return [{"f": f, "dmg": d, "fx": fx} for f, d, fx in seq]
+
+m = base["moves"]
+# normais: zoner — golpes de varinha longos, porém mais lentos que os de Lena; o jogo dele é o espaço
+m["light"] = mv(5, 3, 9, 30, 13, 10, 1.25, kb=0.04, cancels=["heavy", "low", "medium", "special"], dir_cancel=True)
+m["medium"] = mv(8, 3, 13, 52, 17, 12, 1.45, kb=0.06, adv={"from": 3, "to": 8, "vx": 0.03}, cancels=["heavy", "special"], dir_cancel=True)
+m["heavy"] = mv(15, 4, 22, 98, 23, 15, 1.6, kb=0.14, cancels=["special"], dir_cancel=True)
+m["grab"] = mv(6, 2, 26, 100, 30, 0, 1.15, h="grab", kb=0.22)    # Assalto Vital: palma rúnica que drena a energia vital [C]
+for k in ("sp_light_beam", "sp_chi_step", "sp_chi_read", "sp_chi_riposte", "sp_vines", "sp_light_air", "ult_l1", "ult_l2", "ult_l3", "fin_l1", "fin_l2"):
+    m.pop(k, None)
+m["sp_rubrum"] = special(11, 1, 20, {"fulgor": 12}, spawn=[proj(12, 0.8, 1.2, 0.17, 62, "orb", "sp_rubrum_proj", 54, 20, 12, 0.08, radius=0.3, ry=0.4)])
+m["sp_verdun"] = special(9, 1, 18, {"fulgor": 15}, spawn=[proj(10, 0.8, 1.1, 0.30, 28, "verdun_wave", "sp_verdun_proj", 36, 14, 10, 0.22, radius=0.36, ry=0.55)])
+m["sp_passo"] = special(3, 8, 18, {"fulgor": 20}, rng=0.1, no_hit=True, invuln=[2, 10], adv={"from": 2, "to": 10, "vx": -0.19})
+m["sp_espectros"] = special(16, 2, 26, {"fulgor": 35}, no_hit=True,
+    spawn=[proj(17, 1.15, 0.9, 0.02, 72, "specters", "sp_espectros_proj", 26, 22, 14, 0.04, radius=0.55, ry=0.6, hits=3, rate=20)])
+m["sp_rubrum_air"] = special(7, 1, 16, {"fulgor": 15}, air_move=True, spawn=[proj(8, 0.6, 1.0, 0.16, 44, "orb", "sp_rubrum_air_proj", 50, 19, 12, 0.07, radius=0.26, ry=0.5, vy=-0.11, h="overhead")])
+m["ult_v1"] = ult("v1_serpente", 370, 1.4, hits([(120, 26, "flame"), (150, 26, "flame"), (180, 26, "flame"), (225, 30, "flame"), (260, 30, "flame"), (360, 130, "final")]),
+                  {"knock": 0.7, "stun": 50}, rng=3.0, line="Serpente de Sangue e Fogo")
+m["ult_v2"] = ult("v2_espectros", 360, 1.2, hits([(110 + 18 * i, 22, "spectre") for i in range(5)] + [(250, 40, "spectre"), (300, 40, "spectre"), (350, 78, "final")]),
+                  {"knock": 0.6, "stun": 50}, rng=2.6, line="Guerreiros Espectrais")
+m["ult_v3"] = ult("v3_circulo", 380, 1.4, hits([(130 + 24 * i, 28, "ring") for i in range(5)] + [(370, 150, "final")]),
+                  {"knock": 0.8, "stun": 60}, rng=3.0, line="Círculo de Fulgor Rubrum")
+m["fin_v1"] = ult("v4_pira", 340, 1.3, hits([(100, 0, "flame"), (170, 0, "flame"), (300, 0, "final")]), {"knock": 0.1, "stun": 40}, rng=3.0, line="Pira Rubra", finisher=True)
+m["fin_v2"] = ult("v5_vortice", 340, 1.3, hits([(100, 0, "spectre"), (170, 0, "spectre"), (300, 0, "final")]), {"knock": 0.1, "stun": 40}, rng=3.0, line="Vórtice Negro", finisher=True)
+base.update({
+    "id": "varhen", "name": "Varhen",
+    "origin": "Varhen Dominus Blake, aprendiz de Merlim [C]; varinha, runas vermelhas, deslocamento rúnico/vórtice negro, Fulgor Rubrum, Fulgor Verdun, Assalto Vital, serpente de sangue em chamas e cinco guerreiros espectrais [C]. Números, ligação de golpes, nomes das ultimates (exceto Fulgor/Assalto/Guerreiros Espectrais) e finalizações: ADAPTAÇÃO [A]/criação [O] a aprovar. Elegância Arcana/despertar: NÃO IMPLEMENTADO (pendente do autor).",
+    "archetype": "Zoner arcano: projéteis, espaço e punição por runas",
+    "max_hp": 920, "walk_speed": 0.05, "jump_vy": 0.215, "jump_vx": 0.05, "style": "mage_wand",
+    "specials": {"neutral": "sp_rubrum", "fwd": "sp_verdun", "back": "sp_passo", "down": "sp_espectros", "air": "sp_rubrum_air"},
+    "ults": {"neutral": "ult_v1", "fwd": "ult_v2", "down": "ult_v3"},
+    "finishers": {"neutral": "fin_v1", "down": "fin_v2"},
+    "resources": {"fulgor": {"max": 100, "start": 60, "regen": 0.05}},
+    "combo_notes": "Zoner: Fulgor Rubrum (orbe lento) controla o meio; Verdun empurra e abre espaço; Passo Rúnico recua com invulnerabilidade; Espectrais fecham o chão. Assalto Vital (agarrão) pune quem fica perto. [O] criação original.",
+})
+json.dump(base, open(P, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+print("ok", P, len(base["moves"]), "golpes")

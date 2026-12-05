@@ -58,6 +58,12 @@ LANDMARKS = {
         "sh": (0.085, 0.88), "elbow": (0.23, 0.86), "wrist": (0.33, 0.84), "tip": (0.40, 0.82),
         "leg_x": 0.052, "knee": 0.27, "ankle": 0.107, "toe_z": 0.09, "heel_z": -0.04,
     },
+    "varhen": {   # [A] marcos medidos nas vistas de Tools/Audit/glb_preview.py; braços já à frente em T (arm_z = z de cotovelo, pulso, ponta)
+        "Hb": 1.1503, "H": 1.76, "x0": 0.008, "z0": 0.0,
+        "hips": 0.585, "spine": 0.67, "chest": 0.78, "neck": 0.945, "head": 1.005, "top": 1.1503,
+        "sh": (0.13, 0.89), "elbow": (0.235, 0.885), "wrist": (0.325, 0.865), "tip": (0.385, 0.83), "arm_z": (0.11, 0.17, 0.27),
+        "leg_x": 0.085, "knee": 0.32, "ankle": 0.095, "toe_z": 0.09, "heel_z": -0.04,
+    },
     "dan": {
         "Hb": 0.80, "H": 1.80, "x0": 0.0, "z0": 0.085,
         "hips": 0.40, "spine": 0.46, "chest": 0.54, "neck": 0.65, "head": 0.71, "top": 0.80,
@@ -81,9 +87,10 @@ def bones_tpose(L):
     }
     for side, sg in (("Left", 1), ("Right", -1)):
         sh = (sg * L["sh"][0], L["sh"][1], 0.0)
-        el = (sg * L["elbow"][0], L["elbow"][1], 0.0)
-        wr = (sg * L["wrist"][0], L["wrist"][1], 0.0)
-        tp = (sg * L["tip"][0], L["tip"][1], 0.0)
+        az = L.get("arm_z", (0.0, 0.0, 0.0))
+        el = (sg * L["elbow"][0], L["elbow"][1], az[0])
+        wr = (sg * L["wrist"][0], L["wrist"][1], az[1])
+        tp = (sg * L["tip"][0], L["tip"][1], az[2])
         b[side + "Shoulder"] = ("Chest", (0.0, L["neck"] - 0.06, 0.0), sh)
         b[side + "UpperArm"] = (side + "Shoulder", sh, el)
         b[side + "LowerArm"] = (side + "UpperArm", el, wr)
@@ -246,7 +253,7 @@ def main():
     # ---------------- máscaras
     mask_cape = np.zeros(n, bool); mask_wing = np.zeros(n, bool)
     CAPE_STEP = 0.17 * s
-    if cid in ("marie", "lena", "hethepheres") and col is not None:
+    if cid in ("marie", "lena", "hethepheres", "varhen") and col is not None:
         CAPE_STEP = 0.135 * s
         # capa por GEOMETRIA (forro escuro incluso): camada mais externa atrás do corpo + abas laterais abaixo da altura dos braços
         mask_cape = (y > 0.25 * Hn) & (y < Ls["neck"] + 0.02) & ((z < -0.089 * Hn) | ((np.abs(x) > 0.17 * Hn) & (y < 0.66 * Hn)))

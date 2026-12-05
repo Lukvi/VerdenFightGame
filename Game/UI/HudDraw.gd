@@ -19,8 +19,8 @@ var text_level := 1   ## 0 mínimo, 1 reduzido, 2 completo (Opções)
 var banner := ""
 var sub_banner := ""
 
-const RES_COL := {"water": Color(0.3, 0.75, 1.0), "vapor": Color(0.85, 0.9, 0.95), "darts": Color(0.95, 0.75, 0.35), "nevoa": Color(0.95, 0.15, 0.25), "chi": Color(1.0, 0.9, 0.55), "runa": Color(0.95, 0.75, 0.3)}
-const RES_LAB := {"water": "ÁGUA", "vapor": "VAPOR", "darts": "DARDOS", "nevoa": "NÉVOA", "chi": "CHI", "runa": "RUNA"}
+const RES_COL := {"water": Color(0.3, 0.75, 1.0), "vapor": Color(0.85, 0.9, 0.95), "darts": Color(0.95, 0.75, 0.35), "nevoa": Color(0.95, 0.15, 0.25), "chi": Color(1.0, 0.9, 0.55), "runa": Color(0.95, 0.75, 0.3), "fulgor": Color(0.95, 0.2, 0.22)}
+const RES_LAB := {"water": "ÁGUA", "vapor": "VAPOR", "darts": "DARDOS", "nevoa": "NÉVOA", "chi": "CHI", "runa": "RUNA", "fulgor": "FULGOR"}
 const GOLD := Color(0.78, 0.62, 0.3)
 const DARK := Color(0.06, 0.05, 0.08, 0.92)
 
@@ -111,6 +111,10 @@ func _icon(kind: String, c: Vector2, r: float, col: Color) -> void:
 		"nevoa":
 			draw_arc(c, r * 0.75, 0.3, 5.6, 16, col, 2.5)
 			draw_arc(c, r * 0.35, 3.4, 8.6, 12, col, 2.5)
+		"fulgor":
+			draw_arc(c, r * 0.8, 0.5, TAU - 0.5, 20, col, 2.5)
+			draw_line(c + Vector2(-r * 0.35, r * 0.35), c + Vector2(r * 0.35, -r * 0.35), col, 2.5)
+			draw_circle(c, r * 0.22, col)
 		"chi":
 			draw_arc(c, r * 0.8, 0.0, TAU, 20, col, 2.5)
 			draw_circle(c, r * 0.35, col)

@@ -88,6 +88,18 @@
    "prep": "intro_1",
    "prep_frames": 48,
    "nota": "determinada: levanta rápido e volta decidida"
+  },
+  "varhen": {
+   "getup_delay": 26,
+   "getup_frames": 62,
+   "tired_pause": 24,
+   "win_pause": 18,
+   "walk_mult": 1.0,
+   "win_walk_mult": 1.0,
+   "prep": "intro_0",
+   "prep_frames": 58,
+   "nota": "[A] arruma o manto com desdém antes de agir"
   }
- }
+ },
+ "_pending": []
 }

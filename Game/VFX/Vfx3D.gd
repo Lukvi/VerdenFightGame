@@ -355,7 +355,7 @@ func _make_projectile(p: Dictionary) -> Node3D:
 				mi.material_override = mat(Color(0.92, 0.95, 1.0, 0.45), false)
 				mi.position = Vector3(randf_range(-0.4, 0.4), randf_range(-0.3, 0.4), randf_range(-0.2, 0.3))
 				root.add_child(mi)
-		"orb", "beam", "chain", "light_beam", "light_vines":
+		"orb", "beam", "chain", "light_beam", "light_vines", "verdun_wave", "specters":
 			NewCharFx.build_projectile(self, root, kind, dir)
 		_:
 			var mi := MeshInstance3D.new()

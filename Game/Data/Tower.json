@@ -129,6 +129,22 @@
     "title": "POR NAGDAAR",
     "text": "Nós sobrevivemos. Penélope vence a torre por Darius, por seu pai e pelo futuro de Nagdaar."
    }
+  },
+  "varhen": {
+   "ladder": [
+    "lena",
+    "penelope",
+    "caesar",
+    "marie",
+    "trinity",
+    "razor",
+    "dan"
+   ],
+   "ending": {
+    "title": "SEM AJUDA",
+    "text": "Varhen limpa a poeira do manto e declara que nunca precisou de reforços. Em silêncio, ele olha a torre inteira queimar em vermelho e admite, só para si, que foi divertido. [A]"
+   }
   }
- }
+ },
+ "_pending": []
 }

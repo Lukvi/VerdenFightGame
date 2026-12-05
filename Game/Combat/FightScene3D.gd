@@ -1089,7 +1089,7 @@ func _handle_events() -> void:
 						audio.sfx("steam")
 						for k in 3:   # vapor: translúcido e contido, para não esconder o lutador
 							vfx.puff(p + Vector3(randf_range(-0.25, 0.25), 0, 0), Color(0.88, 0.92, 0.98, 0.24), 0.12, 0.5, 26, 0.012)
-					"orb", "beam", "chain", "light_beam", "light_vines":
+					"orb", "beam", "chain", "light_beam", "light_vines", "verdun_wave", "specters":
 						_csfx(String(views[ai].cid), "spawn", "whoosh_big", String(ev["move"]), -3.0)
 						NewCharFx.spawn_fx(vfx, String(ev["move"]), p, a.facing)
 					"dart":

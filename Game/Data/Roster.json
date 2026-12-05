@@ -132,6 +132,22 @@
    "lose": "Pai... me perdoe.",
    "faction": "Resistência de Nagdaar",
    "feature": "Correntes e névoa: controle de espaço em médio alcance."
+  },
+  {
+   "id": "varhen",
+   "name": "Varhen",
+   "tag": "APRENDIZ DE MERLIM",
+   "style": "Varinha, runas vermelhas e vórtices negros. Domina o espaço com Fulgor Rubrum e Verdun, recua em runas e pune de perto com Assalto Vital.",
+   "difficulty": 4,
+   "stats": {
+    "Ataque": 3,
+    "Defesa": 2,
+    "Alcance": 5,
+    "Mobilidade": 4
+   },
+   "intro": "Uma luta? Que desperdício do meu tempo. Mas tudo bem, eu me divirto.",
+   "win": "Eu avisei que dava conta sozinho.",
+   "lose": "Tsc... isso não conta."
   }
  ],
  "locked_slots": 1

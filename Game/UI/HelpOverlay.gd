@@ -22,7 +22,7 @@ const LABELS := {
 	"sp_steam": "Explosão de vapor", "sp_dive": "Mergulho (no ar)", "ult_d1": "Asas de Mubarak", "ult_t1": "Veredito da Clarividência", "ult_t2": "Maré de Lumina", "ult_d2": "Arsenal do Príncipe", "ult_d3": "Inabalável (contra-ataque)",
 }
 const SHORT := {"ult_t3": "Luz", "ult_t1": "Veredito", "ult_t2": "Maré", "ult_d1": "Asas de Mubarak", "ult_d2": "Arsenal", "ult_d3": "Inabalável"}
-const RES_NAMES := {"meter": "medidor", "water": "água", "vapor": "vapor", "darts": "dardos", "nevoa": "névoa", "chi": "chi", "runa": "runa"}
+const RES_NAMES := {"meter": "medidor", "water": "água", "vapor": "vapor", "darts": "dardos", "nevoa": "névoa", "chi": "chi", "runa": "runa", "fulgor": "fulgor"}
 
 var sim
 var on := {}

@@ -1,0 +1,703 @@
+{
+ "id": "varhen",
+ "name": "Varhen",
+ "origin": "Varhen Dominus Blake, aprendiz de Merlim [C]; varinha, runas vermelhas, deslocamento rúnico/vórtice negro, Fulgor Rubrum, Fulgor Verdun, Assalto Vital, serpente de sangue em chamas e cinco guerreiros espectrais [C]. Números, ligação de golpes, nomes das ultimates (exceto Fulgor/Assalto/Guerreiros Espectrais) e finalizações: ADAPTAÇÃO [A]/criação [O] a aprovar. Elegância Arcana/despertar: NÃO IMPLEMENTADO (pendente do autor).",
+ "archetype": "Zoner arcano: projéteis, espaço e punição por runas",
+ "max_hp": 920,
+ "walk_speed": 0.05,
+ "jump_vy": 0.215,
+ "jump_vx": 0.05,
+ "moves": {
+  "light": {
+   "startup": 5,
+   "active": 3,
+   "recovery": 9,
+   "damage": 30,
+   "hitstun": 13,
+   "blockstun": 10,
+   "range": 1.25,
+   "height": "mid",
+   "knockback": 0.04,
+   "meter": 3.3,
+   "cancels": [
+    "heavy",
+    "low",
+    "medium",
+    "special"
+   ],
+   "dir_cancel": true
+  },
+  "medium": {
+   "startup": 8,
+   "active": 3,
+   "recovery": 13,
+   "damage": 52,
+   "hitstun": 17,
+   "blockstun": 12,
+   "range": 1.45,
+   "height": "mid",
+   "knockback": 0.06,
+   "meter": 5.72,
+   "cancels": [
+    "heavy",
+    "special"
+   ],
+   "adv": {
+    "from": 3,
+    "to": 8,
+    "vx": 0.03
+   },
+   "dir_cancel": true
+  },
+  "heavy": {
+   "startup": 15,
+   "active": 4,
+   "recovery": 22,
+   "damage": 98,
+   "hitstun": 23,
+   "blockstun": 15,
+   "range": 1.6,
+   "height": "mid",
+   "knockback": 0.14,
+   "meter": 10.78,
+   "cancels": [
+    "special"
+   ],
+   "dir_cancel": true
+  },
+  "low": {
+   "startup": 6,
+   "active": 3,
+   "recovery": 10,
+   "damage": 30,
+   "hitstun": 13,
+   "blockstun": 10,
+   "range": 1.1,
+   "height": "low",
+   "knockback": 0.04,
+   "meter": 3.3,
+   "cancels": [
+    "heavy",
+    "low_m",
+    "special"
+   ]
+  },
+  "low_m": {
+   "startup": 8,
+   "active": 3,
+   "recovery": 13,
+   "damage": 48,
+   "hitstun": 16,
+   "blockstun": 12,
+   "range": 1.3,
+   "height": "low",
+   "knockback": 0.05,
+   "meter": 5.28,
+   "cancels": [
+    "special"
+   ]
+  },
+  "air": {
+   "startup": 5,
+   "active": 6,
+   "recovery": 6,
+   "damage": 52,
+   "hitstun": 19,
+   "blockstun": 13,
+   "range": 1.15,
+   "height": "overhead",
+   "knockback": 0.07,
+   "meter": 5.72,
+   "cancels": [
+    "air_m",
+    "air_h"
+   ],
+   "reach_y": 1.9,
+   "air_move": true
+  },
+  "grab": {
+   "startup": 6,
+   "active": 2,
+   "recovery": 26,
+   "damage": 100,
+   "hitstun": 30,
+   "blockstun": 0,
+   "range": 1.15,
+   "height": "grab",
+   "knockback": 0.22,
+   "meter": 11.0,
+   "cancels": []
+  },
+  "air_m": {
+   "startup": 7,
+   "active": 5,
+   "recovery": 9,
+   "damage": 68,
+   "hitstun": 21,
+   "blockstun": 13,
+   "range": 1.2999999999999998,
+   "height": "overhead",
+   "knockback": 0.1,
+   "meter": 5.72,
+   "reach_y": 2.5,
+   "air_move": true,
+   "cancels": [
+    "air_m",
+    "air_h"
+   ]
+  },
+  "air_h": {
+   "startup": 12,
+   "active": 4,
+   "recovery": 14,
+   "damage": 99,
+   "hitstun": 26,
+   "blockstun": 18,
+   "range": 1.25,
+   "height": "overhead",
+   "knockback": 0.06,
+   "meter": 5.72,
+   "reach_y": 2.5,
+   "air_move": true,
+   "spike": true,
+   "cancels": []
+  },
+  "fwd_m": {
+   "startup": 11,
+   "active": 3,
+   "recovery": 15,
+   "damage": 59,
+   "hitstun": 19,
+   "blockstun": 13,
+   "range": 1.5,
+   "height": "overhead",
+   "knockback": 0.06,
+   "meter": 5.94,
+   "adv": {
+    "vx": 0.05,
+    "from": 1,
+    "to": 11
+   },
+   "cancels": [
+    "special"
+   ]
+  },
+  "fwd_h": {
+   "startup": 11,
+   "active": 4,
+   "recovery": 19,
+   "damage": 85,
+   "hitstun": 27,
+   "blockstun": 15,
+   "range": 1.5,
+   "height": "mid",
+   "knockback": 0.04,
+   "meter": 11.0,
+   "juggle": true,
+   "jump_cancel": true,
+   "cancels": [
+    "special"
+   ],
+   "launch": 0.2
+  },
+  "sweep": {
+   "startup": 11,
+   "active": 4,
+   "recovery": 21,
+   "damage": 72,
+   "hitstun": 22,
+   "blockstun": 12,
+   "range": 1.4000000000000001,
+   "height": "low",
+   "knockback": 0.1,
+   "meter": 5.28,
+   "kd": true,
+   "cancels": []
+  },
+  "sp_rubrum": {
+   "startup": 11,
+   "active": 1,
+   "recovery": 20,
+   "damage": 0,
+   "hitstun": 0,
+   "blockstun": 0,
+   "range": 0.1,
+   "height": "mid",
+   "knockback": 0.0,
+   "meter": 0.0,
+   "cancels": [],
+   "cost": {
+    "fulgor": 12
+   },
+   "spawn": [
+    {
+     "frame": 12,
+     "x": 0.8,
+     "y": 1.2,
+     "vx": 0.17,
+     "life": 62,
+     "hits": 1,
+     "kind": "orb",
+     "radius": 0.3,
+     "ry": 0.4,
+     "name": "sp_rubrum_proj",
+     "move": {
+      "damage": 54,
+      "hitstun": 20,
+      "blockstun": 12,
+      "knockback": 0.08,
+      "meter": 4.32,
+      "height": "mid"
+     }
+    }
+   ]
+  },
+  "sp_verdun": {
+   "startup": 9,
+   "active": 1,
+   "recovery": 18,
+   "damage": 0,
+   "hitstun": 0,
+   "blockstun": 0,
+   "range": 0.1,
+   "height": "mid",
+   "knockback": 0.0,
+   "meter": 0.0,
+   "cancels": [],
+   "cost": {
+    "fulgor": 15
+   },
+   "spawn": [
+    {
+     "frame": 10,
+     "x": 0.8,
+     "y": 1.1,
+     "vx": 0.3,
+     "life": 28,
+     "hits": 1,
+     "kind": "verdun_wave",
+     "radius": 0.36,
+     "ry": 0.55,
+     "name": "sp_verdun_proj",
+     "move": {
+      "damage": 36,
+      "hitstun": 14,
+      "blockstun": 10,
+      "knockback": 0.22,
+      "meter": 2.88,
+      "height": "mid"
+     }
+    }
+   ]
+  },
+  "sp_passo": {
+   "startup": 3,
+   "active": 8,
+   "recovery": 18,
+   "damage": 0,
+   "hitstun": 0,
+   "blockstun": 0,
+   "range": 0.1,
+   "height": "mid",
+   "knockback": 0.0,
+   "meter": 0.0,
+   "cancels": [],
+   "cost": {
+    "fulgor": 20
+   },
+   "no_hit": true,
+   "invuln": [
+    2,
+    10
+   ],
+   "adv": {
+    "from": 2,
+    "to": 10,
+    "vx": -0.19
+   }
+  },
+  "sp_espectros": {
+   "startup": 16,
+   "active": 2,
+   "recovery": 26,
+   "damage": 0,
+   "hitstun": 0,
+   "blockstun": 0,
+   "range": 0.1,
+   "height": "mid",
+   "knockback": 0.0,
+   "meter": 0.0,
+   "cancels": [],
+   "cost": {
+    "fulgor": 35
+   },
+   "no_hit": true,
+   "spawn": [
+    {
+     "frame": 17,
+     "x": 1.15,
+     "y": 0.9,
+     "vx": 0.02,
+     "life": 72,
+     "hits": 3,
+     "kind": "specters",
+     "radius": 0.55,
+     "ry": 0.6,
+     "name": "sp_espectros_proj",
+     "move": {
+      "damage": 26,
+      "hitstun": 22,
+      "blockstun": 14,
+      "knockback": 0.04,
+      "meter": 2.08,
+      "height": "mid",
+      "rate": 20
+     }
+    }
+   ]
+  },
+  "sp_rubrum_air": {
+   "startup": 7,
+   "active": 1,
+   "recovery": 16,
+   "damage": 0,
+   "hitstun": 0,
+   "blockstun": 0,
+   "range": 0.1,
+   "height": "mid",
+   "knockback": 0.0,
+   "meter": 0.0,
+   "cancels": [],
+   "cost": {
+    "fulgor": 15
+   },
+   "air_move": true,
+   "spawn": [
+    {
+     "frame": 8,
+     "x": 0.6,
+     "y": 1.0,
+     "vx": 0.16,
+     "life": 44,
+     "hits": 1,
+     "kind": "orb",
+     "radius": 0.26,
+     "ry": 0.5,
+     "name": "sp_rubrum_air_proj",
+     "move": {
+      "damage": 50,
+      "hitstun": 19,
+      "blockstun": 12,
+      "knockback": 0.07,
+      "meter": 4.0,
+      "height": "overhead"
+     },
+     "vy": -0.11
+    }
+   ]
+  },
+  "ult_v1": {
+   "startup": 12,
+   "active": 3,
+   "recovery": 30,
+   "damage": 0,
+   "hitstun": 0,
+   "blockstun": 0,
+   "range": 3.0,
+   "height": "mid",
+   "knockback": 0,
+   "meter": 0,
+   "unblockable": true,
+   "cost": {
+    "meter": 100
+   },
+   "cancels": [],
+   "cinematic": {
+    "id": "v1_serpente",
+    "frames": 370,
+    "gap": 1.4,
+    "hits": [
+     {
+      "f": 120,
+      "dmg": 26,
+      "fx": "flame"
+     },
+     {
+      "f": 150,
+      "dmg": 26,
+      "fx": "flame"
+     },
+     {
+      "f": 180,
+      "dmg": 26,
+      "fx": "flame"
+     },
+     {
+      "f": 225,
+      "dmg": 30,
+      "fx": "flame"
+     },
+     {
+      "f": 260,
+      "dmg": 30,
+      "fx": "flame"
+     },
+     {
+      "f": 360,
+      "dmg": 130,
+      "fx": "final"
+     }
+    ],
+    "end": {
+     "knock": 0.7,
+     "stun": 50
+    }
+   },
+   "line": "Serpente de Sangue e Fogo"
+  },
+  "ult_v2": {
+   "startup": 12,
+   "active": 3,
+   "recovery": 30,
+   "damage": 0,
+   "hitstun": 0,
+   "blockstun": 0,
+   "range": 2.6,
+   "height": "mid",
+   "knockback": 0,
+   "meter": 0,
+   "unblockable": true,
+   "cost": {
+    "meter": 100
+   },
+   "cancels": [],
+   "cinematic": {
+    "id": "v2_espectros",
+    "frames": 360,
+    "gap": 1.2,
+    "hits": [
+     {
+      "f": 110,
+      "dmg": 22,
+      "fx": "spectre"
+     },
+     {
+      "f": 128,
+      "dmg": 22,
+      "fx": "spectre"
+     },
+     {
+      "f": 146,
+      "dmg": 22,
+      "fx": "spectre"
+     },
+     {
+      "f": 164,
+      "dmg": 22,
+      "fx": "spectre"
+     },
+     {
+      "f": 182,
+      "dmg": 22,
+      "fx": "spectre"
+     },
+     {
+      "f": 250,
+      "dmg": 40,
+      "fx": "spectre"
+     },
+     {
+      "f": 300,
+      "dmg": 40,
+      "fx": "spectre"
+     },
+     {
+      "f": 350,
+      "dmg": 78,
+      "fx": "final"
+     }
+    ],
+    "end": {
+     "knock": 0.6,
+     "stun": 50
+    }
+   },
+   "line": "Guerreiros Espectrais"
+  },
+  "ult_v3": {
+   "startup": 12,
+   "active": 3,
+   "recovery": 30,
+   "damage": 0,
+   "hitstun": 0,
+   "blockstun": 0,
+   "range": 3.0,
+   "height": "mid",
+   "knockback": 0,
+   "meter": 0,
+   "unblockable": true,
+   "cost": {
+    "meter": 100
+   },
+   "cancels": [],
+   "cinematic": {
+    "id": "v3_circulo",
+    "frames": 380,
+    "gap": 1.4,
+    "hits": [
+     {
+      "f": 130,
+      "dmg": 28,
+      "fx": "ring"
+     },
+     {
+      "f": 154,
+      "dmg": 28,
+      "fx": "ring"
+     },
+     {
+      "f": 178,
+      "dmg": 28,
+      "fx": "ring"
+     },
+     {
+      "f": 202,
+      "dmg": 28,
+      "fx": "ring"
+     },
+     {
+      "f": 226,
+      "dmg": 28,
+      "fx": "ring"
+     },
+     {
+      "f": 370,
+      "dmg": 150,
+      "fx": "final"
+     }
+    ],
+    "end": {
+     "knock": 0.8,
+     "stun": 60
+    }
+   },
+   "line": "Círculo de Fulgor Rubrum"
+  },
+  "fin_v1": {
+   "startup": 12,
+   "active": 3,
+   "recovery": 30,
+   "damage": 0,
+   "hitstun": 0,
+   "blockstun": 0,
+   "range": 3.0,
+   "height": "mid",
+   "knockback": 0,
+   "meter": 0,
+   "unblockable": true,
+   "cost": {
+    "meter": 100
+   },
+   "cancels": [],
+   "cinematic": {
+    "id": "v4_pira",
+    "frames": 340,
+    "gap": 1.3,
+    "hits": [
+     {
+      "f": 100,
+      "dmg": 0,
+      "fx": "flame"
+     },
+     {
+      "f": 170,
+      "dmg": 0,
+      "fx": "flame"
+     },
+     {
+      "f": 300,
+      "dmg": 0,
+      "fx": "final"
+     }
+    ],
+    "end": {
+     "knock": 0.1,
+     "stun": 40
+    }
+   },
+   "line": "Pira Rubra",
+   "finisher": true
+  },
+  "fin_v2": {
+   "startup": 12,
+   "active": 3,
+   "recovery": 30,
+   "damage": 0,
+   "hitstun": 0,
+   "blockstun": 0,
+   "range": 3.0,
+   "height": "mid",
+   "knockback": 0,
+   "meter": 0,
+   "unblockable": true,
+   "cost": {
+    "meter": 100
+   },
+   "cancels": [],
+   "cinematic": {
+    "id": "v5_vortice",
+    "frames": 340,
+    "gap": 1.3,
+    "hits": [
+     {
+      "f": 100,
+      "dmg": 0,
+      "fx": "spectre"
+     },
+     {
+      "f": 170,
+      "dmg": 0,
+      "fx": "spectre"
+     },
+     {
+      "f": 300,
+      "dmg": 0,
+      "fx": "final"
+     }
+    ],
+    "end": {
+     "knock": 0.1,
+     "stun": 40
+    }
+   },
+   "line": "Vórtice Negro",
+   "finisher": true
+  }
+ },
+ "style": "mage_wand",
+ "specials": {
+  "neutral": "sp_rubrum",
+  "fwd": "sp_verdun",
+  "back": "sp_passo",
+  "down": "sp_espectros",
+  "air": "sp_rubrum_air"
+ },
+ "ults": {
+  "neutral": "ult_v1",
+  "fwd": "ult_v2",
+  "down": "ult_v3"
+ },
+ "resources": {
+  "fulgor": {
+   "max": 100,
+   "start": 60,
+   "regen": 0.05
+  }
+ },
+ "combo_notes": "Zoner: Fulgor Rubrum (orbe lento) controla o meio; Verdun empurra e abre espaço; Passo Rúnico recua com invulnerabilidade; Espectrais fecham o chão. Assalto Vital (agarrão) pune quem fica perto. [O] criação original.",
+ "finishers": {
+  "neutral": "fin_v1",
+  "down": "fin_v2"
+ },
+ "finisher_kind": "BRUTALITY"
+}

@@ -1,12 +1,73 @@
 {
-  "_doc": "Identidade visual por lutador. Formato em Game/Core/CharIdentity.gd. [A]=adaptação visual a partir do modelo; confirmar com o autor.",
-  "fighters": {
-    "varhen": {
-      "accent": [0.35, 0.60, 1.0],
-      "ult": [[0.35, 0.62, 1.0], [0.85, 0.92, 1.0]],
-      "eye_up": 0.05,
-      "hit": {"style": "arcane", "main": [0.40, 0.65, 1.0], "glow": [0.85, 0.93, 1.0], "slash": "blue", "tint": [0.55, 0.75, 1.0]},
-      "intro_fx": {"sp": [[0.5, 0.75, 1.0], 18, [0.4, 1.2], 0.2], "fog": [[0.2, 0.3, 0.55, 0.4], 6, [0.3, 0.8], 0.3], "fy": -0.3}
-    }
+ "_doc": "Identidade visual por lutador. Formato em Game/Core/CharIdentity.gd. [A]=adaptação visual a partir do modelo; confirmar com o autor.",
+ "fighters": {
+  "varhen": {
+   "accent": [
+    0.95,
+    0.2,
+    0.22
+   ],
+   "ult": [
+    [
+     0.95,
+     0.22,
+     0.2
+    ],
+    [
+     1.0,
+     0.7,
+     0.5
+    ]
+   ],
+   "hit": {
+    "style": "arcane",
+    "main": [
+     1.0,
+     0.3,
+     0.25
+    ],
+    "glow": [
+     1.0,
+     0.75,
+     0.55
+    ],
+    "slash": "orange",
+    "tint": [
+     1.0,
+     0.45,
+     0.35
+    ]
+   },
+   "intro_fx": {
+    "sp": [
+     [
+      1.0,
+      0.35,
+      0.25
+     ],
+     18,
+     [
+      0.4,
+      1.2
+     ],
+     0.2
+    ],
+    "fog": [
+     [
+      0.25,
+      0.04,
+      0.08,
+      0.4
+     ],
+     6,
+     [
+      0.3,
+      0.8
+     ],
+     0.3
+    ],
+    "fy": -0.3
+   }
   }
+ }
 }

@@ -718,3 +718,9 @@ Classificação: [C] nomes/falas/ultimates do briefing do responsável; [A] adap
 - `Tools/Roster/new_character.py` (esqueleto), `check_character.py` (BLOCKER/WARN), guia em `Documentation/Adicionar-Personagem.md`.
 - `Game/Combat/CinematicsGeneric.gd`: ultimates com `cinematic.id` sem coreografia própria usam fallback genérico (teste `cine_generic_test`).
 - Próximo: Varhen (modelo em rig, golpes, textos [A]/[O]).
+
+## Varhen (jogável, 1ª versão) — dez/2026
+- Modelo rigado (rig_external.py, LANDMARKS "varhen" + `arm_z`), retrato, kit zoner (`Tools/Roster/gen_varhen.py`), Identity vermelho/escarlate, recurso FULGOR no HUD.
+- Canônico [C] (livro): varinha, Assalto Vital (agarrão), Fulgor Rubrum (orbe), Fulgor Verdun (onda verde), Guerreiros Espectrais (vórtice negro, 5 espectros), serpente de sangue em chamas, deslocamento rúnico.
+- [A]/[O] a aprovar: números, falas de confronto (IntroLines), final da Torre, nomes "Pira Rubra"/"Vórtice Negro"/"Círculo de Fulgor Rubrum", finalizações. "Elegância Arcana"/despertar: NÃO implementado (a proposta anexada foi perdida no reset; reenviar).
+- Pendente: rosto animado (Face/chart+rig), coreografia própria das ultimates (hoje usam o fallback genérico), SFX próprios, capturas de projéteis.
