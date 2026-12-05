@@ -1,4 +1,5 @@
 extends RefCounted
+const CharIdentity = preload("res://Game/Core/CharIdentity.gd")
 ## Camada de apresentação das ultimates (só visual/áudio/câmera — nunca altera FightSim/FighterLogic):
 ## cut-in de abertura com congelamento, quadros de impacto, onda de choque, linhas radiais, kick de câmera,
 ## hitstop proporcional, reação da vítima, partículas estilizadas por personagem e números de dano.
@@ -29,7 +30,7 @@ const CUT_LEN := 40      ## quadros de congelamento no cut-in
 
 
 static func pal(cid: String) -> Array:
-	return PAL.get(cid, [Color(1, 0.9, 0.6), Color(1, 1, 1)])
+	return CharIdentity.ult_pair(cid, PAL.get(cid, [Color(1, 0.9, 0.6), Color(1, 1, 1)]))
 
 
 static func _uv(scene, p: Vector3) -> Vector2:

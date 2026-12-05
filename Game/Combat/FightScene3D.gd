@@ -1489,7 +1489,7 @@ func _ambient_fx() -> void:
 				elif who == "trinity":
 					vfx.slash_fx(mid, "gold", 4 if mv == "sp_lunge" else kind, 1.5 if big else 1.1, fl.facing, -25.0 * fl.facing, 12)
 				elif mv != "grab" and NewCharFx.has_identity(who):
-					var idp: Dictionary = NewCharFx.ID_PAL[who]
+					var idp: Dictionary = NewCharFx.id_pal(who)
 					vfx.slash_fx(mid, String(idp["slash"]), 1 if big else kind, 1.15 if big else 0.85, fl.facing, -25.0 * fl.facing, 11, idp["tint"])
 				elif mv != "grab":
 					vfx.slash_fx(mid, "orange", 4 if not big else 1, 0.8 if not big else 1.2, fl.facing, 0.0, 10)
@@ -1977,7 +1977,7 @@ func _update_camera_inner(snap: bool) -> void:
 		var fl = sim.f[s]
 		var kq: float = kk * kk * (3.0 - 2.0 * kk)
 		var orbit: float = (-0.5 + kq) * 0.35 * float(fl.facing)   # arco lento em volta do lutador
-		var hs: float = float(CharacterModel.HEIGHT_SCALE.get(ids[s], 1.0))   # lutadores mais altos: enquadra mais alto e mais longe
+		var hs: float = CharacterModel.height_scale_of(ids[s])   # lutadores mais altos: enquadra mais alto e mais longe
 		fov_d = 31.0 - kq * 4.0
 		var look := Vector3(fl.x, 1.38 + (hs - 1.0) * 0.4, 0.0)
 		var dist: float = (4.4 - kq * 0.8) * hs * (1.0 + (hs - 1.0) * 0.4)

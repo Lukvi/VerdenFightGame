@@ -1,4 +1,5 @@
 extends RefCounted
+const CharIdentity = preload("res://Game/Core/CharIdentity.gd")
 ## Diretor de cutscene de introdução (Game/Data/IntroCut.json): lista de planos por confronto.
 ## Só calcula: quem está em cena, qual clipe, onde fica a câmera. A FightScene3D aplica o resultado.
 const FILE := "res://Game/Data/IntroCut.json"
@@ -42,7 +43,15 @@ const FX := {
 }
 
 static func fx(who: String) -> Dictionary:
-	return FX.get(who, {})
+	return FX.get(who, CharIdentity.intro_fx(who))
+
+
+static func accent_of(who: String) -> Color:
+	return CharIdentity.accent(who, ACCENT.get(who, Color(1, 0.85, 0.5)))
+
+
+static func has_accent(who: String) -> bool:
+	return ACCENT.has(who) or CharIdentity.has(who)
 
 static var _lines := {}
 
@@ -58,23 +67,23 @@ static func _col(c: Color) -> Array:
 ## Roteiro padrão: rosto de A (fala A→B) → rosto de B (fala B→A) → plano duplo. Cores vêm do destaque de cada lutador;
 ## as falas são as de IntroLines.json (já existentes, [A]). Nada novo é inventado aqui.
 static func default_shots(a: String, b: String) -> Array:
-	if not ACCENT.has(a) or not ACCENT.has(b):
+	if not has_accent(a) or not has_accent(b):
 		return []
 	var out: Array = []
 	var side := 0
 	for pair in [[a, b], [b, a]]:
 		var who: String = pair[0]
 		var other: String = pair[1]
-		var ac: Color = ACCENT[who]
+		var ac: Color = accent_of(who)
 		var sgn := 1.0 if side == 0 else -1.0
-		out.append({"cam": "face", "who": who, "dur": 125, "up": float(EYE_UP.get(who, 0.1)), "ang": 44 if side == 0 else 38, "low": 0.16,
+		out.append({"cam": "face", "who": who, "dur": 125, "up": CharIdentity.eye_up(who, float(EYE_UP.get(who, 0.1))), "ang": 44 if side == 0 else 38, "low": 0.16,
 			"dist": [1.15, 0.85], "fov": [26, 20], "roll": 2.0 * sgn, "dark": 0.62,
 			"beats": [["idle", 0.2], ["intro_0" if side == 0 else "intro_2", 0.6], ["intro_1" if side == 0 else "intro_0", 1.0]],
 			"speaker": who.to_upper(), "line": _line(who, other),
 			"key": _col(Color(1.0, 0.9, 0.8).lerp(ac, 0.35)), "rim": _col(ac), "ember": _col(ac.lightened(0.25)), "fx": who})
 		side += 1
-	var ca: Color = ACCENT[a]
-	var cb: Color = ACCENT[b]
+	var ca: Color = accent_of(a)
+	var cb: Color = accent_of(b)
 	out.append({"cam": "two", "dur": 95, "dark": 0.3, "fov": [40, 34], "roll": [3.0, 0.0], "flash_end": 0.7,
 		"beats": {a: [["intro_2", 0.5], ["idle", 1.0]], b: [["intro_1", 0.5], ["idle", 1.0]]},
 		"speaker": "", "line": "", "key": [1.0, 0.9, 0.8], "rim": _col(ca.lerp(cb, 0.5)), "ember": _col(ca.lerp(cb, 0.5).lightened(0.2))})
@@ -142,7 +151,7 @@ static func color(shot: Dictionary, key: String, fallback: Color) -> Color:
 
 ## Close de vitória: rosto do vencedor em contra-plongée leve, fundo escuro, contorno na cor de destaque.
 static func victory_shot(who: String) -> Dictionary:
-	var ac: Color = ACCENT.get(who, Color(1, 0.85, 0.5))
-	return {"cam": "face", "who": who, "dur": 140, "up": float(EYE_UP.get(who, 0.1)), "ang": 28, "low": 0.28,
+	var ac: Color = accent_of(who)
+	return {"cam": "face", "who": who, "dur": 140, "up": CharIdentity.eye_up(who, float(EYE_UP.get(who, 0.1))), "ang": 28, "low": 0.28,
 		"dist": [1.45, 1.05], "fov": [28, 23], "roll": 0.0, "dark": 0.6, "beats": [],
 		"key": _col(Color(1.0, 0.9, 0.8).lerp(ac, 0.3)), "rim": _col(ac), "ember": _col(ac.lightened(0.25)), "fx": who}

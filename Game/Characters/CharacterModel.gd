@@ -1,4 +1,5 @@
 extends Node3D
+const CharIdentity = preload("res://Game/Core/CharIdentity.gd")
 ## Modelo 3D de lutador: carrega GLB, aplica toon, orienta para o plano lateral e aceita poses.
 ## Contrato: o modelo olha para +Z (padrão glTF); este nó gira 90 graus para olhar +X (direita da tela).
 
@@ -39,6 +40,11 @@ const HEIGHT_SCALE := {"hethepheres": 1.30}
 const BULK := {"hethepheres": Vector2(1.20, 1.14)}
 
 
+## Escala de altura efetiva: Identity.json -> tabela fixa -> 1.0.
+static func height_scale_of(fid: String) -> float:
+	return CharIdentity.height_scale(fid, float(HEIGHT_SCALE.get(fid, 1.0)))
+
+
 ## Carrega um .glb como cena (disco primeiro, recurso importado como reserva). Usado também pelos corpos rígidos das formas.
 static func load_scene(path: String) -> Node:
 	var abs_path := ProjectSettings.globalize_path(path)
@@ -77,10 +83,12 @@ func load_model(path: String, toon := true) -> bool:
 	twist_limit = not (fid in ["trinity", "dan"])
 	hand_relax = HAND_RELAX.get(fid, Vector3.ZERO)
 	head_damp = 0.3 if fid == "hethepheres" else 1.0
-	if HEIGHT_SCALE.has(fid):
-		model.scale = Vector3.ONE * float(HEIGHT_SCALE[fid])   # altura de elenco: Hethephéres é mais alta que Dan
-		if BULK.has(fid):
-			model.scale = Vector3(model.scale.x * BULK[fid].x, model.scale.y, model.scale.z * BULK[fid].y)
+	var hscale := height_scale_of(fid)
+	if hscale != 1.0:
+		model.scale = Vector3.ONE * hscale   # altura de elenco: Hethephéres é mais alta que Dan
+		var bk := CharIdentity.bulk(fid, BULK.get(fid, Vector2.ONE))
+		if bk != Vector2.ONE:
+			model.scale = Vector3(model.scale.x * bk.x, model.scale.y, model.scale.z * bk.y)
 	skeleton = find_skeleton(model)
 	if skeleton == null:
 		push_error("Modelo sem esqueleto: " + path)

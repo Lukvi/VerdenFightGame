@@ -1,4 +1,5 @@
 extends RefCounted
+const CharIdentity = preload("res://Game/Core/CharIdentity.gd")
 ## Efeitos exclusivos dos personagens novos (Marie, Lena, Hethephéres). Usa só os auxiliares de Vfx3D (nenhuma alteração
 ## nos efeitos de Trinity e Dan). Paletas: ADAPTAÇÃO visual a partir do modelo e do livro.
 ##   Marie: névoa carmesim (livro: névoa/esfera escarlate). Lena: luz dourada de varinha + fumaça branca do chi.
@@ -99,18 +100,24 @@ const ID_PAL := {
 }
 
 
+static func id_pal(who: String) -> Dictionary:
+	if ID_PAL.has(who):
+		return ID_PAL[who]
+	return CharIdentity.hit(who)
+
+
 static func has_identity(who: String) -> bool:
-	return ID_PAL.has(who)
+	return ID_PAL.has(who) or not CharIdentity.hit(who).is_empty()
 
 
 ## Golpe comum/pesado com a assinatura do lutador. v = Vfx3D.
 static func identity_hit(v, pos: Vector3, dir: int, strong: bool, who: String) -> void:
-	var p: Dictionary = ID_PAL[who]
+	var p: Dictionary = id_pal(who)
 	var main: Color = p["main"]
 	var glow: Color = p["glow"]
 	var tint: Color = p["tint"]
 	var rot := -20.0 if dir > 0 else 20.0
-	match who:
+	match String(p.get("style", who)):
 		"caesar":
 			v.slash_fx(pos, "gold", 2 if not strong else 1, 0.6 if not strong else 1.0, dir, rot, 9, tint)
 			v.glow_fx(pos, "trace_01", main, 0.7 if not strong else 1.1, 8, 1.4)
@@ -133,4 +140,12 @@ static func identity_hit(v, pos: Vector3, dir: int, strong: bool, who: String) -
 			if strong:
 				v.glow_fx(pos, "star_04", main, 1.1, 12, 1.4)
 				v.ring(pos, main, 0.10, 0.65, 12, true, 0.012)
+		_:
+			# estilo "arcane" (padrão dos lutadores novos): estalo de feitiço — corte tingido, brilho de varinha, centelhas
+			v.slash_fx(pos, String(p.get("slash", "blue")), 3 if not strong else 1, 0.75 if not strong else 1.1, dir, rot, 11, tint)
+			v.glow_fx(pos, "magic_02", main, 0.5 if not strong else 0.9, 10, 1.3)
+			v.spark_fx(pos, glow, 4 if not strong else 8, 0.2, 11, dir)
+			if strong:
+				v.glow_fx(pos, "star_04", glow, 1.0, 12, 1.3)
+				v.ring(pos, main, 0.10, 0.7, 12, true, 0.014)
 	v.dust_fx(Vector3(pos.x, 0.1, 0.3), Color(0.62, 0.58, 0.6, 0.5), 0.45 if not strong else 0.7, 2 if not strong else 3, 0.4, 24)

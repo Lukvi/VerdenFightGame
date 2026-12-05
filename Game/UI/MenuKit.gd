@@ -1,6 +1,7 @@
 extends RefCounted
 ## Kit visual compartilhado por todas as telas de menu (mesma linguagem: preto, dourado, vermelho escuro, púrpura).
 ## Funções estáticas que desenham num Control (`c`) com a área de projeto 1280x720. Só apresentação.
+const CharIdentity = preload("res://Game/Core/CharIdentity.gd")
 const Fonts = preload("res://Game/UI/Fonts.gd")
 const GOLD := Color(0.86, 0.70, 0.36)
 const GOLD_HI := Color(1.0, 0.90, 0.58)
@@ -332,7 +333,7 @@ static func accent(cid: String) -> Color:
 		"trinity": Color(1.0, 0.82, 0.45), "dan": Color(1.0, 0.58, 0.22), "marie": Color(1.0, 0.25, 0.35), "lena": Color(0.78, 0.6, 1.0),
 		"hethepheres": Color(0.6, 0.78, 1.0), "caesar": Color(1.0, 0.78, 0.30), "razor": Color(0.62, 0.42, 1.0), "penelope": Color(1.0, 0.55, 0.80),
 	}
-	return pal.get(cid, GOLD)
+	return CharIdentity.accent(cid, pal.get(cid, GOLD))
 
 
 # ------------------------------------------------------------------ fundos por tela
