@@ -10,7 +10,19 @@ const C3 = preload("res://Game/Combat/Cinematics3.gd")
 const C4 = preload("res://Game/Combat/Cinematics4.gd")
 const C5 = preload("res://Game/Combat/Cinematics5.gd")
 const C6 = preload("res://Game/Combat/Cinematics6.gd")
+const CG = preload("res://Game/Combat/CinematicsGeneric.gd")   # fallback genérico para ids sem coreografia própria
 const C7 = preload("res://Game/Combat/Cinematics7.gd")   # ultimates com mecânica própria (escritas à mão)
+
+## true se o id tem coreografia própria (as 7 classes C2..C7 ou as duas ultimates deste arquivo)
+static func is_known(id: String) -> bool:
+	return id in ["t3_luz", "d1_asas"] or id in C2.IDS or id in C3.IDS or id in C4.IDS or id in C5.IDS or id in C6.IDS or id in C7.IDS
+
+
+## Garante coreografia para qualquer id: se for desconhecido, registra o fallback genérico com a paleta do lutador.
+static func ensure(id: String, total: int, hits: Array, c1: Color, c2: Color) -> void:
+	if not is_known(id) and not CG.handles(id):
+		CG.register(id, total, hits, c1, c2)
+
 
 const T3_HITS := [150, 186, 222]
 const D1_HITS := [170, 230, 290]
@@ -54,6 +66,8 @@ static func strike_pulse(id: String, f: float) -> float:
 
 
 static func fighter(id: String, role: String, f: float, t: float, style: String, dir: int) -> Dictionary:
+	if CG.handles(id):
+		return CG.fighter(id, role, f, t, style, dir)
 	if id in C7.IDS:
 		return C7.fighter(id, role, f, t, style, dir)
 	if id in C6.IDS:
@@ -266,6 +280,8 @@ static func _d1_fighter(role: String, f: float, t: float, style: String, dir: in
 ## a_x: x do atacante; d_x: x da vítima (ambos mundo, no início da cinemática). Retorna {pos, look, fov, roll}
 static func camera(id: String, f: float, a_x: float, d_x: float, dir: int) -> Dictionary:
 	var mid := (a_x + d_x) * 0.5
+	if CG.handles(id):
+		return CG.camera(id, f, a_x, d_x, dir)
 	if id in C7.IDS:
 		return C7.camera(id, f, a_x, d_x, dir)
 	if id in C6.IDS:
@@ -326,6 +342,8 @@ static func camera(id: String, f: float, a_x: float, d_x: float, dir: int) -> Di
 # ============================================================================ mundo
 ## dark 0..1 escurece o cenário; flash 0..1 tela branca; gold 0..1 luz dourada na espada.
 static func world(id: String, f: float) -> Dictionary:
+	if CG.handles(id):
+		return CG.world(id, f)
 	if id in C7.IDS:
 		return C7.world(id, f)
 	if id in C6.IDS:
@@ -358,6 +376,9 @@ static func world(id: String, f: float) -> Dictionary:
 # ============================================================================ efeitos
 ## Chamado a cada quadro da cinemática (fora do hitstop). pos_* em mundo. Retorna nada; escreve em vfx.
 static func run_fx(id: String, f: int, vfx, a_x: float, d_x: float, dir: int, sword_tip: Vector3) -> void:
+	if CG.handles(id):
+		CG.run_fx(id, f, vfx, a_x, d_x, dir, CG.fighter(id, "victim", float(f), 0.0, "sword", dir)["off"])
+		return
 	if id in C7.IDS:
 		var vo7: Vector3 = C7.fighter(id, "victim", float(f), 0.0, "sword", dir)["off"]
 		C7.run_fx(id, f, vfx, a_x, d_x, dir, vo7)

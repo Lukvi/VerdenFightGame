@@ -712,3 +712,9 @@ Classificação: [C] nomes/falas/ultimates do briefing do responsável; [A] adap
 - Robustez: guarda `is_instance_valid(audio)` em FightScene3D._physics_process/_exit_tree.
 - Verificado: capturas reais dos 3 golpes (Tests/identity_fx_shots.gd) e de 5 arenas (Tests/arena_grade_shots.gd); run_tests 234, hitfeel 18, menu 30, survival 82 ok.
 - NÃO verificado: golpes em movimento (só quadros parados), ultimates desses 3, resto das 17 gradações (vi só cemitério, karamarraw, palusfor, gron, flerin — os tons são estimativas [A] e precisam do seu olho).
+
+## Sistema de adicionar personagens (dez/2026)
+- `Game/Data/Identity.json` + `Game/Core/CharIdentity.gd`: cor/ult/golpe/intro de cada lutador por DADOS (8 primeiros seguem nas tabelas antigas).
+- `Tools/Roster/new_character.py` (esqueleto), `check_character.py` (BLOCKER/WARN), guia em `Documentation/Adicionar-Personagem.md`.
+- `Game/Combat/CinematicsGeneric.gd`: ultimates com `cinematic.id` sem coreografia própria usam fallback genérico (teste `cine_generic_test`).
+- Próximo: Varhen (modelo em rig, golpes, textos [A]/[O]).

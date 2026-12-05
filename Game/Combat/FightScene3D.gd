@@ -17,6 +17,7 @@ const HudDraw = preload("res://Game/UI/HudDraw.gd")
 const TexUtil = preload("res://Game/Core/TexUtil.gd")
 const Vfx3D = preload("res://Game/VFX/Vfx3D.gd")
 const Cinematics = preload("res://Game/Combat/Cinematics.gd")
+const CharIdentity = preload("res://Game/Core/CharIdentity.gd")
 const NewCharFx = preload("res://Game/VFX/NewCharFx.gd")
 const CharSfx = preload("res://Game/Core/CharSfx.gd")
 const FighterAI = preload("res://Game/AI/FighterAI.gd")
@@ -1100,6 +1101,8 @@ func _handle_events() -> void:
 				if arena.has_method("on_ult"):
 					arena.on_ult(true)
 				cine_id = String(ev["move"])
+				var _up: Array = CharIdentity.ult_pair(String(views[int(sim.cine["att"])].cid), [Color(0.9, 0.9, 1.0), Color.WHITE])
+				Cinematics.ensure(cine_id, int(sim.cine["total"]), sim.cine["hits"], _up[0], _up[1])
 				_csfx(String(views[int(sim.cine["att"])].cid), "ult_charge", "ult_charge")
 				cine_start = [sim.f[sim.cine["att"]].x, sim.f[sim.cine["def"]].x]
 				hitstop = 0
@@ -1149,6 +1152,8 @@ func _handle_events() -> void:
 							n += 1
 					vfx.slash_arc(Vector3(d.x, 1.3 + 0.15 * n, 0.4), Color(1.0, 0.85, 0.45, 0.95), [-35.0, 28.0, -80.0][clampi(n - 1, 0, 2)], 2.2, 70, dir)
 					vfx.burst(Vector3(d.x, 1.3, 0.5), Color(1.0, 0.9, 0.6, 1.0), 12, 0.12, 16, 0.06)
+				elif Cinematics.CG.handles(cine_id):
+					Cinematics.CG.on_hit(cine_id, String(ev["move"]), int(sim.cine["frame"]) if sim.cine != null else 0, vfx, d.x, a.x, dir, Cinematics.CG.fighter(cine_id, "victim", float(sim.cine["frame"]), 0.0, "sword", dir)["off"].y if sim.cine != null else 0.0)
 				elif cine_id in Cinematics.C7.IDS:
 					var vy7: float = Cinematics.C7.fighter(cine_id, "victim", float(sim.cine["frame"]), 0.0, "sword", dir)["off"].y if sim.cine != null else 0.0
 					Cinematics.C7.on_hit(cine_id, String(ev["move"]), int(sim.cine["frame"]) if sim.cine != null else 0, vfx, d.x, a.x, dir, vy7)
