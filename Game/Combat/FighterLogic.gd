@@ -25,6 +25,9 @@ var tech_left := 0          ## janela de escape de agarrão (quadros restantes)
 var inv_left := 0           ## invulnerabilidade curta (quebra-combo, golpe de despertar)
 var breaker_used := false   ## um quebra-combo por combo
 var breaker_req := false    ## a simulação consome: o jogador pediu o quebra-combo neste quadro
+var elegance := 0.0         ## Elegância Arcana (Varhen): enche com feitiços à distância que acertam; cheia, acelera a regeneração e dobra a drenagem
+var eleg_left := 0
+var eleg_just := false
 var ex_just := false        ## apresentação: o especial reforçado começou neste quadro
 var wake_just := false      ## apresentação: golpe de despertar começou neste quadro
 
@@ -172,6 +175,20 @@ func form_mult(key: String) -> float:
 	return float(data.get("forms", {}).get(str(form), {}).get(key, 1.0))
 
 
+func eleg_mult(key: String) -> float:
+	return float(data.get("elegance", {}).get(key, 1.0)) if eleg_left > 0 else 1.0
+
+
+## Chamado pela simulação quando um projétil do lutador acerta. Só existe para quem tem "elegance" nos dados.
+func eleg_gain() -> void:
+	if not data.has("elegance") or eleg_left > 0:
+		return
+	elegance = minf(100.0, elegance + float(data["elegance"].get("gain", 20.0)))
+	if elegance >= 100.0:
+		eleg_left = int(data["elegance"].get("frames", 420))
+		eleg_just = true
+
+
 func awake_mult(key: String) -> float:
 	return float(data["awakening"].get(key, 1.0)) if awake_left > 0 else 1.0
 
@@ -180,6 +197,10 @@ func tick(inp: Dictionary) -> void:
 	state_frame += 1
 	awake_just = false
 	wake_just = false
+	eleg_just = false
+	if eleg_left > 0:
+		eleg_left -= 1
+		elegance = 100.0 * float(eleg_left) / float(data["elegance"].get("frames", 420))
 	ex_just = false
 	if tech_left > 0:
 		tech_left -= 1
@@ -221,7 +242,7 @@ func tick(inp: Dictionary) -> void:
 	for b in ["light", "medium", "heavy", "grab", "special", "ult"]:
 		if inp.get(b, false): _buf[b] = BUFFER_FRAMES
 	for k in res:
-		res[k] = minf(res_max[k], res[k] + res_regen[k])
+		res[k] = minf(res_max[k], res[k] + res_regen[k] * eleg_mult("regen_mult"))
 
 	var ax: int = int(inp.get("x", 0))
 	held_back = ax != 0 and ax == -facing
@@ -675,6 +696,8 @@ func _apply_physics() -> void:
 
 ## Chamado pelo FightSim. Retorna "hit", "block", "parry", "armor", "absorb", "counter_ult" ou "" (nada).
 func receive_hit(atk_move: Dictionary, attacker_facing: int, scale: float, atk_name := "", from_proj := false) -> String:
+	if eleg_left <= 0 and elegance > 0.0:
+		elegance = maxf(0.0, elegance - 25.0)   # ser atingido quebra a compostura
 	if manto_left > 0 and not atk_move.has("cinematic"):
 		# Manto de Dores: o dano é absorvido (guardado) e volta em onda de choque; sem stun nem empurrão
 		manto_store += int(round(float(atk_move["damage"]) * scale))

@@ -237,7 +237,7 @@ func _resolve_hits() -> void:
 			if a.lifesteal > 0.0 and a.hp > 0:
 				a.hp = mini(a.max_hp, a.hp + int(round(float(hp_before - d.hp) * a.lifesteal)))
 			if float(a.move.get("drain", 0.0)) > 0.0 and a.hp > 0:   # golpe que drena vida (Assalto Vital do Varhen)
-				a.hp = mini(a.max_hp, a.hp + int(round(float(hp_before - d.hp) * float(a.move["drain"]))))
+				a.hp = mini(a.max_hp, a.hp + int(round(float(hp_before - d.hp) * float(a.move["drain"]) * a.eleg_mult("drain_mult"))))
 
 
 # ------------------------------------------------------------------ esquiva perfeita e clash
@@ -356,6 +356,8 @@ func _tick_projectiles() -> void:
 					var o = f[int(p["owner"])]
 					if res == "hit" or res == "block":
 						o.meter = minf(100.0, o.meter + float(p["move"].get("meter", 0)))
+					if res == "hit":
+						o.eleg_gain()
 					_ev(res, int(p["owner"]), 1 - int(p["owner"]), hp_before - d.hp, String(p["name"]), float(p["x"]), float(p["y"]))
 					if res == "counter_ult":
 						# Escudo de Vento (Dan): o contra-ataque também pega projéteis, e a força do projétil volta somada ao golpe final

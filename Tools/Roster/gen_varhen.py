@@ -58,13 +58,15 @@ m["fin_v2"] = ult("v5_pira", 340, 1.3, hits([(100, 0, "flame"), (170, 0, "flame"
 m["grab"]["drain"] = 0.5   # Assalto Vital: devolve metade do dano como vida
 base.update({
     "id": "varhen", "name": "Varhen",
-    "origin": "Varhen Dominus Blake, aprendiz de Merlim [C]; varinha, runas vermelhas, deslocamento rúnico/vórtice negro, Fulgor Rubrum, Fulgor Verdun, Assalto Vital, serpente de sangue em chamas (livro) e cinco guerreiros espectrais [C]. Números, ligação de golpes, nomes das ultimates (exceto Fulgor/Assalto/Guerreiros Espectrais) e finalizações: ADAPTAÇÃO [A]/criação [O] a aprovar. Proposta (documento do autor): ultimates Tempestade de Verdun/Colapso Ósseo/Círculo Divino, fatality Consumação pelo Assalto Vital [C/A]. Elegância Arcana, Purificação Arcana e Esquiva Espectral: NÃO implementadas ainda.",
+    "origin": "Varhen Dominus Blake, aprendiz de Merlim [C]; varinha, runas vermelhas, deslocamento rúnico/vórtice negro, Fulgor Rubrum, Fulgor Verdun, Assalto Vital, serpente de sangue em chamas (livro) e cinco guerreiros espectrais [C]. Números, ligação de golpes, nomes das ultimates (exceto Fulgor/Assalto/Guerreiros Espectrais) e finalizações: ADAPTAÇÃO [A]/criação [O] a aprovar. Proposta (documento do autor): ultimates Tempestade de Verdun/Colapso Ósseo/Círculo Divino, fatality Consumação pelo Assalto Vital [C/A]. Elegância Arcana e Despertar (Representante de Merlim): implementados em versão simples [A]; Purificação Arcana e Esquiva Espectral: NÃO implementadas ainda.",
     "archetype": "Zoner arcano: projéteis, espaço e punição por runas",
     "max_hp": 920, "walk_speed": 0.05, "jump_vy": 0.215, "jump_vx": 0.05, "style": "mage_wand",
     "specials": {"neutral": "sp_rubrum", "fwd": "sp_verdun", "back": "sp_passo", "down": "sp_espectros", "air": "sp_rubrum_air"},
     "ults": {"neutral": "ult_v1", "fwd": "ult_v2", "down": "ult_v3"},
     "finishers": {"neutral": "fin_v1", "down": "fin_v2"},
     "resources": {"fulgor": {"max": 100, "start": 60, "regen": 0.05}},
+    "elegance": {"gain": 25.0, "frames": 420, "regen_mult": 2.0, "drain_mult": 2.0},
+    "awakening": {"name": "Representante de Merlim", "hp_frac": 0.3, "frames": 1200, "walk_mult": 1.15, "dmg_mult": 1.12, "color": [0.4, 1.0, 0.55]},
     "combo_notes": "Zoner: Fulgor Rubrum (orbe lento) controla o meio; Verdun empurra e abre espaço; Passo Rúnico recua com invulnerabilidade; Espectrais fecham o chão. Assalto Vital (agarrão) pune quem fica perto. [O] criação original.",
 })
 json.dump(base, open(P, "w", encoding="utf-8"), ensure_ascii=False, indent=1)

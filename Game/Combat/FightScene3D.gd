@@ -697,6 +697,10 @@ func _fx_low_hp() -> void:
 func _fx_boosts() -> void:
 	for i in 2:
 		var fl = sim.f[i]
+		if fl.eleg_just:
+			vfx.ring(Vector3(fl.x, 1.1, 0.4), Color(0.45, 1.0, 0.6, 0.95), 0.2, 2.2, 18, true)
+			audio.sfx("parry", 0.0, 1.3)
+			_toast("ELEGÂNCIA ARCANA")
 		if fl.ex_just or fl.wake_just:
 			vfx.ring(Vector3(fl.x, 1.1, 0.4), Color(1.0, 0.85, 0.4, 0.95), 0.2, 2.4, 18, true)
 			PostFx.pulse(0.4)
