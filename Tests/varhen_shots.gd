@@ -21,14 +21,19 @@ func _process(_d: float) -> bool:
 		f.show_intro = false
 		root.add_child(f)
 	if f != null and f.sim != null:
-		f.sim.f[0].meter = 100.0
+		f.sim.f[0].meter = 0.0
 		f.sim.f[0].res["fulgor"] = 100.0
+		var seq := ["sp_rubrum", "sp_verdun", "sp_espectros", "sp_passo"]
+		if n >= 90 and (n - 90) % 150 == 0 and (n - 90) / 150 < seq.size():
+			var a = f.sim.f[0]
+			a.x = -2.5; a.facing = 1; f.sim.f[1].x = 2.2; f.sim.f[1].facing = -1
+			a._start_move(seq[(n - 90) / 150])
 		for e in f.sim.last_events:
 			if int(e.get("attacker", -1)) != 0: continue
 			var t := String(e.get("type", ""))
 			var k := t + ":" + String(e.get("move", ""))
 			if t == "spawn" and not seen.has(k):
-				seen[k] = true; pend.append([n + 7, "proj_" + String(e.get("move", ""))])
+				seen[k] = true; pend.append([n + 9, "proj_" + String(e.get("move", ""))])
 			if t == "ult_start" and not seen.has(k):
 				seen[k] = true
 				for fr in [40, 120, 200, 280, 340]: pend.append([n + fr, "ult_%s_%d" % [String(e.get("move", "")), fr]])
@@ -36,7 +41,7 @@ func _process(_d: float) -> bool:
 			if n >= p[0]:
 				root.get_texture().get_image().save_png("%s/%s.png" % [dir, p[1]])
 				pend.erase(p)
-	if n > 3600:
+	if n > 700:
 		print("capturas: ", seen.keys())
 		return true
 	return false

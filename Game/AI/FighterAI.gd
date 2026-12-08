@@ -60,9 +60,11 @@ static func special_roles(fl) -> Dictionary:
 		var role := "strike"
 		if mv.has("spawn"):
 			var s0: Dictionary = mv["spawn"][0]
-			role = "zone" if float(s0.get("vx", 0.0)) == 0.0 else "ranged"
+			role = "zone" if absf(float(s0.get("vx", 0.0))) < 0.05 else "ranged"
 		elif mv.has("parry") or mv.has("absorb"):
 			role = "defense"
+		elif mv.has("adv") and float(mv["adv"].get("vx", 0.0)) <= -0.1:
+			role = "evade"   # recuo/teletransporte para trás (Passo Rúnico)
 		elif mv.has("adv") and float(mv["adv"].get("vx", 0.0)) >= 0.1 and float(mv.get("range", 0.0)) < 2.3:
 			role = "rush"
 		elif bool(mv.get("air_move", false)):
@@ -309,6 +311,10 @@ func _act(sim, me, op, toward: int, dist: float, out: Dictionary) -> Dictionary:
 				return _attack_out(me, "grab", toward)
 			out["x"] = toward
 		"retreat":
+			var ke := _find_role(me, roles, "evade")
+			if ke != "" and _can(me, roles[ke]["name"]) and dist < normal_reach + 0.6 and rng.randf() < 0.25:
+				_plan = "wait"
+				return _special_out(ke, toward)
 			out["x"] = -toward
 		"wait":
 			out["x"] = 0
@@ -316,10 +322,20 @@ func _act(sim, me, op, toward: int, dist: float, out: Dictionary) -> Dictionary:
 
 
 func _find_role(me, roles: Dictionary, role: String) -> String:
+	var found: Array = []
 	for key in roles:
 		if roles[key]["role"] == role:
-			return String(key)
-	return ""
+			found.append(String(key))
+	if found.is_empty():
+		return ""
+	if found.size() == 1:
+		return found[0]
+	# vários especiais com o mesmo papel (ex.: Rubrum e Verdun do Varhen): sorteia entre os que dá para pagar
+	var ok: Array = []
+	for k in found:
+		if _can(me, roles[k]["name"]):
+			ok.append(k)
+	return ok[rng.randi() % ok.size()] if not ok.is_empty() else found[0]
 
 
 func _special_out(key: String, toward: int) -> Dictionary:

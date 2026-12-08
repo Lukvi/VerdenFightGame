@@ -41,12 +41,12 @@ m["heavy"] = mv(15, 4, 22, 98, 23, 15, 1.6, kb=0.14, cancels=["special"], dir_ca
 m["grab"] = mv(6, 2, 26, 100, 30, 0, 1.15, h="grab", kb=0.22)    # Assalto Vital: palma rúnica que drena a energia vital [C]
 for k in ("sp_light_beam", "sp_chi_step", "sp_chi_read", "sp_chi_riposte", "sp_vines", "sp_light_air", "ult_l1", "ult_l2", "ult_l3", "fin_l1", "fin_l2"):
     m.pop(k, None)
-m["sp_rubrum"] = special(11, 1, 20, {"fulgor": 12}, spawn=[proj(12, 0.8, 1.2, 0.17, 62, "orb", "sp_rubrum_proj", 54, 20, 12, 0.08, radius=0.3, ry=0.4)])
+m["sp_rubrum"] = special(11, 1, 20, {"fulgor": 12}, spawn=[proj(12, 0.8, 1.2, 0.17, 62, "rubrum_lance", "sp_rubrum_proj", 54, 20, 12, 0.08, radius=0.3, ry=0.4)])
 m["sp_verdun"] = special(9, 1, 18, {"fulgor": 15}, spawn=[proj(10, 0.8, 1.1, 0.30, 28, "verdun_wave", "sp_verdun_proj", 36, 14, 10, 0.22, radius=0.36, ry=0.55)])
 m["sp_passo"] = special(3, 8, 18, {"fulgor": 20}, rng=0.1, no_hit=True, invuln=[2, 10], adv={"from": 2, "to": 10, "vx": -0.19})
 m["sp_espectros"] = special(16, 2, 26, {"fulgor": 35}, no_hit=True,
     spawn=[proj(17, 1.15, 0.9, 0.02, 72, "specters", "sp_espectros_proj", 26, 22, 14, 0.04, radius=0.55, ry=0.6, hits=3, rate=20)])
-m["sp_rubrum_air"] = special(7, 1, 16, {"fulgor": 15}, air_move=True, spawn=[proj(8, 0.6, 1.0, 0.16, 44, "orb", "sp_rubrum_air_proj", 50, 19, 12, 0.07, radius=0.26, ry=0.5, vy=-0.11, h="overhead")])
+m["sp_rubrum_air"] = special(7, 1, 16, {"fulgor": 15}, air_move=True, spawn=[proj(8, 0.6, 1.0, 0.16, 44, "rubrum_lance", "sp_rubrum_air_proj", 50, 19, 12, 0.07, radius=0.26, ry=0.5, vy=-0.11, h="overhead")])
 m["ult_v1"] = ult("v1_tempestade", 380, 1.3, hits([(110 + 18 * i, 20, "spectre") for i in range(5)] + [(250, 30, "spectre"), (300, 40, "verdun"), (370, 120, "final")]),
                   {"knock": 0.8, "stun": 55}, rng=3.0, line="Tempestade de Verdun & Legião Espectral")
 m["ult_v2"] = ult("v2_colapso", 330, 1.1, hits([(100, 40, "rune"), (150, 30, "bone"), (190, 30, "bone"), (230, 30, "bone"), (320, 110, "final")]),
