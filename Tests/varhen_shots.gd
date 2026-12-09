@@ -25,12 +25,12 @@ func _process(_d: float) -> bool:
 		if n == 40: f.sim.f[0].elegance = 60.0
 		if n == 50: root.get_texture().get_image().save_png("%s/hud.png" % dir)
 		f.sim.f[0].res["fulgor"] = 100.0
-		var seq := ["ult_v1", "ult_v2", "ult_v3"]
+		var seq := ["ult_v2", "ult_v3"]
 		if n >= 90: f.sim.f[0].meter = 100.0
 		if n >= 90 and (n - 90) % 520 == 0 and (n - 90) / 520 < seq.size():
 			var a = f.sim.f[0]
 			a.x = -2.5; a.facing = 1; f.sim.f[1].x = 2.2; f.sim.f[1].facing = -1
-			a._start_move(seq[(n - 90) / 520])
+			a.ult_force = seq[(n - 90) / 520]
 		for e in f.sim.last_events:
 			if int(e.get("attacker", -1)) != 0: continue
 			var t := String(e.get("type", ""))
@@ -44,7 +44,7 @@ func _process(_d: float) -> bool:
 			if n >= p[0]:
 				root.get_texture().get_image().save_png("%s/%s.png" % [dir, p[1]])
 				pend.erase(p)
-	if n > (1700 if not OS.get_cmdline_user_args().has("hud") else 60):
+	if n > (1200 if not OS.get_cmdline_user_args().has("hud") else 60):
 		print("capturas: ", seen.keys())
 		return true
 	return false

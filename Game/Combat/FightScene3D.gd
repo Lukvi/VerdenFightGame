@@ -1119,6 +1119,9 @@ func _handle_events() -> void:
 					vfx.ring(Vector3(sim.f[int(sim.cine["def"])].x, 1.1, 0.4), Color(1.0, 0.12, 0.1, 0.95), 0.2, 4.5, 20, true)
 				vfx.ring(Vector3(a.x, 1.2, 0.3), Color(1, 1, 1, 0.9), 0.2, 2.5, 14, true)
 				var ucol := Color(1.0, 0.88, 0.55) if views[ai].cid == "trinity" else (Color(1.0, 0.25, 0.35) if views[ai].cid == "marie" else (Color(1.0, 0.9, 0.5) if views[ai].cid == "lena" else (Color(0.8, 0.88, 1.0) if views[ai].cid == "hethepheres" else Color(1.0, 0.62, 0.3))))
+				var id_ult: bool = CharIdentity.entry(String(views[ai].cid)).has("ult")   # lutador novo: cores vêm da Identity.json
+				if id_ult:
+					ucol = _up[0]
 				if views[ai].cid in ["marie", "lena", "hethepheres"]:
 					# névoa carmesim própria (sem flipbook laranja/verde genérico)
 					vfx.ring(Vector3(a.x, 0.06, 0.2), Color(ucol.r, ucol.g, ucol.b, 0.7), 0.3, 3.5, 30)
@@ -1126,13 +1129,13 @@ func _handle_events() -> void:
 					for k in 3:
 						vfx.puff(Vector3(a.x + randf_range(-0.5, 0.5), 0.3 + 0.4 * k, 0.2), Color(ucol.r * 0.8, ucol.g * 0.5, ucol.b * 0.5, 0.35) if views[ai].cid == "marie" else Color(ucol.r, ucol.g, ucol.b, 0.18), 0.2, 0.8, 40, 0.01)
 				else:
-					vfx.flip_fx(Vector3(a.x, 1.2, 0.45), "charge", ucol, 3.0, 70, {"energy": 1.2, "fade": 0.3})
+					vfx.flip_fx(Vector3(a.x, 1.2, 0.45), "charge", ucol, 2.2 if id_ult else 3.0, 70, {"energy": 1.2, "fade": 0.3})
 				if views[ai].cid in ["marie", "lena", "hethepheres"]:
 					pass
 				elif views[ai].cid == "trinity":
 					vfx.flip_fx(Vector3(a.x, 1.2, 0.4), "lightstreaks", Color(1.0, 0.9, 0.6), 2.6, 50, {"energy": 1.0})
 				else:
-					vfx.flip_fx(Vector3(a.x, 1.2, 0.4), "vortex", Color(1.0, 0.65, 0.3), 2.6, 60, {"energy": 1.1})
+					vfx.flip_fx(Vector3(a.x, 1.2, 0.4), "vortex", _up[1] if id_ult else Color(1.0, 0.65, 0.3), 2.6, 60, {"energy": 1.1})
 				UltFx.start(self, ai, String(views[ai].cid), cine_id)
 			"ult_hit":
 				hitstop = 0
