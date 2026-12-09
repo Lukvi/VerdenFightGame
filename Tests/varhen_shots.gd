@@ -12,7 +12,7 @@ func _process(_d: float) -> bool:
 	if n == 1:
 		var a := OS.get_cmdline_user_args()
 		if a.size() > 0: dir = a[0]
-		if a.size() > 1: foe = a[1]
+		if a.size() > 1 and a[1] != "hud": foe = a[1]
 		f = FightScene.new()
 		f.ids = ["varhen", foe]
 		f.mode = "versus"
@@ -22,6 +22,8 @@ func _process(_d: float) -> bool:
 		root.add_child(f)
 	if f != null and f.sim != null:
 		f.sim.f[0].meter = 0.0
+		if n == 40: f.sim.f[0].elegance = 60.0
+		if n == 50: root.get_texture().get_image().save_png("%s/hud.png" % dir)
 		f.sim.f[0].res["fulgor"] = 100.0
 		var seq := ["sp_rubrum", "sp_verdun", "sp_espectros", "sp_passo"]
 		if n >= 90 and (n - 90) % 150 == 0 and (n - 90) / 150 < seq.size():
@@ -41,7 +43,7 @@ func _process(_d: float) -> bool:
 			if n >= p[0]:
 				root.get_texture().get_image().save_png("%s/%s.png" % [dir, p[1]])
 				pend.erase(p)
-	if n > 700:
+	if n > (700 if not OS.get_cmdline_user_args().has("hud") else 60):
 		print("capturas: ", seen.keys())
 		return true
 	return false

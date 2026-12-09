@@ -260,6 +260,19 @@ func _draw() -> void:
 				if text_level >= 1:
 					_txt(lf, Vector2(bx + bw + 10.0 if left else bx - 90.0, ry + 11.0), lab, HORIZONTAL_ALIGNMENT_LEFT if left else HORIZONTAL_ALIGNMENT_RIGHT, 80.0, 14, col.lightened(0.35), 3)
 			ry += 18.0
+		if fl.data.has("elegance"):   # Elegância Arcana (Varhen): barra fina verde; pulsa enquanto ativa
+			var ecol := Color(0.4, 1.0, 0.55)
+			var eact: bool = fl.eleg_left > 0
+			var ew := 230.0
+			var ex := x0 + 22.0 if left else x0 + w - 22.0 - ew
+			var eb := _para(ex, ex + ew, ry + 2.0, 7.0, -3.0)
+			draw_colored_polygon(eb, Color(0.06, 0.06, 0.1, 0.92))
+			if fl.elegance > 0.0:
+				_fill_grad(_para(ex, ex + ew * clampf(fl.elegance / 100.0, 0.0, 1.0), ry + 2.0, 7.0, -3.0), ecol.lightened(0.3 if eact else 0.1), ecol.darkened(0.35))
+			_outline(eb, ecol.lightened(0.2) if eact else GOLD.darkened(0.3), 1.5 if eact else 1.0)
+			if text_level >= 1:
+				_txt(lf, Vector2(ex + ew + 10.0 if left else ex - 90.0, ry + 10.0), "ELEGÂNCIA", HORIZONTAL_ALIGNMENT_LEFT if left else HORIZONTAL_ALIGNMENT_RIGHT, 80.0, 13, ecol.lightened(0.3), 3)
+			ry += 14.0
 		# combo
 		var c: Dictionary = combo[i]
 		if c["n"] >= 2 and c["t"] > 0:
