@@ -941,7 +941,8 @@ func _handle_events() -> void:
 		if t == "perfect_dodge":
 			_say(int(ev["attacker"]), "dodge")
 		elif t == "ult_start":
-			_say(int(ev["attacker"]), "ult", true)
+			var uk := "ult_" + String(ev["move"])   # fala própria da ultimate, se o lutador tiver
+			_say(int(ev["attacker"]), uk if Voice.count(String(ids[int(ev["attacker"])]), uk) > 0 else "ult", true)
 		var ai: int = ev["attacker"]
 		var a = sim.f[ai]
 		var d = sim.f[ev["defender"]]

@@ -243,6 +243,24 @@
    "round_win": [
     "Eficiente... e com classe.",
     "Se é para vencer, que seja com classe."
+   ],
+   "ult_v1_tempestade": [
+    "Fulgor Verdun!",
+    "Levantem-se, guerreiros. Fulgor Verdun!"
+   ],
+   "ult_v2_colapso": [
+    "Runa do Assalto Vital.",
+    "Sinta a sua energia ir embora."
+   ],
+   "ult_v3_circulo_divino": [
+    "Casthiel, Lunarys, Plads!",
+    "Círculo Divino, responda."
+   ],
+   "ult_v4_consumacao": [
+    "Eficiente... e com classe."
+   ],
+   "ult_v5_pira": [
+    "Arda."
    ]
   }
  },
