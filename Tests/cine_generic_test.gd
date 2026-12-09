@@ -4,6 +4,9 @@ const Cin = preload("res://Game/Combat/Cinematics.gd")
 
 class Stub:
 	var calls := 0
+	func glow_fx(_a = null, _b = null, _c = null, _d = null, _e = null, _f = null): calls += 1
+	func puff(_a = null, _b = null, _c = null, _d = null, _e = null, _f = null, _g = null): calls += 1
+	func spark_fx(_a = null, _b = null, _c = null, _d = null, _e = null, _f = null): calls += 1
 	func burst(_a = null, _b = null, _c = null, _d = null, _e = null, _f = null, _g = null, _h = null): calls += 1
 	func ring(_a = null, _b = null, _c = null, _d = null, _e = null, _f = null): calls += 1
 	func impact(_a = null, _b = null, _c = null, _d = null): calls += 1
@@ -38,6 +41,18 @@ func _init() -> void:
 	checks.append(["300 quadros completos", good])
 	Cin.CG.on_hit(id, "final", 220, st, 1.0, -1.0, 1, 0.0)
 	checks.append(["FX emitidos", st.calls > 0])
+	for tid in Cin.CG.THEMES:
+		Cin.ensure(tid, 380, hits, Color(0.3, 0.6, 1), Color.WHITE)
+		var tg := true
+		var st2 := Stub.new()
+		for f in range(0, 380):
+			var c2: Dictionary = Cin.camera(tid, float(f), -1.0, 1.0, 1)
+			if not (c2.has("pos") and c2.has("look") and c2.has("fov") and is_finite((c2["pos"] as Vector3).y)): tg = false
+			Cin.world(tid, float(f))
+			Cin.run_fx(tid, f, st2, -1.0, 1.0, 1, Vector3.ZERO)
+		for fx in ["spectre", "verdun", "rune", "bone", "ring", "hands", "flame", "final"]:
+			Cin.CG.on_hit(tid, fx, 100, st2, 1.0, -1.0, 1, 0.0)
+		checks.append(["tema " + tid, tg and st2.calls > 0])
 	for c in checks:
 		if c[1]:
 			ok += 1
