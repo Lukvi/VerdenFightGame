@@ -28,6 +28,8 @@ var breaker_req := false    ## a simulação consome: o jogador pediu o quebra-c
 var elegance := 0.0         ## Elegância Arcana (Varhen): enche com feitiços à distância que acertam; cheia, acelera a regeneração e dobra a drenagem
 var eleg_left := 0
 var eleg_just := false
+var spectral_cd := 0       ## Esquiva Espectral (Varhen): recarga
+var purge_just := false    ## Purificação Arcana acabou de limpar efeitos negativos (evento visual)
 var ex_just := false        ## apresentação: o especial reforçado começou neste quadro
 var wake_just := false      ## apresentação: golpe de despertar começou neste quadro
 
@@ -215,6 +217,9 @@ func tick(inp: Dictionary) -> void:
 		perfect_left -= 1
 	if perfect_cd > 0:
 		perfect_cd -= 1
+	if spectral_cd > 0:
+		spectral_cd -= 1
+	purge_just = false
 	if manto_left > 0:
 		manto_left -= 1
 	if guard_broken > 0:
@@ -380,6 +385,8 @@ func _try_ex() -> void:
 		for sp in move["spawn"]:
 			if sp is Dictionary and sp.has("move"):
 				_boost(sp["move"])
+				if sp["move"].has("ex_burn"):
+					sp["move"]["burn"] = sp["move"]["ex_burn"]
 	ex_just = true
 
 
@@ -389,6 +396,18 @@ static func _boost(m: Dictionary) -> void:
 	if int(m.get("hitstun", 0)) > 0:
 		m["hitstun"] = int(m["hitstun"]) + 4
 		m["blockstun"] = int(m.get("blockstun", 0)) + 3
+
+
+## Efeitos negativos que a Purificação Arcana consegue expulsar.
+func has_negative() -> bool:
+	return dot_left > 0 or specials_broken > 0 or guard_broken > 0
+
+
+func purge() -> void:
+	dot_left = 0
+	specials_broken = 0
+	guard_broken = 0
+	purge_just = true
 
 
 func _try_start(name: String) -> bool:
@@ -433,6 +452,10 @@ func _tick_actionable(inp: Dictionary, ax: int) -> void:
 			_consume("ult")
 			return
 		_consume("ult")
+	if _buf["special"] > 0 and _buf["grab"] > 0 and moves.has("purge") and has_negative() and _try_start("purge"):
+		_consume("special")
+		_consume("grab")
+		return
 	if _buf["special"] > 0:
 		var sp := _special_for(ax, crouching)
 		if specials_broken > 0:
@@ -596,6 +619,8 @@ func _start_move(name: String) -> void:
 	move_frame = 0
 	move_has_hit = false
 	move_was_blocked = false
+	if bool(move.get("purge", false)):
+		purge()
 	if not name.begins_with("air") and not move.get("air_move", false):
 		vx = 0.0
 	if move.has("v_set"):
@@ -730,6 +755,13 @@ func receive_hit(atk_move: Dictionary, attacker_facing: int, scale: float, atk_n
 			hp = maxi(1, hp - ad)
 			meter = minf(100.0, meter + float(atk_move.get("meter", 0)) * 0.5)
 			return "armor"
+	# Esquiva Espectral (Varhen): bloqueio no instante exato do golpe de contato; ele se desfaz em fumaça e reaparece atrás do atacante
+	if data.has("spectral") and not from_proj and spectral_cd <= 0 and held_back and guard_broken <= 0 and is_grounded() \
+			and state == S.BLOCK and state_frame <= int(data["spectral"].get("win", 8)) \
+			and str(atk_move.get("height", "mid")) != "grab" and not atk_move.get("unblockable", false) and not atk_move.has("cinematic"):
+		spectral_cd = int(data["spectral"].get("cd", 90))
+		meter = minf(100.0, meter + float(data["spectral"].get("meter", 8.0)))
+		return "spectral"
 	var height: String = atk_move.get("height", "mid")
 	var can_block: bool = held_back and guard_broken <= 0 and is_grounded() \
 		and state in [S.IDLE, S.WALK, S.CROUCH, S.BLOCK, S.BLOCKSTUN] \

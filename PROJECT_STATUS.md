@@ -730,3 +730,10 @@ Classificação: [C] nomes/falas/ultimates do briefing do responsável; [A] adap
 - Cada desafio é validado por simulação antes de entrar (`Tutorial._validate`), então só aparecem combos comprovadamente cumpríveis. Varhen tem menos desafios (heavy lento).
 - Correção de motor: cancelamento normal→especial agora funciona (a lista de dados usa "special", mas o código comparava o nome concreto). Afeta todos os lutadores.
 - Teste: `Tests/trials_test.gd` (56 ok).
+
+## Varhen: Esquiva Espectral e Purificação Arcana (do documento do autor)
+- Esquiva Espectral: segurar para trás no instante exato do golpe de contato (janela de 8 quadros, recarga 90): o golpe passa em falso, Varhen reaparece atrás do atacante, que fica 14 quadros atordoado. Fala "Sem classe alguma...". Dados em `varhen.json` → `spectral`.
+- Purificação Arcana: especial + agarrão juntos, 25 de medidor, só dispara se houver efeito negativo (sangramento/queimadura, especiais quebrados, guarda quebrada). Brilho dourado.
+- Fulgor Rubrum reforçado (especial + médio) agora queima por 3 s (`ex_burn`).
+- Ainda faltam: Guerreiros Espectrais automáticos no Despertar, projéteis duplos no Despertar, trajes e arenas alternativas, face animada, SFX próprio.
+- Teste: `Tests/varhen_spectral_test.gd`.

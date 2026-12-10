@@ -43,6 +43,8 @@ for k in ("sp_light_beam", "sp_chi_step", "sp_chi_read", "sp_chi_riposte", "sp_v
     m.pop(k, None)
 m["sp_rubrum"] = special(11, 1, 20, {"fulgor": 12}, spawn=[proj(12, 0.8, 1.2, 0.17, 62, "rubrum_lance", "sp_rubrum_proj", 54, 20, 12, 0.08, radius=0.3, ry=0.4)])
 m["sp_verdun"] = special(9, 1, 18, {"fulgor": 15}, spawn=[proj(10, 0.8, 1.1, 0.30, 28, "verdun_wave", "sp_verdun_proj", 36, 14, 10, 0.22, radius=0.36, ry=0.55)])
+m["sp_rubrum"]["spawn"][0]["move"]["ex_burn"] = {"frames": 180, "amt": 5}   # Rubrum reforçado: queimadura por 3 s [C/A]
+m["purge"] = special(8, 2, 14, {"meter": 25}, no_hit=True, purge=True)   # Purificação Arcana: estalo de dedos (especial + agarrão) [C/A]
 m["sp_passo"] = special(3, 8, 18, {"fulgor": 20}, rng=0.1, no_hit=True, invuln=[2, 10], adv={"from": 2, "to": 10, "vx": -0.19})
 m["sp_espectros"] = special(16, 2, 26, {"fulgor": 35}, no_hit=True,
     spawn=[proj(17, 1.15, 0.9, 0.02, 72, "specters", "sp_espectros_proj", 26, 22, 14, 0.04, radius=0.55, ry=0.6, hits=3, rate=20)])
@@ -58,13 +60,14 @@ m["fin_v2"] = ult("v5_pira", 340, 1.3, hits([(100, 0, "flame"), (170, 0, "flame"
 m["grab"]["drain"] = 0.5   # Assalto Vital: devolve metade do dano como vida
 base.update({
     "id": "varhen", "name": "Varhen",
-    "origin": "Varhen Dominus Blake, aprendiz de Merlim [C]; varinha, runas vermelhas, deslocamento rúnico/vórtice negro, Fulgor Rubrum, Fulgor Verdun, Assalto Vital, serpente de sangue em chamas (livro) e cinco guerreiros espectrais [C]. Números, ligação de golpes, nomes das ultimates (exceto Fulgor/Assalto/Guerreiros Espectrais) e finalizações: ADAPTAÇÃO [A]/criação [O] a aprovar. Proposta (documento do autor): ultimates Tempestade de Verdun/Colapso Ósseo/Círculo Divino, fatality Consumação pelo Assalto Vital [C/A]. Elegância Arcana e Despertar (Representante de Merlim): implementados em versão simples [A]; Purificação Arcana e Esquiva Espectral: NÃO implementadas ainda.",
+    "origin": "Varhen Dominus Blake, aprendiz de Merlim [C]; varinha, runas vermelhas, deslocamento rúnico/vórtice negro, Fulgor Rubrum, Fulgor Verdun, Assalto Vital, serpente de sangue em chamas (livro) e cinco guerreiros espectrais [C]. Números, ligação de golpes, nomes das ultimates (exceto Fulgor/Assalto/Guerreiros Espectrais) e finalizações: ADAPTAÇÃO [A]/criação [O] a aprovar. Proposta (documento do autor): ultimates Tempestade de Verdun/Colapso Ósseo/Círculo Divino, fatality Consumação pelo Assalto Vital [C/A]. Elegância Arcana e Despertar (Representante de Merlim): implementados em versão simples [A]; Esquiva Espectral (bloqueio no instante exato) e Purificação Arcana (especial + agarrão, 25 de medidor, só com efeito negativo): implementadas [A].",
     "archetype": "Zoner arcano: projéteis, espaço e punição por runas",
     "max_hp": 920, "walk_speed": 0.05, "jump_vy": 0.215, "jump_vx": 0.05, "style": "mage_wand",
     "specials": {"neutral": "sp_rubrum", "fwd": "sp_verdun", "back": "sp_passo", "down": "sp_espectros", "air": "sp_rubrum_air"},
     "ults": {"neutral": "ult_v1", "fwd": "ult_v2", "down": "ult_v3"},
     "finishers": {"neutral": "fin_v1", "down": "fin_v2"},
     "resources": {"fulgor": {"max": 100, "start": 60, "regen": 0.05}},
+    "spectral": {"win": 8, "cd": 90, "meter": 8.0},   # Esquiva Espectral: bloqueio no instante exato [C/A]
     "elegance": {"gain": 25.0, "frames": 420, "regen_mult": 2.0, "drain_mult": 2.0},
     "awakening": {"name": "Representante de Merlim", "hp_frac": 0.3, "frames": 1200, "walk_mult": 1.15, "dmg_mult": 1.12, "color": [0.4, 1.0, 0.55]},
     "combo_notes": "Zoner: Fulgor Rubrum (orbe lento) controla o meio; Verdun empurra e abre espaço; Passo Rúnico recua com invulnerabilidade; Espectrais fecham o chão. Assalto Vital (agarrão) pune quem fica perto. [O] criação original.",

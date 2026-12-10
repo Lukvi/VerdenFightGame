@@ -210,6 +210,14 @@ func _resolve_hits() -> void:
 						d.x = a.x - float(a.facing) * 0.7
 						d.facing = -d.facing
 				continue
+			"spectral":
+				# Esquiva Espectral: some em fumaça esmeralda e reaparece atrás do atacante; o golpe passa em falso
+				_ev("spectral", 1 - i, i, 0, a.move_name, d.x, 1.1)
+				d.x = clampf(a.x - float(a.facing) * 0.75, -FighterLogic.STAGE_HALF + 0.3, FighterLogic.STAGE_HALF - 0.3)
+				d.facing = -d.facing
+				a.force_stun(14, "parried")
+				_ev("spectral_in", 1 - i, i, 0, a.move_name, d.x, 1.1)
+				continue
 			"absorb", "armor":
 				_ev(res, i, 1 - i, hp_before - d.hp, a.move_name, hx, hy)
 				a.meter = minf(100.0, a.meter + float(a.move.get("meter", 0)))
@@ -358,6 +366,9 @@ func _tick_projectiles() -> void:
 						o.meter = minf(100.0, o.meter + float(p["move"].get("meter", 0)))
 					if res == "hit":
 						o.eleg_gain()
+						if p["move"].has("burn"):   # queimadura do Fulgor Rubrum reforçado
+							d.dot_left = int(p["move"]["burn"]["frames"])
+							d.dot_amt = int(p["move"]["burn"]["amt"])
 					_ev(res, int(p["owner"]), 1 - int(p["owner"]), hp_before - d.hp, String(p["name"]), float(p["x"]), float(p["y"]))
 					if res == "counter_ult":
 						# Escudo de Vento (Dan): o contra-ataque também pega projéteis, e a força do projétil volta somada ao golpe final

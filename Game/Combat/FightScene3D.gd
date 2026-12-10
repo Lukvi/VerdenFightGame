@@ -702,6 +702,11 @@ func _fx_boosts() -> void:
 			vfx.ring(Vector3(fl.x, 1.1, 0.4), Color(0.45, 1.0, 0.6, 0.95), 0.2, 2.2, 18, true)
 			audio.sfx("parry", 0.0, 1.3)
 			_toast("ELEGÂNCIA ARCANA")
+		if fl.purge_just:   # Purificação Arcana: estalo de dedos e brilho dourado
+			vfx.ring(Vector3(fl.x, 1.1, 0.4), Color(1.0, 0.88, 0.4, 0.95), 0.2, 2.0, 20, true)
+			vfx.burst(Vector3(fl.x, 1.2, 0.4), Color(1.0, 0.9, 0.5, 0.9), 26, 0.12, 30, 0.05)
+			audio.sfx("parry", 0.0, 1.6)
+			_toast("PURIFICAÇÃO ARCANA")
 		if fl.ex_just or fl.wake_just:
 			vfx.ring(Vector3(fl.x, 1.1, 0.4), Color(1.0, 0.85, 0.4, 0.95), 0.2, 2.4, 18, true)
 			PostFx.pulse(0.4)
@@ -939,8 +944,8 @@ func _handle_events() -> void:
 	for ev in sim.last_events:
 		mstats.event(ev)
 		var t: String = ev["type"]
-		if t == "perfect_dodge":
-			_say(int(ev["attacker"]), "dodge")
+		if t == "perfect_dodge" or t == "spectral_in":
+			_say(int(ev["attacker"]), "dodge", t == "spectral_in")
 		elif t == "ult_start":
 			var uk := "ult_" + String(ev["move"])   # fala própria da ultimate, se o lutador tiver
 			_say(int(ev["attacker"]), uk if Voice.count(String(ids[int(ev["attacker"])]), uk) > 0 else "ult", true)
@@ -949,6 +954,16 @@ func _handle_events() -> void:
 		var d = sim.f[ev["defender"]]
 		var p := Vector3(float(ev["pos"][0]), float(ev["pos"][1]), 0.5)
 		match t:
+			"spectral", "spectral_in":
+				var jade := Color(0.4, 1.0, 0.6, 0.9)
+				vfx.burst(Vector3(p.x, 1.1, 0.4), jade, 30, 0.14, 28, 0.05)
+				vfx.ring(Vector3(p.x, 1.0, 0.4), jade, 0.15, 1.8, 18, true)
+				if t == "spectral":
+					audio.sfx("parry", 0.0, 0.9)
+					hitstop = 4
+					_toast("ESQUIVA ESPECTRAL")
+				else:
+					audio.sfx("parry", 0.0, 1.4)
 			"perfect_dodge":
 				var gold := Color(1.0, 0.85, 0.35, 0.95)
 				vfx.ring(Vector3(a.x, 1.1, 0.4), gold, 0.2, 2.6, 22, true)
