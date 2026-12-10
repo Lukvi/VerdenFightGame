@@ -99,6 +99,8 @@ const CARDS := {
 	"train": {"title": "TREINO", "sub": "APRENDA E PRATIQUE", "cards": [
 		{"name": "TUTORIAL", "tag": "Do zero", "act": "play_tutorial", "hero": "lena",
 		 "txt": "Lições jogáveis de movimento, defesa, golpes aéreos, combos, especial e ultimate."},
+		{"name": "DESAFIOS DE COMBO", "tag": "Domine seu lutador", "act": "play_trials", "hero": "marie",
+		 "txt": "Sequências de combo feitas para o lutador que você escolher, geradas a partir dos cancelamentos dos golpes dele."},
 		{"name": "TREINAMENTO", "tag": "Boneco de treino", "act": "play_training", "hero": "dan",
 		 "txt": "Boneco com vida e medidor que se recuperam. F9 abre as ferramentas de teste."},
 		{"name": "CPU x CPU", "tag": "Assista e aprenda", "act": "play_watch", "hero": "penelope",
@@ -149,7 +151,7 @@ const MUSIC := {"title": "menu", "cards_adv": "menu", "cards_train": "menu", "ec
 const GAL_TABS := ["PERSONAGENS", "ANIMAÇÕES", "CENÁRIOS", "ARTES"]
 const OPT_TABS := ["ÁUDIO", "VÍDEO", "CONTROLES", "JOGABILIDADE", "ACESSIBILIDADE"]
 const STAT_LABEL := {"Ataque": "FORÇA", "Defesa": "DEFESA", "Alcance": "ALCANCE", "Mobilidade": "VELOCIDADE"}
-const MODE_NAMES := {"cpu": "CONTRA A CPU", "versus": "VERSUS LOCAL", "training": "TREINAMENTO", "watch": "CPU x CPU", "tower": "TORRE", "survival": "SOBREVIVÊNCIA", "tutorial": "TUTORIAL", "daily": "DESAFIO DIÁRIO", "tournament": "TORNEIO DOS REINOS"}
+const MODE_NAMES := {"cpu": "CONTRA A CPU", "versus": "VERSUS LOCAL", "training": "TREINAMENTO", "watch": "CPU x CPU", "tower": "TORRE", "survival": "SOBREVIVÊNCIA", "tutorial": "TUTORIAL", "trials": "DESAFIOS DE COMBO", "daily": "DESAFIO DIÁRIO", "tournament": "TORNEIO DOS REINOS"}
 const VERSION_TAG := "PROTÓTIPO · 2026.11"
 const EchoRun = preload("res://Game/Modes/EchoRun.gd")
 const MenuIcons = preload("res://Game/UI/MenuIcons.gd")
@@ -657,7 +659,7 @@ func _act(a: String) -> void:
 		return
 	if a in ["play_echoes", "play_tower", "play_survival", "play_tournament", "play_daily"]:
 		origin_hub = "cards_adv"
-	elif a in ["play_tutorial", "play_training", "play_watch"]:
+	elif a in ["play_tutorial", "play_trials", "play_training", "play_watch"]:
 		origin_hub = "cards_train"
 	else:
 		origin_hub = "main"
@@ -686,6 +688,9 @@ func _act(a: String) -> void:
 			go("select")
 		"play_tutorial":
 			mode = "tutorial"
+			go("select")
+		"play_trials":
+			mode = "trials"
 			go("select")
 		"play_versus":
 			mode = "versus"
@@ -744,6 +749,11 @@ func _select_confirm() -> void:
 			pool.append(String(r["id"]))
 		start_tournament.emit({"pool": pool, "humans": hs, "size": tour_size, "level": tour_level,
 			"seed": int(Time.get_unix_time_from_system()) % 100000, "pick": [pick[0], pick[1]]})
+		return
+	if mode == "trials":
+		var me2 := String(roster[cur]["id"])
+		start_fight.emit({"ids": [me2, "dan" if me2 == "hethepheres" else "hethepheres"], "mode": "training", "arena": "cemetery", "cpu": [-1, -1],
+			"ui_mode": "tutorial", "pick": [cur, cur], "arena_idx": 0, "cpu_level": cpu_level, "tutorial": true, "trials": true})
 		return
 	if mode == "tutorial":
 		var me := String(roster[cur]["id"])
@@ -1514,7 +1524,7 @@ func _draw_select() -> void:
 	MenuKit.top_shade(ui, 170.0, 0.75)
 	MenuKit.vignette(ui, 0.55)
 	var hk := MenuKit.ease_out(scr_t * 2.2)
-	var who := ["JOGADOR 1" if (mode not in ["tower", "survival", "tutorial", "tournament"] or (mode == "tournament" and tour_players == 2)) else "SEU LUTADOR", "JOGADOR 2" if (mode == "versus" or (mode == "tournament" and tour_players == 2)) else ("OPONENTE (CPU)" if mode in ["cpu", "watch"] else "BONECO DE TREINO")]
+	var who := ["JOGADOR 1" if (mode not in ["tower", "survival", "tutorial", "trials", "tournament"] or (mode == "tournament" and tour_players == 2)) else "SEU LUTADOR", "JOGADOR 2" if (mode == "versus" or (mode == "tournament" and tour_players == 2)) else ("OPONENTE (CPU)" if mode in ["cpu", "watch"] else "BONECO DE TREINO")]
 	if mode == "watch":
 		who[0] = "CPU 1"
 	MenuKit.header(ui, "ESCOLHA O LUTADOR", String(MODE_NAMES.get(mode, "")) + "  ·  " + String(who[phase]), hk)

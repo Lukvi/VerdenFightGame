@@ -57,7 +57,7 @@ func _draw() -> void:
 	var done: bool = tut.done_t >= 0
 	draw_rect(Rect2(x, y, w, 128), Color(0.03, 0.02, 0.06, 0.82))
 	draw_rect(Rect2(x, y, w, 128), Color(0.4, 1.0, 0.55, 0.9) if done else Color(GOLD, 0.7), false, 2.0)
-	draw_string(f, Vector2(x + 16, y + 26), "LIÇÃO %d DE %d" % [tut.idx + 1, tut.lessons.size()], HORIZONTAL_ALIGNMENT_LEFT, 240, 16, GOLD)
+	draw_string(f, Vector2(x + 16, y + 26), "%s %d DE %d" % [tut.label, tut.idx + 1, tut.lessons.size()], HORIZONTAL_ALIGNMENT_LEFT, 240, 16, GOLD)
 	draw_string(Fonts.title(800), Vector2(x + 16, y + 56), String(l["title"]) + ("  ✓" if done else ""), HORIZONTAL_ALIGNMENT_LEFT, w - 32, 28, Color(0.5, 1.0, 0.6) if done else Color(1, 0.95, 0.8))
 	MenuKit.para(self, fill(String(l["text"])), Vector2(x + 16, y + 82), w - 32, 17, Color(0.9, 0.88, 0.95), 21.0, null, 2)
 	var bar := Rect2(x + 16, y + 112, w - 32, 8)

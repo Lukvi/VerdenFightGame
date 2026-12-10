@@ -52,7 +52,7 @@ func _process(_dt: float) -> bool:
 	for c in ["adv", "train"]:
 		for cd in m.CARDS[c]["cards"]:
 			all_acts.append(cd["act"])
-	check(all_acts == ["play_echoes", "play_tower", "play_survival", "play_tournament", "play_daily", "play_tutorial", "play_training", "play_watch"], "Aventuras e Treino reúnem os 8 modos que saíram da lista principal")
+	check(all_acts == ["play_echoes", "play_tower", "play_survival", "play_tournament", "play_daily", "play_tutorial", "play_trials", "play_training", "play_watch"], "Aventuras e Treino reúnem os 9 modos que saíram da lista principal")
 	m._act("adv"); _finish_go()
 	check(m.screen == "cards_adv", "AVENTURAS abre a sub-tela de cartões")
 	m._act("play_tower"); _finish_go()

@@ -724,3 +724,9 @@ Classificação: [C] nomes/falas/ultimates do briefing do responsável; [A] adap
 - Canônico [C] (livro): varinha, Assalto Vital (agarrão), Fulgor Rubrum (orbe), Fulgor Verdun (onda verde), Guerreiros Espectrais (vórtice negro, 5 espectros), serpente de sangue em chamas, deslocamento rúnico.
 - Alinhado ao documento do autor (reenviado): ultimates Tempestade de Verdun & Legião Espectral, Colapso Ósseo, Círculo Divino; confrontos com Dan/Penélope/Trinity/Razor e frases de vitória literais; Assalto Vital drena 50% do dano (campo `drain`). Falta: Elegância Arcana, Purificação Arcana, Esquiva Espectral, despertar próprio, arenas e trajes alternativos.
 - Pendente: rosto animado (Face/chart+rig), coreografia própria das ultimates (hoje usam o fallback genérico), SFX próprios, capturas de projéteis.
+
+## Desafios de Combo
+- Novo modo no menu (card "DESAFIOS DE COMBO"): luta de treino contra boneco com sequências geradas do grafo de cancelamentos de cada lutador (`Tutorial.create_trials`).
+- Cada desafio é validado por simulação antes de entrar (`Tutorial._validate`), então só aparecem combos comprovadamente cumpríveis. Varhen tem menos desafios (heavy lento).
+- Correção de motor: cancelamento normal→especial agora funciona (a lista de dados usa "special", mas o código comparava o nome concreto). Afeta todos os lutadores.
+- Teste: `Tests/trials_test.gd` (56 ok).

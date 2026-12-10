@@ -32,6 +32,7 @@ const TutorialRun = preload("res://Game/Modes/Tutorial.gd")
 const TutorialPanel = preload("res://Game/UI/TutorialPanel.gd")
 var tutorial_on := false   ## modo Tutorial (treino com lições)
 var tutorial: RefCounted = null
+var trials_on := false     ## Desafios de Combo (usa o painel do tutorial com sequências do próprio lutador)
 const TrainingInfo = preload("res://Game/UI/TrainingInfo.gd")
 var train_info: Control = null   ## só no modo treino
 const HitFeel = preload("res://Game/Combat/HitFeel.gd")
@@ -355,7 +356,7 @@ func _ready() -> void:
 		show_intro = false
 	if tutorial_on:
 		train_info.shown = false
-		tutorial = TutorialRun.create(CharacterDB.load_character(ids[0]).get("moves", {}))
+		tutorial = TutorialRun.create_trials(CharacterDB.load_character(ids[0])) if trials_on else TutorialRun.create(CharacterDB.load_character(ids[0]).get("moves", {}))
 		var tp := TutorialPanel.new()
 		tp.tut = tutorial
 		cl.add_child(tp)

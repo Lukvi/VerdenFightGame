@@ -622,7 +622,8 @@ func _tick_attack(inp: Dictionary) -> void:
 					"heavy": target = ("air_h" if not is_grounded() else _ground_heavy(int(inp.get("x", 0))))
 					"special": target = _special_for(int(inp.get("x", 0)) if move.get("dir_cancel", false) else 0, crouching)
 					_: target = b
-				if target != "" and (target in cancels or _cancel_alias(target) in cancels) and moves.has(target) and can_pay(moves[target]):
+				var ok_cancel: bool = target in cancels or _cancel_alias(target) in cancels or (b == "special" and "special" in cancels)   # "special" nos dados = qualquer especial do kit
+				if target != "" and ok_cancel and moves.has(target) and can_pay(moves[target]):
 					_consume(b)
 					_pay(moves[target])
 					_start_move(target)

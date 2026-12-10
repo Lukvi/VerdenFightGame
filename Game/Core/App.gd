@@ -152,6 +152,7 @@ func _fight(cfg: Dictionary) -> void:
 	f.carry_hp = float(cfg.get("carry_hp", -1.0))
 	f.tournament = tour != null and bool(cfg.get("tournament", false))
 	f.tutorial_on = bool(cfg.get("tutorial", false))
+	f.trials_on = bool(cfg.get("trials", false))
 	f.mutator_ids = cfg.get("mutators", [])
 	f.daily = cfg.get("daily", {})
 	f.echo_id = String(cfg.get("echo", ""))
