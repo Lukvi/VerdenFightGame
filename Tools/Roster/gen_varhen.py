@@ -69,7 +69,7 @@ base.update({
     "resources": {"fulgor": {"max": 100, "start": 60, "regen": 0.05}},
     "spectral": {"win": 8, "cd": 90, "meter": 8.0},   # Esquiva Espectral: bloqueio no instante exato [C/A]
     "elegance": {"gain": 25.0, "frames": 420, "regen_mult": 2.0, "drain_mult": 2.0},
-    "awakening": {"name": "Representante de Merlim", "hp_frac": 0.3, "frames": 1200, "walk_mult": 1.15, "dmg_mult": 1.12, "color": [0.4, 1.0, 0.55]},
+    "awakening": {"name": "Representante de Merlim", "hp_frac": 0.3, "frames": 1200, "walk_mult": 1.15, "dmg_mult": 1.12, "drain_mult": 2.0, "double_proj": True, "auto_specters": True, "color": [0.4, 1.0, 0.55]},
     "combo_notes": "Zoner: Fulgor Rubrum (orbe lento) controla o meio; Verdun empurra e abre espaço; Passo Rúnico recua com invulnerabilidade; Espectrais fecham o chão. Assalto Vital (agarrão) pune quem fica perto. [O] criação original.",
 })
 json.dump(base, open(P, "w", encoding="utf-8"), ensure_ascii=False, indent=1)

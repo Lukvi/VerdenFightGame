@@ -45,6 +45,14 @@ const PAL := {
 			"sp_toque": ["pen_astral", 0.0], "sp_barreira": ["pen_chain", -2.0], "sp_riposte_p": ["cae_growl", 2.0]},
 		"spawn": {"corrente": ["pen_chain", 0.0], "nevoa": ["pen_mist", 0.0]}, "proj_hit": ["pen_hit", -2.0],
 	},
+	"varhen": {
+		"hit_light": ["var_hit", 0.0], "hit_heavy": ["var_hit", 3.0], "block": ["het_parry", -3.0],
+		"swing": ["var_swing", -1.0], "swing_big": ["var_swing", 1.0],
+		"ult_charge": ["var_ult_charge", 0.0], "ult_hit": ["var_ult_hit", 0.0], "ult_boom": ["var_ult_boom", 0.0],
+		"move": {"sp_rubrum": ["var_rubrum", 0.0], "sp_rubrum_air": ["var_rubrum", 0.0], "sp_verdun": ["var_verdun", 0.0],
+			"sp_passo": ["var_fold", 0.0], "sp_espectros": ["var_specters", 0.0], "purge": ["var_purge", 0.0], "grab": ["var_drain", 0.0]},
+		"spawn": {}, "proj_hit": ["var_hit", -2.0],
+	},
 	"caesar": {
 		"hit_light": ["cae_hit", 0.0], "hit_heavy": ["cae_hit", 3.0], "block": ["block", 0.0],
 		"swing": ["cae_swing", -1.0], "swing_big": ["cae_swing", 1.0],

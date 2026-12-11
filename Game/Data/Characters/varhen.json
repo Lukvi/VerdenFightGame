@@ -745,6 +745,9 @@
   "frames": 1200,
   "walk_mult": 1.15,
   "dmg_mult": 1.12,
+  "drain_mult": 2.0,
+  "double_proj": true,
+  "auto_specters": true,
   "color": [
    0.4,
    1.0,

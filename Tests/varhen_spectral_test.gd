@@ -38,5 +38,34 @@ func _init():
 	for fr in 30:
 		s3.tick([pg if fr == 3 else idle(), idle()])
 	chk(s3.f[0].meter >= 49.5, "sem efeito negativo não gasta medidor (%s)" % s3.f[0].meter)
+	# Despertar: projétil duplo, espectros automáticos na esquiva
+	var s4 = FS.new(DB.load_character("varhen"), DB.load_character("dan"))
+	s4.f[0].awake_left = 600
+	s4.f[0].res["fulgor"] = 100.0
+	var spc := idle(); spc["special"] = true
+	var n := 0
+	for fr in 40:
+		s4.tick([spc if fr == 2 else idle(), idle()])
+		for ev in s4.last_events:
+			if ev["type"] == "spawn": n += 1
+		if n == 1 and fr == 16: break
+	chk(n == 1 and s4.projs.size() >= 2, "despertar: projétil duplo (proj=%d)" % s4.projs.size())
+	var s5 = FS.new(DB.load_character("varhen"), DB.load_character("dan"))
+	s5.f[0].awake_left = 600
+	s5.f[0].res["fulgor"] = 100.0
+	var bk := idle(); bk["x"] = -1; bk["special"] = true
+	var specs := 0
+	for fr in 30:
+		s5.tick([bk if fr == 2 else idle(), idle()])
+	for p in s5.projs:
+		if p["kind"] == "specters": specs += 1
+	chk(specs >= 1, "despertar: espectros cobrem o passo (%d)" % specs)
+	# SFX próprios existem
+	var CS = load("res://Game/Core/CharSfx.gd")
+	var pal: Dictionary = CS.PAL["varhen"]
+	var names := [pal["hit_light"][0], pal["swing"][0], pal["ult_charge"][0], pal["ult_hit"][0], pal["ult_boom"][0], "var_fold", "var_purge"]
+	for k in pal["move"]: names.append(pal["move"][k][0])
+	for nm in names:
+		chk(FileAccess.file_exists("res://Assets/Audio/sfx/%s.wav" % nm), "sfx " + String(nm))
 	print("varhen_spectral_test: ok=%d bad=%d" % [ok, bad])
 	quit()

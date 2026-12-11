@@ -216,6 +216,8 @@ func _resolve_hits() -> void:
 				d.x = clampf(a.x - float(a.facing) * 0.75, -FighterLogic.STAGE_HALF + 0.3, FighterLogic.STAGE_HALF - 0.3)
 				d.facing = -d.facing
 				a.force_stun(14, "parried")
+				if d.awake_left > 0 and bool(d.data["awakening"].get("auto_specters", false)):
+					_cover_specters(1 - i)
 				_ev("spectral_in", 1 - i, i, 0, a.move_name, d.x, 1.1)
 				continue
 			"absorb", "armor":
@@ -245,7 +247,7 @@ func _resolve_hits() -> void:
 			if a.lifesteal > 0.0 and a.hp > 0:
 				a.hp = mini(a.max_hp, a.hp + int(round(float(hp_before - d.hp) * a.lifesteal)))
 			if float(a.move.get("drain", 0.0)) > 0.0 and a.hp > 0:   # golpe que drena vida (Assalto Vital do Varhen)
-				a.hp = mini(a.max_hp, a.hp + int(round(float(hp_before - d.hp) * float(a.move["drain"]) * a.eleg_mult("drain_mult"))))
+				a.hp = mini(a.max_hp, a.hp + int(round(float(hp_before - d.hp) * float(a.move["drain"]) * a.eleg_mult("drain_mult") * a.awake_mult("drain_mult"))))
 
 
 # ------------------------------------------------------------------ esquiva perfeita e clash
@@ -324,6 +326,9 @@ func _wall_splat(i: int) -> void:
 func _spawn_projectiles() -> void:
 	for i in 2:
 		var a = f[i]
+		if a.awake_left > 0 and a.state == FighterLogic.S.ATTACK and a.move_name == "sp_passo" and a.move_frame == 3 \
+				and bool(a.data["awakening"].get("auto_specters", false)):
+			_cover_specters(i)
 		if a.state != FighterLogic.S.ATTACK or a.move.is_empty() or not a.move.has("spawn"):
 			continue
 		for sp in a.move["spawn"]:
@@ -339,6 +344,31 @@ func _spawn_projectiles() -> void:
 					"name": String(sp.get("name", a.move_name)), "move": mv,
 				})
 				_ev("spawn", i, 1 - i, 0, String(sp.get("kind", "orb")), a.x + a.facing * float(sp.get("x", 0.6)), a.y + float(sp.get("y", 1.1)))
+				# Despertar (Varhen): feitiços elementais saem em projétil duplo
+				if a.awake_left > 0 and bool(a.data["awakening"].get("double_proj", false)) and String(sp.get("kind", "")) in ["rubrum_lance", "verdun_wave"]:
+					var tw: Dictionary = (projs[projs.size() - 1] as Dictionary).duplicate(true)
+					_pid += 1
+					tw["id"] = _pid
+					tw["y"] = float(tw["y"]) + 0.42
+					tw["vx"] = float(tw["vx"]) * 0.92
+					tw["move"]["damage"] = int(round(float(tw["move"].get("damage", 0)) * 0.7))
+					projs.append(tw)
+
+
+## Despertar (Varhen): os Guerreiros Espectrais surgem sozinhos para cobrir a esquiva.
+func _cover_specters(i: int) -> void:
+	var a = f[i]
+	if not a.moves.has("sp_espectros"):
+		return
+	for sp in a.moves["sp_espectros"].get("spawn", []):
+		_pid += 1
+		projs.append({
+			"id": _pid, "owner": i, "dir": a.facing, "x": a.x + a.facing * float(sp.get("x", 0.6)), "y": a.y + float(sp.get("y", 1.1)),
+			"vx": 0.0, "vy": 0.0, "life": int(sp.get("life", 60)) - 20, "hits": 2, "cd": 0, "age": 0, "rate": int(sp.get("rate", 20)),
+			"kind": String(sp.get("kind", "specters")), "radius": float(sp.get("radius", 0.5)), "ry": float(sp.get("ry", 0.6)),
+			"name": String(sp.get("name", "sp_espectros_proj")), "move": (sp["move"] as Dictionary).duplicate(),
+		})
+		_ev("spawn", i, 1 - i, 0, String(sp.get("kind", "specters")), a.x + a.facing * float(sp.get("x", 0.6)), a.y + float(sp.get("y", 1.1)))
 
 
 func _tick_projectiles() -> void:

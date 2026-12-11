@@ -705,7 +705,7 @@ func _fx_boosts() -> void:
 		if fl.purge_just:   # Purificação Arcana: estalo de dedos e brilho dourado
 			vfx.ring(Vector3(fl.x, 1.1, 0.4), Color(1.0, 0.88, 0.4, 0.95), 0.2, 2.0, 20, true)
 			vfx.burst(Vector3(fl.x, 1.2, 0.4), Color(1.0, 0.9, 0.5, 0.9), 26, 0.12, 30, 0.05)
-			audio.sfx("parry", 0.0, 1.6)
+			audio.sfx("var_purge", 0.0, 1.0)
 			_toast("PURIFICAÇÃO ARCANA")
 		if fl.ex_just or fl.wake_just:
 			vfx.ring(Vector3(fl.x, 1.1, 0.4), Color(1.0, 0.85, 0.4, 0.95), 0.2, 2.4, 18, true)
@@ -959,7 +959,7 @@ func _handle_events() -> void:
 				vfx.burst(Vector3(p.x, 1.1, 0.4), jade, 30, 0.14, 28, 0.05)
 				vfx.ring(Vector3(p.x, 1.0, 0.4), jade, 0.15, 1.8, 18, true)
 				if t == "spectral":
-					audio.sfx("parry", 0.0, 0.9)
+					audio.sfx("var_fold", 0.0, 1.0)
 					hitstop = 4
 					_toast("ESQUIVA ESPECTRAL")
 				else:

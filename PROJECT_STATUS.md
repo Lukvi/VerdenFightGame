@@ -737,3 +737,8 @@ Classificação: [C] nomes/falas/ultimates do briefing do responsável; [A] adap
 - Fulgor Rubrum reforçado (especial + médio) agora queima por 3 s (`ex_burn`).
 - Ainda faltam: Guerreiros Espectrais automáticos no Despertar, projéteis duplos no Despertar, trajes e arenas alternativas, face animada, SFX próprio.
 - Teste: `Tests/varhen_spectral_test.gd`.
+
+## Varhen: Despertar completo e SFX próprios
+- Despertar ("Representante de Merlim"): Rubrum e Verdun saem em projétil duplo (o gêmeo causa 70% do dano), Assalto Vital drena em dobro e os Guerreiros Espectrais surgem sozinhos ao dar o passo (Sp. Passo) e na Esquiva Espectral.
+- SFX originais por síntese (`Tools/Audio/synth_varhen_sfx.py`, 11 sons `var_*`), ligados em `CharSfx.PAL["varhen"]`.
+- Ainda faltam: face animada, arenas alternativas (Câmara de Arenito, Círculo de Selamento, Praça de Geerd). Trajes alternativos foram dispensados pelo autor por ora.
