@@ -747,3 +747,7 @@ Classificação: [C] nomes/falas/ultimates do briefing do responsável; [A] adap
 - Módulo `Game/Arenas/Selamento.gd` (id `selamento`): planície sombria, círculo de terra queimada com runas que pulsam (evento "pulso"), cinzas à deriva (evento "cinzas"), ossadas, árvores mortas, céu de brasa. Golpes fortes acendem as runas; a ultimate acende o selo todo. Tudo visual.
 - Ligada em Stage3D, Arenas.json, AmbientBed, PostFx e nos testes de arena. Captura: `Tests/arena_shots.gd -- <dir> selamento`.
 - Pendentes das arenas do documento do Varhen: Câmara de Arenito (Zigurate de Flerin) e Praça de Geerd.
+
+## Varhen: rosto animado
+- Rig de rosto (piscar, olhar pesado, fala A/B/O) pelo pipeline padrão: `regions.json`/`geo.json` → `face_auto.py` → `face_paint.py` (com `CLEAN`, nova faixa limpa sob o nariz) → `face_install.sh`. Originais em `*.orig`.
+- Conferido só em capturas estáticas (`face_states.gd`); `face_test` 81/81, `check_character` sem WARN. Não testado em movimento na partida real.

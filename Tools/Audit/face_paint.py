@@ -111,6 +111,9 @@ def mouth_variant(base, mouth, cfg, state):
 # estilização de rosto fotográfico: (elipse da pele, olhos [(cx,cy,hw,tilt)])
 STYLE = {'hethepheres': ((530, 520, 330, 420), [(375, 285, 90, -5), (690, 285, 90, 5)])}
 
+# faixa escura da malha sob o nariz (emenda das duas camadas do gráfico): caixa (x0, x1, y0, y1) no gráfico de rosto
+CLEAN = {'varhen': (230, 800, 515, 575)}
+
 TONE = {'marie': ((510, 600, 340, 330, 390), (0.84, 0.78, 0.76))}
 
 def clean_band(chart, box):
@@ -137,6 +140,7 @@ def main(cid, d):
     else:   # proposta automática (face_auto.py), revisada nas capturas
         pr = json.load(open(f'{d}/proposal.json'))
         cfg = {'eyes': [tuple(e) for e in pr.get('eyes', [])], 'mouth': tuple(pr['mouth']), 'lash': (50, 36, 38), 'inner': (70, 28, 40), 'teeth': (235, 228, 220)}
+        if cid in CLEAN: cfg['clean'] = CLEAN[cid]
         if not cfg['eyes']: cfg['eyes'] = [(CH // 2, 200, 0, 60, -20, 20, 20)]   # sem olhos: banda inofensiva, nunca selecionada pelo FaceAnim
     atlas = cv2.cvtColor(cv2.imread(f'{d}/{cid}_albedo.png'), cv2.COLOR_BGR2RGB)
     H, W = atlas.shape[:2]

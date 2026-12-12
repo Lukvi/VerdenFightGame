@@ -7,5 +7,6 @@
  "hethepheres": {"eyes": true, "eye_l": [160, 90, 42, 17], "eye_r": [335, 90, 42, 17], "mouth": [255, 210, 48, 15]},
  "caesar": {"eyes": false, "mouth": [245, 340, 32, 10]},
  "razor": {"eyes": false, "mouth": [225, 318, 32, 11]},
- "penelope": {"eyes": true, "eye_l": [218, 248, 42, 17], "eye_r": [323, 253, 42, 17], "mouth": [248, 348, 32, 13]}
+ "penelope": {"eyes": true, "eye_l": [218, 248, 42, 17], "eye_r": [323, 253, 42, 17], "mouth": [248, 348, 32, 13]},
+ "varhen": {"eyes": true, "eye_l": [200, 176, 26, 11], "eye_r": [308, 174, 26, 11], "mouth": [246, 275, 32, 11]}
 }
