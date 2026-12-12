@@ -60,6 +60,28 @@ func _init():
 	for p in s5.projs:
 		if p["kind"] == "specters": specs += 1
 	chk(specs >= 1, "despertar: espectros cobrem o passo (%d)" % specs)
+	# IA nível 2 do Varhen usa a Esquiva Espectral contra um adversário agressivo
+	var AI = load("res://Game/AI/FighterAI.gd")
+	var uses := 0
+	for sd in 6:
+		var s6 = FS.new(DB.load_character("varhen"), DB.load_character("dan"))
+		s6.f[0].x = -0.5; s6.f[1].x = 0.5
+		var ai0 = AI.new(0, 2, 100 + sd)
+		var atk := idle(); atk["light"] = true
+		for fr in 400:
+			var i1 := atk if fr % 40 == 5 else idle()
+			s6.tick([ai0.decide(s6), i1])
+			for ev in s6.last_events:
+				if ev["type"] == "spectral": uses += 1
+	chk(uses >= 1, "IA do Varhen usa a Esquiva Espectral (%d)" % uses)
+	var s7 = FS.new(DB.load_character("varhen"), DB.load_character("dan"))
+	s7.f[0].meter = 60.0; s7.f[0].dot_left = 400; s7.f[0].dot_amt = 1
+	var ai7 = AI.new(0, 2, 3)
+	var purged := false
+	for fr in 300:
+		s7.tick([ai7.decide(s7), idle()])
+		if s7.f[0].purge_just: purged = true
+	chk(purged, "IA do Varhen usa a Purificação Arcana")
 	# SFX próprios existem
 	var CS = load("res://Game/Core/CharSfx.gd")
 	var pal: Dictionary = CS.PAL["varhen"]

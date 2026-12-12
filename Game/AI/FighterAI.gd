@@ -22,6 +22,7 @@ var _think := 0
 var _plan := "approach"
 var _plan_left := 0
 var _threat_frames := 0
+var _spec_hold := 0
 var _out := {}
 var _next_btn := ""
 var _down_next := false
@@ -97,6 +98,23 @@ func _extras(sim, out: Dictionary) -> Dictionary:
 			_tech_at = maxi(2, int(op.move["startup"]) - 3) if rng.randf() < [0.1, 0.35, 0.6][lv] else -1
 		if _tech_at > 0 and op.move_frame == _tech_at:
 			out["grab"] = true
+	# Varhen: Purificação Arcana (limpa efeitos negativos) e Esquiva Espectral (bloqueio no instante exato)
+	if lv >= 1 and me.moves.has("purge") and me.has_negative() and me.is_actionable() and me.meter >= 25.0 and rng.randf() < [0.0, 0.05, 0.12][lv]:
+		out["special"] = true
+		out["grab"] = true
+		return out
+	if _spec_hold > 0:
+		_spec_hold -= 1
+		out["x"] = -me.facing
+		return out
+	if lv >= 1 and me.data.has("spectral") and me.spectral_cd <= 0 and me.guard_broken <= 0 and me.y <= 0.0 and op.state == S.ATTACK \
+			and not op.move.is_empty() and not op.move.get("no_hit", false) and float(op.move.get("damage", 0)) > 0.0 \
+			and str(op.move.get("height", "")) != "grab" and absf(op.x - me.x) < reach(op.move) + 0.4:
+		var left: int = int(op.move["startup"]) - op.move_frame
+		if left == 4 and rng.randf() < [0.0, 0.35, 0.7][lv]:
+			_spec_hold = 8
+			out["x"] = -me.facing
+			return out
 	if out.get("special", false) and not out.get("ult", false) and me.meter >= FighterLogic.EX_COST and lv >= 1 and rng.randf() < 0.3:
 		out["medium"] = true
 	return out
