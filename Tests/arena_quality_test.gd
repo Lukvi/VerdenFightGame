@@ -24,7 +24,7 @@ func _inst(n: Node) -> int:
 func _process(_d: float) -> bool:
 	fr += 1
 	if fr == 2:
-		for id in ["karamarraw", "selamento", "muros_horror", "yettus", "gron", "montainezz", "rodi"]:
+		for id in ["karamarraw", "selamento", "camara_arenito", "praca_geerd", "muros_horror", "yettus", "gron", "montainezz", "rodi"]:
 			var inst := []
 			for q in 3:
 				OS.set_environment("VERDEN_ARENAQ", str(q))

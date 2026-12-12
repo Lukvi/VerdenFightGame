@@ -36,6 +36,10 @@ func _process(_d: float) -> bool:
 			for hd in m.hooded: hd["n"].visible = true
 			m.hooded[0]["n"].position.x = -6.8; m.hooded[1]["n"].position.x = 5.2; m.hooded[2]["n"].position.x = 7.4
 			m._apply_dawn()
+		elif aid == "camara_arenito":
+			m.flare = 1.0; m.dust = 1.0
+		elif aid == "praca_geerd":
+			m.gust = 1.0; m.boost = 1.0
 		elif aid == "selamento":
 			m.pulse_t = 1.2; m.flash = 0.5; m.gust = 0.8
 		elif aid == "karamarraw":

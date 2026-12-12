@@ -751,3 +751,8 @@ Classificação: [C] nomes/falas/ultimates do briefing do responsável; [A] adap
 ## Varhen: rosto animado
 - Rig de rosto (piscar, olhar pesado, fala A/B/O) pelo pipeline padrão: `regions.json`/`geo.json` → `face_auto.py` → `face_paint.py` (com `CLEAN`, nova faixa limpa sob o nariz) → `face_install.sh`. Originais em `*.orig`.
 - Conferido só em capturas estáticas (`face_states.gd`); `face_test` 81/81, `check_character` sem WARN. Não testado em movimento na partida real.
+
+## Arenas do documento do Varhen (completas)
+- `camara_arenito` (Zigurate de Flerin — Câmara de Arenito): salão de adobe, pilares com runas âmbar, tapeçarias, mesa oval, tochas que avivam (evento "tochas"), feixes de luz com poeira (evento "poeira"), vasos que tombam com golpes fortes.
+- `praca_geerd` (Veroogh — Praça de Geerd ao Entardecer): neve caindo, estátuas nevadas, lanternas de chama viva, fachada de O Porco Dourado com janelas acesas; eventos "neve" e "lanternas". A transição para o interior da estalagem ficou de fora.
+- Visual mais simples que o Selamento; revisar na SUA Godot (iluminação da Câmara está bem alaranjada).

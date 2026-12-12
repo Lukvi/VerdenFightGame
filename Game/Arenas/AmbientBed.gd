@@ -14,6 +14,15 @@ const PROFILES := {
 		{"kind": "surf", "db": -17.0, "pos": Vector3(0, 0.5, -12)},
 		{"kind": "wind", "db": -27.0, "pos": Vector3(0, 3.0, -4)},
 	],
+	"camara_arenito": [
+		{"kind": "fire", "db": -25.0, "pos": Vector3(-3.0, 3.3, -9.2)},
+		{"kind": "fire", "db": -25.0, "pos": Vector3(3.0, 3.3, -9.2)},
+		{"kind": "wind", "db": -34.0, "pos": Vector3(0, 8.0, -8)},
+	],
+	"praca_geerd": [
+		{"kind": "wind", "db": -22.0, "pos": Vector3(0, 4.0, -6)},
+		{"kind": "fire", "db": -29.0, "pos": Vector3(3.2, 2.7, -4.2)},
+	],
 	"selamento": [
 		{"kind": "wind", "db": -22.0, "pos": Vector3(0, 3.0, -6)},
 		{"kind": "desert", "db": -31.0, "pos": Vector3(0, 1.0, -8)},
@@ -46,6 +55,8 @@ const PROFILES := {
 ## Evento da arena -> reação: "swell" (camada, ganho dB, duração) e/ou "shot" (som avulso, dB, posição).
 const REACT := {
 	"karamarraw": {"rajada": {"swell": "wind", "gain": 9.0, "dur": 3.2}, "onda": {"swell": "surf", "gain": 7.0, "dur": 2.8}},
+	"camara_arenito": {"tochas": {"shot": "crackle", "db": -14.0}, "poeira": {"swell": "wind", "gain": 4.0, "dur": 3.0}},
+	"praca_geerd": {"neve": {"swell": "wind", "gain": 8.0, "dur": 3.0}, "lanternas": {"shot": "crackle", "db": -16.0}},
 	"selamento": {"cinzas": {"swell": "wind", "gain": 9.0, "dur": 3.0}, "pulso": {"shot": "chime", "db": -20.0}},
 	"muros_horror": {"raio": {"shot": "thunder", "db": -9.0}, "tempestade": {"swell": "rain", "gain": 6.0, "dur": 6.0}, "chamas": {"swell": "wind", "gain": 8.0, "dur": 2.0}, "bandeira": {"swell": "wind", "gain": 6.0, "dur": 2.0}},
 	"yettus": {"tempestade_areia": {"swell": "desert", "gain": 9.0, "dur": 6.0}, "rajada": {"swell": "desert", "gain": 6.0, "dur": 2.5}, "desabamento": {"shot": "rumble", "db": -8.0}, "redemoinho": {"swell": "desert", "gain": 4.0, "dur": 3.0}},
