@@ -2,7 +2,7 @@ extends SceneTree
 ## Diagnóstico: cada módulo de arena compila e constrói? Rode na SUA Godot:
 ##   godot --headless --path . -s Tests/arena_load_test.gd
 ## Imprime OK/FALHA por arquivo. Se algum falhar, mande o texto do erro (SCRIPT ERROR / Parse Error) que aparece acima.
-const FILES := ["ArenaKit", "AmbientBed", "Karamarraw", "MurosHorror", "Yettus", "Gron", "Montainezz", "Rodi", "Stage3D"]
+const FILES := ["ArenaKit", "AmbientBed", "Karamarraw", "Selamento", "MurosHorror", "Yettus", "Gron", "Montainezz", "Rodi", "Stage3D"]
 var fr := 0
 func _process(_d: float) -> bool:
 	fr += 1
@@ -22,7 +22,7 @@ func _process(_d: float) -> bool:
 			bad += 1
 		else:
 			print("  ok     %s compila" % f)
-	for id in ["karamarraw", "muros_horror", "yettus", "gron", "montainezz", "rodi"]:
+	for id in ["karamarraw", "selamento", "muros_horror", "yettus", "gron", "montainezz", "rodi"]:
 		var Stage3D = load("res://Game/Arenas/Stage3D.gd")
 		var a = Stage3D.new()
 		a.setup(id)

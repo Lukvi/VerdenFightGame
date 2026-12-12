@@ -28,6 +28,7 @@ const GRADES := {
 	"flerin": {"s": Color(1.0, 0.92, 0.96), "l": Color(1.12, 0.98, 0.82), "sat": 1.16, "vig": 0.3},
 	"camara_areia": {"s": Color(1.0, 0.92, 0.94), "l": Color(1.12, 0.98, 0.84), "sat": 1.12, "vig": 0.34},
 	"karamarraw": {"s": Color(0.98, 0.88, 1.08), "l": Color(1.10, 0.94, 0.90), "sat": 1.12, "vig": 0.36, "mix": 0.7},
+	"selamento": {"s": Color(0.96, 0.88, 1.06), "l": Color(1.10, 0.94, 0.90), "sat": 1.08, "vig": 0.40, "mix": 0.7},
 	"muros_horror": {"s": Color(0.86, 0.94, 1.06), "l": Color(0.98, 1.02, 0.98), "sat": 0.90, "con": 1.12, "vig": 0.42, "mix": 0.7},
 	"yettus": {"s": Color(1.0, 0.94, 0.9), "l": Color(1.12, 1.02, 0.86), "sat": 1.10, "con": 1.08, "vig": 0.26},
 	"gron": {"s": Color(0.88, 1.02, 0.96), "l": Color(1.0, 1.05, 0.90), "sat": 1.06, "vig": 0.40, "mix": 0.7},

@@ -103,7 +103,8 @@
       "name": "Rodi — Canais ao Alvorecer",
       "tag": "[A] ADAPTAÇÃO de 'Prelúdio e Agouro' (chegada a Rodi): cidade sobre canais, fachadas coloridas, lamparinas em varais de ferro, gôndolas em estacas, ponte de madeira, taverna acesa, encapuzados pelas margens [C]. Composição, cores, cais de luta e eventos [A/O]; localização da cidade [P].",
       "desc": "Cidade sobre canais ao fim da madrugada: gôndolas em estacas, fachadas coloridas, lamparinas em varais de ferro e a taverna ainda acesa. O céu promete o alvorecer."
-    }
-  ],
+    },
+  {"id": "selamento", "name": "Karamarraw — Círculo de Selamento", "tag": "[C] de Prelúdio e Agouro: planície sombria, círculo perfeito de terra queimada, solo morto e ossadas antigas, onde Razor esteve preso por mil anos. Runas pulsantes, cinzas, árvores mortas e composição [A/O].", "desc": "Planície sombria com o círculo de terra queimada do selo. Eventos: pulso das runas, rajada de cinzas. As runas reagem aos golpes fortes e acendem na ultimate."}
+],
   "locked_slots": 0
 }

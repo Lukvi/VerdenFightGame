@@ -14,7 +14,7 @@ func _process(_d: float) -> bool:
 		if a.size() > 1: aid = a[1]
 		if a.size() > 2: variant = a[2]
 		f = FightScene.new()
-		f.ids = ["marie", "trinity"]; f.mode = "versus"; f.arena_id = aid; f.arena_variant = variant; f.cpu_cfg = [-1, -1]; f.show_intro = false
+		f.ids = ["varhen", "razor"] if aid == "selamento" else ["marie", "trinity"]; f.mode = "versus"; f.arena_id = aid; f.arena_variant = variant; f.cpu_cfg = [-1, -1]; f.show_intro = false
 		root.add_child(f)
 	if n == 38:
 		_hide_ui(f)
@@ -36,6 +36,8 @@ func _process(_d: float) -> bool:
 			for hd in m.hooded: hd["n"].visible = true
 			m.hooded[0]["n"].position.x = -6.8; m.hooded[1]["n"].position.x = 5.2; m.hooded[2]["n"].position.x = 7.4
 			m._apply_dawn()
+		elif aid == "selamento":
+			m.pulse_t = 1.2; m.flash = 0.5; m.gust = 0.8
 		elif aid == "karamarraw":
 			m.gust = 0.5; m.wave = 0.45
 	if n == 43:

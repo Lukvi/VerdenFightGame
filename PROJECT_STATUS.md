@@ -742,3 +742,8 @@ Classificação: [C] nomes/falas/ultimates do briefing do responsável; [A] adap
 - Despertar ("Representante de Merlim"): Rubrum e Verdun saem em projétil duplo (o gêmeo causa 70% do dano), Assalto Vital drena em dobro e os Guerreiros Espectrais surgem sozinhos ao dar o passo (Sp. Passo) e na Esquiva Espectral.
 - SFX originais por síntese (`Tools/Audio/synth_varhen_sfx.py`, 11 sons `var_*`), ligados em `CharSfx.PAL["varhen"]`.
 - Ainda faltam: face animada, arenas alternativas (Câmara de Arenito, Círculo de Selamento, Praça de Geerd). Trajes alternativos foram dispensados pelo autor por ora.
+
+## Arena: Karamarraw — Círculo de Selamento
+- Módulo `Game/Arenas/Selamento.gd` (id `selamento`): planície sombria, círculo de terra queimada com runas que pulsam (evento "pulso"), cinzas à deriva (evento "cinzas"), ossadas, árvores mortas, céu de brasa. Golpes fortes acendem as runas; a ultimate acende o selo todo. Tudo visual.
+- Ligada em Stage3D, Arenas.json, AmbientBed, PostFx e nos testes de arena. Captura: `Tests/arena_shots.gd -- <dir> selamento`.
+- Pendentes das arenas do documento do Varhen: Câmara de Arenito (Zigurate de Flerin) e Praça de Geerd.
