@@ -149,7 +149,7 @@ class ShowFighter extends Node3D:
 # ---------------------------------------------------------------- estado extra da nova interface
 const MUSIC := {"title": "menu", "cards_adv": "menu", "cards_train": "menu", "echoes": "menu_2", "daily": "menu_2", "tournament": "menu_2", "profile": "menu_3", "main": "menu", "modes": "menu", "select": "menu_2", "arena": "menu_2", "versus": "menu_2", "gallery": "menu_3", "options": "menu_3", "controls": "menu_3"}
 const GAL_TABS := ["PERSONAGENS", "ANIMAÇÕES", "CENÁRIOS", "ARTES"]
-const OPT_TABS := ["ÁUDIO", "VÍDEO", "CONTROLES", "JOGABILIDADE", "ACESSIBILIDADE"]
+const OPT_TABS := ["ÁUDIO", "VÍDEO", "CONTROLES", "JOGABILIDADE", "ACESSIBILIDADE", "CRÉDITOS"]
 const STAT_LABEL := {"Ataque": "FORÇA", "Defesa": "DEFESA", "Alcance": "ALCANCE", "Mobilidade": "VELOCIDADE"}
 const MODE_NAMES := {"cpu": "CONTRA A CPU", "versus": "VERSUS LOCAL", "training": "TREINAMENTO", "watch": "CPU x CPU", "tower": "TORRE", "survival": "SOBREVIVÊNCIA", "tutorial": "TUTORIAL", "trials": "DESAFIOS DE COMBO", "daily": "DESAFIO DIÁRIO", "tournament": "TORNEIO DOS REINOS"}
 const VERSION_TAG := "PROTÓTIPO · 2026.11"
@@ -1835,12 +1835,14 @@ func _draw_options() -> void:
 		MenuKit.plate(ui, r, f)
 		_text(String(OPT_TABS[i]), Vector2(r.position.x + 22 + f * 8.0, r.position.y + 34), 21, Color(1, 0.95, 0.8).lerp(Color(0.72, 0.68, 0.76), 1.0 - f), 220, HORIZONTAL_ALIGNMENT_LEFT, Fonts.title(700))
 	# painel de conteúdo
-	var cp := Rect2(370 + (1.0 - pk) * 100.0, 140, 840, 470 if opt_tab == 2 else 150.0 + 74.0 * _opt_rows(opt_tab).size())
+	var cp := Rect2(370 + (1.0 - pk) * 100.0, 140, 840, 470 if (opt_tab == 2 or opt_tab == 5) else 150.0 + 74.0 * _opt_rows(opt_tab).size())
 	_panel(cp, false, 0.9 * pk)
 	_text(String(OPT_TABS[opt_tab]), Vector2(cp.position.x + 28, cp.position.y + 44), 26, Color(MenuKit.GOLD, pk), 600, HORIZONTAL_ALIGNMENT_LEFT, Fonts.title(800))
 	MenuKit.divider(ui, cp.position.x + cp.size.x * 0.5, cp.position.y + 58, cp.size.x - 56.0, pk)
 	if opt_tab == 2:
 		_draw_controls_panel(cp, pk)
+	elif opt_tab == 5:
+		_draw_credits_panel(cp, pk)
 	else:
 		var rows := _opt_rows(opt_tab)
 		for i in rows.size():
@@ -1872,6 +1874,33 @@ func _draw_options() -> void:
 					_text(String(rw["text"]), Vector2(vx + 30, ry + 38), 22, Color(1, 0.95, 0.8, kk), 260, HORIZONTAL_ALIGNMENT_CENTER, Fonts.label(true))
 					_text("►", Vector2(vx + 300, ry + 38), 24, Color(MenuKit.GOLD, kk * (0.5 + 0.5 * f2)), 30, HORIZONTAL_ALIGNMENT_LEFT, Fonts.label(true))
 	_hints([["↑↓", "opção", "D-pad"], ["◄ ►", "alterar", "D-pad"], ["Tab", "categoria", "Y"], ["Esc", "voltar", "B"]])
+
+
+func _credits_sections() -> Array:
+	var out: Array = []
+	var f := FileAccess.open("res://Game/Data/Credits.json", FileAccess.READ)
+	if f != null:
+		var j = JSON.parse_string(f.get_as_text())
+		if typeof(j) == TYPE_DICTIONARY:
+			for sec in j.get("sections", []):
+				var lines: Array = []
+				for l in sec.get("lines", []):
+					if String(l).strip_edges() != "":
+						lines.append(String(l))
+				if not lines.is_empty():
+					out.append({"title": String(sec.get("title", "")), "lines": lines})
+	return out
+
+
+func _draw_credits_panel(cp: Rect2, pk: float) -> void:
+	var y := cp.position.y + 92.0
+	for sec in _credits_sections():
+		_text(String(sec["title"]), Vector2(cp.position.x + 30, y), 17, Color(MenuKit.GOLD, pk), 700, HORIZONTAL_ALIGNMENT_LEFT, Fonts.title(700))
+		y += 22.0
+		for l in sec["lines"]:
+			_text(String(l), Vector2(cp.position.x + 46, y), 15, Color(0.88, 0.86, 0.94, pk), cp.size.x - 80, HORIZONTAL_ALIGNMENT_LEFT, Fonts.label(true))
+			y += 19.0
+		y += 8.0
 
 
 func _draw_controls_panel(cp: Rect2, pk: float) -> void:

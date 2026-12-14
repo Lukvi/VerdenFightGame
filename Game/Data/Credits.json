@@ -1,0 +1,11 @@
+{
+ "_nota": "Texto da aba CRÉDITOS (Opções). Cada seção tem um título e linhas. Edite aqui; linhas vazias não aparecem. Preencha 'Trilha sonora' com a autoria real.",
+ "sections": [
+  {"title": "VERDEN: THE LAST VESTIGE", "lines": ["Jogo de luta 2.5D baseado nos livros de Verden (Prelúdio e Agouro e Verden).", "Personagens, mundo, textos e direção: o autor do projeto.", "Programação, sistemas e conteúdo de jogo assistidos por Claude (Anthropic)."]},
+  {"title": "MOTOR", "lines": ["Godot Engine 4 — licença MIT — godotengine.org/license", "Copyright (c) Juan Linietsky, Ariel Manzur e contribuidores do Godot."]},
+  {"title": "FONTES", "lines": ["Cinzel — The Cinzel Project Authors (SIL Open Font License 1.1)", "Barlow Condensed — The Barlow Project Authors (SIL Open Font License 1.1)"]},
+  {"title": "EFEITOS SONOROS", "lines": ["Spell & Steel Lite — Rasterloom", "Free Sampler — Covenant", "Sons do Varhen e demais efeitos de síntese: originais do projeto."]},
+  {"title": "ANIMAÇÕES", "lines": ["KinemIQ Free Fighting Animations (CC0)", "KayKit Character Animations — Kay Lousberg (CC0)", "Motifect Combat e Martial Arts Motion Packs"]},
+  {"title": "TRILHA SONORA", "lines": []}
+ ]
+}
