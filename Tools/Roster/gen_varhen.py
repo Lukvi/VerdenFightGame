@@ -67,6 +67,12 @@ base.update({
     "ults": {"neutral": "ult_v1", "fwd": "ult_v2", "down": "ult_v3"},
     "finishers": {"neutral": "fin_v1", "down": "fin_v2"},
     "resources": {"fulgor": {"max": 100, "start": 60, "regen": 0.05}},
+    "help_extra": [
+        "Esquiva Espectral: bloqueie no instante exato do golpe (some e reaparece atrás).",
+        "Purificação Arcana: {S} + {G} (25 de medidor) limpa queimadura e efeitos ruins.",
+        "Elegância: feitiços de longe sem ser atingido aceleram recursos e drenagem.",
+        "Despertar (menos de 30% de vida): feitiços duplos, drenagem em dobro, espectros.",
+    ],
     "spectral": {"win": 8, "cd": 90, "meter": 8.0},   # Esquiva Espectral: bloqueio no instante exato [C/A]
     "elegance": {"gain": 25.0, "frames": 420, "regen_mult": 2.0, "drain_mult": 2.0},
     "awakening": {"name": "Representante de Merlim", "hp_frac": 0.3, "frames": 1200, "walk_mult": 1.15, "dmg_mult": 1.12, "drain_mult": 2.0, "double_proj": True, "auto_specters": True, "color": [0.4, 1.0, 0.55]},

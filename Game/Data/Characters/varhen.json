@@ -728,6 +728,12 @@
   "down": "fin_v2"
  },
  "finisher_kind": "BRUTALITY",
+ "help_extra": [
+  "Esquiva Espectral: bloqueie no instante exato do golpe (some e reaparece atrás).",
+  "Purificação Arcana: {S} + {G} (25 de medidor) limpa queimadura e efeitos ruins.",
+  "Elegância: feitiços de longe sem ser atingido aceleram recursos e drenagem.",
+  "Despertar (menos de 30% de vida): feitiços duplos, drenagem em dobro, espectros."
+ ],
  "spectral": {
   "win": 8,
   "cd": 90,

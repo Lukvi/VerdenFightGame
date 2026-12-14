@@ -133,6 +133,8 @@ func _lines_for(id: String) -> Array:
 						var mvn: String = sp[k]
 						var mv: Dictionary = fl.moves.get(mvn, {})
 						L.append({"t": "%s %s → %s  [%s]" % [names[k], key_name(p + "_special"), LABELS.get(mvn, mvn), cost_text(mv)]})
+				for ex in fl.data.get("help_extra", []):   # mecânicas próprias do personagem, escritas nos dados
+					L.append({"t": String(ex).replace("{S}", key_name(p + "_special")).replace("{G}", key_name(p + "_grab")).replace("{B}", key_name(p + "_left" if fl.facing > 0 else p + "_right"))})
 		"ult":
 			L.append({"h": "COMO USAR A ULTIMATE"})
 			L.append({"t": "1) Encha o medidor azul de baixo (golpes certos, bloqueios e dano sofrido enchem). Tem que estar em 100%."})
