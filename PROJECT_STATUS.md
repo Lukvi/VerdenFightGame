@@ -756,3 +756,9 @@ Classificação: [C] nomes/falas/ultimates do briefing do responsável; [A] adap
 - `camara_arenito` (Zigurate de Flerin — Câmara de Arenito): salão de adobe, pilares com runas âmbar, tapeçarias, mesa oval, tochas que avivam (evento "tochas"), feixes de luz com poeira (evento "poeira"), vasos que tombam com golpes fortes.
 - `praca_geerd` (Veroogh — Praça de Geerd ao Entardecer): neve caindo, estátuas nevadas, lanternas de chama viva, fachada de O Porco Dourado com janelas acesas; eventos "neve" e "lanternas". A transição para o interior da estalagem ficou de fora.
 - Visual mais simples que o Selamento; revisar na SUA Godot (iluminação da Câmara está bem alaranjada).
+
+## Exportação (Windows e Linux)
+- `export_presets.cfg` com dois perfis ("Windows" e "Linux"), pacote embutido no executável, sem Tests/Tools/Documentation. Saída em `Build/` (ignorada pelo git). Exportar: `godot --headless --export-release "Windows" Build/Windows/Verden.exe` (precisa dos modelos de exportação 4.3 instalados).
+- Achado e corrigido: o ícone da janela e os retratos da tela de carregamento eram lidos do disco (`Image.load_from_file`) e falhavam no jogo exportado. Agora usam `TexUtil.load_tex` (importado ou solto).
+- `Tests/export_smoke.gd`: conferência do build exportado (personagens, modelos, retratos, sons). Rodou 29 itens, 0 falhas, num build de depuração com o teste incluído.
+- NÃO testado: janela do jogo exportado em máquina real, desempenho, controle, áudio real (esta máquina não tem placa de som).

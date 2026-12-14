@@ -5,6 +5,7 @@ const FightScene = preload("res://Game/Combat/FightScene3D.gd")
 const LoadingScreen = preload("res://Game/UI/LoadingScreen.gd")
 const BootScreen = preload("res://Game/UI/BootScreen.gd")
 const GameAudio = preload("res://Game/Core/GameAudio.gd")
+const TexUtil = preload("res://Game/Core/TexUtil.gd")
 const TowerRun = preload("res://Game/Modes/TowerRun.gd")
 const TowerCard = preload("res://Game/UI/TowerCard.gd")
 const SurvivalRun = preload("res://Game/Modes/SurvivalRun.gd")
@@ -24,9 +25,9 @@ var profile_path := "user://profile.json"
 
 
 func _ready() -> void:
-	var ic := Image.load_from_file(ProjectSettings.globalize_path("res://Assets/UI/icon_verden.png"))
-	if ic != null and DisplayServer.get_name() != "headless":
-		DisplayServer.set_icon(ic)   # ícone da janela (o ícone do executável vem do project.godot)
+	var ic_tex := TexUtil.load_tex("res://Assets/UI/icon_verden.png")   # funciona no editor e no jogo exportado
+	if ic_tex != null and DisplayServer.get_name() != "headless":
+		DisplayServer.set_icon(ic_tex.get_image())   # ícone da janela (o ícone do executável vem do project.godot)
 	GameAudio.get_inst(self)
 	if DisplayServer.get_name() == "headless" or OS.get_environment("VERDEN_NOBOOT") != "":
 		_menu("main")

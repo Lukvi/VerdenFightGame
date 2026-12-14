@@ -1,4 +1,5 @@
 extends Control
+const TexUtil = preload("res://Game/Core/TexUtil.gd")
 const UiFit = preload("res://Game/UI/UiFit.gd")
 ## Tela de carregamento "versus": retratos, nomes, arena, dica e barra de progresso.
 ## A cena de luta é montada de forma síncrona; a barra marca as etapas reais (arena → lutadores → pronto).
@@ -35,9 +36,9 @@ func _ready() -> void:
 		tip = ""
 	for i in 2:
 		var p := "res://Assets/Characters/%s/Portrait/portrait.png" % ids[i]
-		var img := Image.load_from_file(ProjectSettings.globalize_path(p))
-		if img != null:
-			portraits[i] = ImageTexture.create_from_image(img)
+		var pt := TexUtil.load_tex(p)   # importado (jogo exportado) ou PNG solto (editor)
+		if pt != null:
+			portraits[i] = pt
 	var rf := FileAccess.open("res://Game/Data/Roster.json", FileAccess.READ)
 	if rf != null:
 		var rj = JSON.parse_string(rf.get_as_text())
