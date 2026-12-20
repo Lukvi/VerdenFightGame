@@ -161,6 +161,10 @@ const END_FRAMES := 170
 
 var sim
 var ids := ["trinity", "dan"]
+## Duplas (Tag): parceiro de cada lado ("" = luta 1v1). Troca de lugar com ids[i] quando entram em campo.
+var partner_ids := ["", ""]
+var bench_views: Array = [null, null]
+var team_start := ["", ""]     ## quem começa cada round em campo
 var views: Array = []
 var cam: Camera3D
 var hud
@@ -305,6 +309,14 @@ func _ready() -> void:
 		add_child(v)
 		v.setup(ids[i], CharacterDB.load_character(ids[i]))
 		views.append(v)
+	team_start = [String(ids[0]), String(ids[1])]
+	for i in 2:
+		if String(partner_ids[i]) != "":
+			var bv := FighterView3D.new()
+			add_child(bv)
+			bv.setup(partner_ids[i], CharacterDB.load_character(partner_ids[i]))
+			bv.visible = false
+			bench_views[i] = bv
 	cam = Camera3D.new()
 	cam.fov = 30
 	if is_inside_tree():
@@ -363,8 +375,7 @@ func _ready() -> void:
 		cl.add_child(tp)
 		scripted = func(prefix: String):
 			return InputSetup.read("p1") if prefix == "p1" else tutorial.dummy_input(sim)
-	hud.set_portraits(TexUtil.load_tex("res://Assets/Characters/%s/Portrait/portrait.png" % ids[0]),
-		TexUtil.load_tex("res://Assets/Characters/%s/Portrait/portrait.png" % ids[1]))
+	_refresh_portraits()
 	_new_round()
 	apply_cpu_cfg()
 	music_dir = MusicDirector.new()
@@ -373,10 +384,38 @@ func _ready() -> void:
 	_sync()
 
 
+## Troca quem está em campo no lado `s` (visual): vistas, ids e retratos. Só apresentação; a lógica está em FightSim._swap.
+func _swap_views(s: int, from_x: float = NAN) -> void:
+	var inn = bench_views[s]
+	if inn == null:
+		return
+	var out = views[s]
+	bench_views[s] = out
+	views[s] = inn
+	var t: String = ids[s]
+	ids[s] = partner_ids[s]
+	partner_ids[s] = t
+	out.visible = false
+	inn.visible = true
+	_refresh_portraits()
+
+
+func _portrait(id: String) -> Texture2D:
+	return TexUtil.load_tex("res://Assets/Characters/%s/Portrait/portrait.png" % id) if id != "" else null
+
+
+func _refresh_portraits() -> void:
+	hud.set_portraits(_portrait(ids[0]), _portrait(ids[1]), _portrait(partner_ids[0]), _portrait(partner_ids[1]))
+
+
 func _new_round() -> void:
 	rt = null
 	var old_sim = sim
+	for s_i in 2:
+		if bench_views[s_i] != null and String(ids[s_i]) != String(team_start[s_i]):
+			_swap_views(s_i)
 	sim = FightSim.new(CharacterDB.load_character(ids[0]), CharacterDB.load_character(ids[1]))
+	sim.set_partners(CharacterDB.load_character(partner_ids[0]) if String(partner_ids[0]) != "" else {}, CharacterDB.load_character(partner_ids[1]) if String(partner_ids[1]) != "" else {})
 	for i in 2:
 		sim.f[i].ult_seed = 7919 + i * 104729 + round_no * 31
 		if old_sim != null and round_no > 1:
@@ -950,6 +989,15 @@ func _handle_events() -> void:
 		elif t == "ult_start":
 			var uk := "ult_" + String(ev["move"])   # fala própria da ultimate, se o lutador tiver
 			_say(int(ev["attacker"]), uk if Voice.count(String(ids[int(ev["attacker"])]), uk) > 0 else "ult", true)
+		if t == "tag":
+			var ts: int = ev["attacker"]
+			var tcol := Color(0.9, 0.85, 1.0, 0.9)
+			vfx.burst(Vector3(float(ev["pos"][0]), 1.0, 0.4), tcol, 22, 0.1, 26, 0.08, 0.0)
+			vfx.shock_ring(Vector3(float(ev["pos"][0]), 0.1, 0.4), tcol, 1.6, 18)
+			audio.sfx("charge_full", -8.0, 1.25)
+			_swap_views(ts)
+			_toast("%s  ENTRA" % String(sim.f[ts].data["name"]).to_upper(), false)
+			continue
 		var ai: int = ev["attacker"]
 		var a = sim.f[ai]
 		var d = sim.f[ev["defender"]]

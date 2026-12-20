@@ -774,3 +774,11 @@ Classificação: [C] nomes/falas/ultimates do briefing do responsável; [A] adap
 - Apresentação: pose de guarda alta (reaproveita `block_stand`), aura que sobe na cor da energia, anel a cada 24 quadros com som `charge_pulse`, acorde `charge_full` ao encher; HUD mostra "NOME · RECARREGANDO". Sons sintetizados por `Tools/Audio/synth_charge_sfx.py`.
 - IA (Normal e Difícil): recarrega quando o rival está longe (>3,6) ou caído, sem projétil em jogo; interrompe se ele se aproxima ou ataca.
 - `Tests/charge_test.gd` 44/44 (9 lutadores, nomes únicos, interrupções, +25%, entrada). Conferido em captura real (Varhen). NÃO testado por pessoa; o equilíbrio (taxa e risco) é um palpite para ajustar jogando.
+
+## Duplas (Tag) — fase 1: motor, cena, HUD, IA (menu ainda não)
+- Regras escolhidas pelo usuário: **Tag** (um lutador por lado em campo, o parceiro espera no banco), **vida separada, energia compartilhada**.
+- `FightSim`: `set_partners(d1, d2)`, `bench[]`, `can_tag(i)`, `team_hp(i)`. Troca manual com o botão Trocar (P1 `P`, P2 `0`, controle LT; remapeável), recarga de 120 quadros; o que entra herda posição, direção e energia e fica invulnerável 30 quadros. Se o lutador em campo cai e o parceiro vive, o parceiro entra após 55 quadros de K.O.; a luta só acaba quando a dupla inteira cai. Por tempo, vence a maior soma de vida da dupla. Sem parceiro (1v1) nada muda.
+- `FightScene3D`: `partner_ids` (["", ""] = 1v1); vistas do banco ficam ocultas e trocam com as de campo (`_swap_views`); cada round recomeça com os titulares; efeito e aviso "X ENTRA".
+- HUD: retrato pequeno do parceiro com vida própria, "TROCAR [tecla]" quando pronto e "FORA" se caiu.
+- IA (Normal/Difícil): troca quando a vida está baixa e o parceiro bem mais saudável.
+- Falta: seleção de duplas no menu (hoje só por código: `partner_ids`), golpe de assistência, finalizações/ultimates/introduções pensados para dupla, resultado com 4 lutadores, balanceamento. `Tests/tag_test.gd` 18/18; conferido em captura real (Trinity+Lena × Dan+Razor, troca manual e por K.O.).

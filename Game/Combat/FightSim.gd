@@ -18,8 +18,85 @@ var _pid := 0
 var cine = null           ## null ou {id, att, def, frame, total, hits, end}
 
 
+## ---- Duplas (Tag): um lutador de cada lado em campo (f[i]); o parceiro espera no banco (bench[i]).
+## Vida separada, energia (meter) compartilhada: ao trocar, o que entra herda o medidor de quem saiu.
+const TAG_COOLDOWN := 120    ## quadros até poder trocar de novo
+const TAG_KO_DELAY := 55     ## quadros do K.O. visível antes do parceiro entrar
+const TAG_IN_INV := 30       ## invulnerabilidade curta de quem entra
+var bench: Array = [null, null]
+var tag_cd: Array = [0, 0]
+var ko_wait: Array = [0, 0]
+
+
 func _init(data_p1: Dictionary, data_p2: Dictionary) -> void:
 	f = [FighterLogic.new(data_p1, -2.0, 1), FighterLogic.new(data_p2, 2.0, -1)]
+
+
+## Define os parceiros (dicionário vazio = sem parceiro naquele lado).
+func set_partners(d1: Dictionary, d2: Dictionary) -> void:
+	for i in 2:
+		var d: Dictionary = d1 if i == 0 else d2
+		if d.is_empty():
+			bench[i] = null
+			continue
+		var lg := FighterLogic.new(d, f[i].x, f[i].facing)
+		lg.ult_seed = f[i].ult_seed + 50021
+		bench[i] = lg
+
+
+func has_partner(i: int) -> bool:
+	return bench[i] != null
+
+
+## Vida total do lado (em campo + banco), para decidir por tempo.
+func team_hp(i: int) -> int:
+	return maxi(0, f[i].hp) + (maxi(0, bench[i].hp) if bench[i] != null else 0)
+
+
+func can_tag(i: int) -> bool:
+	return bench[i] != null and bench[i].hp > 0 and tag_cd[i] <= 0 and f[i].hp > 0 and f[i].is_actionable() \
+		and cine == null and winner == -1
+
+
+## Troca quem está em campo. O que sai vai para o banco; o que entra herda posição, direção e energia.
+func _swap(i: int, reason: String) -> void:
+	var out = f[i]
+	var inn = bench[i]
+	inn.x = out.x
+	inn.facing = out.facing
+	inn.y = 0.0
+	inn.vx = 0.0
+	inn.vy = 0.0
+	inn.meter = out.meter
+	inn.charging = false
+	inn.combo_hits = 0
+	inn.stun_left = 0
+	inn._set_state(FighterLogic.S.IDLE)
+	inn.inv_left = TAG_IN_INV
+	if out.hp > 0:
+		out.vx = 0.0
+		out.charging = false
+		out.stun_left = 0
+		out._set_state(FighterLogic.S.IDLE)
+	f[i] = inn
+	bench[i] = out
+	tag_cd[i] = TAG_COOLDOWN
+	ko_wait[i] = 0
+	_ev("tag", i, 1 - i, 0, reason, inn.x, 0.0)
+
+
+func _tag_step(inputs: Array) -> void:
+	for i in 2:
+		if tag_cd[i] > 0:
+			tag_cd[i] -= 1
+		if bench[i] == null or cine != null:
+			continue
+		if f[i].hp <= 0 and bench[i].hp > 0:
+			ko_wait[i] += 1
+			if ko_wait[i] >= TAG_KO_DELAY:
+				_swap(i, "ko")
+		elif bool(inputs[i].get("tag", false)) and can_tag(i):
+			_swap(i, "manual")
 
 
 var finisher_done := false
@@ -44,6 +121,7 @@ func tick(inputs: Array) -> void:
 
 	for i in 2:
 		f[i].tick(inputs[i])
+	_tag_step(inputs)
 
 	_resolve_breakers()
 	_spawn_projectiles()
@@ -674,8 +752,8 @@ func _separate() -> void:
 
 
 func _check_end() -> void:
-	var d0: bool = f[0].hp <= 0
-	var d1: bool = f[1].hp <= 0
+	var d0: bool = f[0].hp <= 0 and not (bench[0] != null and bench[0].hp > 0)
+	var d1: bool = f[1].hp <= 0 and not (bench[1] != null and bench[1].hp > 0)
 	if d0 and d1:
 		winner = 2
 	elif d0:
@@ -683,9 +761,9 @@ func _check_end() -> void:
 	elif d1:
 		winner = 0
 	elif frames_left <= 0:
-		if f[0].hp > f[1].hp:
+		if team_hp(0) > team_hp(1):
 			winner = 0
-		elif f[1].hp > f[0].hp:
+		elif team_hp(1) > team_hp(0):
 			winner = 1
 		else:
 			winner = 2

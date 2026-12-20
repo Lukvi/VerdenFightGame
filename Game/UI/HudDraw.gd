@@ -31,8 +31,12 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
-func set_portraits(a: Texture2D, b: Texture2D) -> void:
+var bench_portraits: Array = [null, null]   ## parceiros (duplas)
+
+
+func set_portraits(a: Texture2D, b: Texture2D, ba: Texture2D = null, bb: Texture2D = null) -> void:
 	portraits = [a, b]
+	bench_portraits = [ba, bb]
 
 
 func _process(_d: float) -> void:
@@ -187,6 +191,26 @@ func _draw() -> void:
 			var sx := -1.0 if cc.x == 0.0 else 1.0
 			var sy := -1.0 if cc.y == 0.0 else 1.0
 			draw_colored_polygon(PackedVector2Array([cp + Vector2(sx * 6, sy * 6), cp + Vector2(-sx * 10, sy * 6), cp + Vector2(sx * 6, -sy * 10)]), GOLD)
+		# parceiro (duplas): retrato pequeno, vida própria e tecla de troca
+		if sim.has_partner(i):
+			var bf = sim.bench[i]
+			var bp: float = clampf(float(bf.hp) / float(bf.max_hp), 0.0, 1.0)
+			var bw := 56.0
+			var bh := 50.0
+			var bx := px + (0.0 if left else pw - bw)
+			var br := Rect2(bx, 128.0, bw, bh)
+			draw_rect(Rect2(br.position - Vector2(3, 3), br.size + Vector2(6, 6)), Color(0.03, 0.02, 0.06, 0.95))
+			if bench_portraits[i] != null:
+				draw_texture_rect(bench_portraits[i], br, false, Color(1, 1, 1, 1.0 if bp > 0.0 else 0.35))
+			var ready: bool = bp > 0.0 and sim.tag_cd[i] <= 0
+			draw_rect(br, GOLD if ready else GOLD.darkened(0.5), false, 2.0 if ready else 1.2)
+			draw_rect(Rect2(br.position + Vector2(0, bh + 4.0), Vector2(bw, 6.0)), Color(0.06, 0.04, 0.1, 0.95))
+			draw_rect(Rect2(br.position + Vector2(0, bh + 4.0), Vector2(bw * bp, 6.0)), _hp_top(bp))
+			if text_level >= 1:
+				var tk: String = HelpOverlay.key_name("p1_tag" if left else "p2_tag")
+				_txt(lf, Vector2(bx + (bw + 8.0 if left else -78.0), 138.0), "TROCAR" if ready else ("FORA" if bp <= 0.0 else "..."), HORIZONTAL_ALIGNMENT_LEFT if left else HORIZONTAL_ALIGNMENT_RIGHT, 70.0, 13, Color(1.0, 0.9, 0.55) if ready else Color(0.6, 0.55, 0.5), 3)
+				if ready:
+					_txt(lf, Vector2(bx + (bw + 8.0 if left else -78.0), 154.0), "[" + tk + "]", HORIZONTAL_ALIGNMENT_LEFT if left else HORIZONTAL_ALIGNMENT_RIGHT, 70.0, 13, Color(0.8, 0.85, 1.0), 3)
 		# pips de round (losangos com brilho)
 		for k in 2:
 			var cx := (x0 + w - 12.0 - k * 24.0) if left else (x0 + 12.0 + k * 24.0)

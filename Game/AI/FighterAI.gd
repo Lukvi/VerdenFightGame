@@ -99,6 +99,13 @@ func _extras(sim, out: Dictionary) -> Dictionary:
 			_tech_at = maxi(2, int(op.move["startup"]) - 3) if rng.randf() < [0.1, 0.35, 0.6][lv] else -1
 		if _tech_at > 0 and op.move_frame == _tech_at:
 			out["grab"] = true
+	# Duplas: troca de parceiro quando a vida está baixa e o parceiro está saudável (ou quando apanha muito no combo)
+	if lv >= 1 and sim.can_tag(idx):
+		var hp_r: float = float(me.hp) / float(me.max_hp)
+		var bp_r: float = float(sim.bench[idx].hp) / float(sim.bench[idx].max_hp)
+		if hp_r < [0.0, 0.22, 0.32][lv] and bp_r > hp_r + 0.3 and rng.randf() < 0.08:
+			out = {"tag": true}
+			return out
 	# Recarga de energia: de longe, ou com o rival caído; interrompe se o rival se aproxima ou ataca
 	if lv >= 1:
 		var dist := absf(op.x - me.x)
