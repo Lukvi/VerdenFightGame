@@ -6,6 +6,7 @@ const UiFit = preload("res://Game/UI/UiFit.gd")
 const InputSetup = preload("res://Game/Core/InputSetup.gd")
 
 const Fonts = preload("res://Game/UI/Fonts.gd")
+const Energy = preload("res://Game/Core/Energy.gd")
 const GOLD := Color(0.78, 0.62, 0.3)
 const DARK := Color(0.05, 0.04, 0.08, 0.90)
 const TOPICS := [
@@ -112,13 +113,14 @@ func _lines_for(id: String) -> Array:
 				L.append({"h": "%s (%s)" % [nm, p.to_upper()]})
 				L.append({"t": "Mover: %s / %s   Pular: %s   Agachar: %s" % [key_name(p + "_left"), key_name(p + "_right"), key_name(p + "_up"), key_name(p + "_down")]})
 				L.append({"t": "Leve %s · Médio %s · Pesado %s · Agarrão %s" % [key_name(p + "_light"), key_name(p + "_medium"), key_name(p + "_heavy"), key_name(p + "_grab")]})
-				L.append({"t": "Especial %s · Ultimate %s" % [key_name(p + "_special"), key_name(p + "_ult")]})
+				L.append({"t": "Especial %s · Ultimate %s · Recarregar %s (segure)" % [key_name(p + "_special"), key_name(p + "_ult"), key_name(p + "_charge")]})
 			L.append({"t": "Dash: toque duas vezes para a frente/trás. Bloquear: segure para trás (agachado bloqueia golpes baixos)."})
 			L.append({"h": "DEFESA AVANÇADA E REFORÇOS"})
 			L.append({"t": "Escape de agarrão: aperte AGARRAR um instante antes de ser agarrado (até 10 quadros antes do contato)."})
 			L.append({"t": "Quebra-combo (50 de medidor, 1 por combo): em combo de 2+ golpes, segure PARA A FRENTE e aperte PESADO."})
 			L.append({"t": "Levantar: segure para trás para rolar; aperte PESADO (25 de medidor) para o golpe de despertar, invulnerável até ficar ativo."})
 			L.append({"t": "Especial reforçado (25 de medidor): aperte ESPECIAL + MÉDIO juntos. +30% de dano e mais vantagem."})
+			L.append({"t": "Recarregar energia: SEGURE o botão parado no chão. A energia sobe (cerca de 3 s do vazio ao cheio), mas você fica exposto: leva +25% de dano e qualquer golpe interrompe."})
 			L.append({"t": "Treino: F9 abre as ferramentas (vida, medidor, posições, CPU, ultimates)."})
 		"special":
 			for i in 2:
@@ -136,14 +138,15 @@ func _lines_for(id: String) -> Array:
 					L.append({"t": String(ex).replace("{S}", key_name(p + "_special")).replace("{G}", key_name(p + "_grab")).replace("{B}", key_name(p + "_left" if fl.facing > 0 else p + "_right"))})
 		"ult":
 			L.append({"h": "COMO USAR A ULTIMATE"})
-			L.append({"t": "1) Encha o medidor azul de baixo (golpes certos, bloqueios e dano sofrido enchem). Tem que estar em 100%."})
+			L.append({"t": "1) Encha a barra de energia de baixo (golpes certos, bloqueios, dano sofrido ou o botão de recarga). Tem que estar em 100%."})
 			L.append({"t": "2) Aperte o botão de ULTIMATE (sem direcional): o jogo sorteia uma das 3 ultimates do personagem."})
 			L.append({"t": "3) As 3 têm a mesma chance e a mesma ultimate não sai duas vezes seguidas. A CPU usa o mesmo sorteio."})
 			L.append({"t": "4) Durante a cinemática ninguém controla. O nome da ultimate aparece na tela."})
 			for i in 2:
 				var fl = sim.f[i]
 				var p := "p1" if i == 0 else "p2"
-				var state := "PRONTA! aperte %s" % key_name(p + "_ult") if fl.meter >= 100.0 else "medidor %d%% (faltam %d%%)" % [int(fl.meter), 100 - int(fl.meter)]
+				var en := Energy.label(String(fl.data.get("id", "")))
+				var state := "%s PRONTA! aperte %s" % [en, key_name(p + "_ult")] if fl.meter >= 100.0 else "%s %d%% (faltam %d%%)" % [en, int(fl.meter), 100 - int(fl.meter)]
 				L.append({"h": "%s" % fl.data["name"]})
 				for un in fl.ult_pool():
 					L.append({"t": "• " + String(LABELS.get(un, un))})

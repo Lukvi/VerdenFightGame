@@ -22,6 +22,7 @@ var _think := 0
 var _plan := "approach"
 var _plan_left := 0
 var _threat_frames := 0
+var _charging := false   ## IA recarregando energia
 var _spec_hold := 0
 var _out := {}
 var _next_btn := ""
@@ -98,6 +99,21 @@ func _extras(sim, out: Dictionary) -> Dictionary:
 			_tech_at = maxi(2, int(op.move["startup"]) - 3) if rng.randf() < [0.1, 0.35, 0.6][lv] else -1
 		if _tech_at > 0 and op.move_frame == _tech_at:
 			out["grab"] = true
+	# Recarga de energia: de longe, ou com o rival caído; interrompe se o rival se aproxima ou ataca
+	if lv >= 1:
+		var dist := absf(op.x - me.x)
+		var threat: bool = dist < 2.6 or op.state == S.ATTACK or not sim.projs.is_empty()
+		if _charging:
+			if me.meter >= 100.0 or threat or not me.is_actionable() or me.y > 0.0:
+				_charging = false
+			else:
+				out = {"charge": true}
+				return out
+		elif me.meter < 70.0 and me.is_actionable() and me.y <= 0.0 and not threat \
+				and (dist > 3.6 or op.state in [S.DOWN, S.GETUP]) and rng.randf() < [0.0, 0.015, 0.035][lv]:
+			_charging = true
+			out = {"charge": true}
+			return out
 	# Varhen: Purificação Arcana (limpa efeitos negativos) e Esquiva Espectral (bloqueio no instante exato)
 	if lv >= 1 and me.moves.has("purge") and me.has_negative() and me.is_actionable() and me.meter >= 25.0 and rng.randf() < [0.0, 0.05, 0.12][lv]:
 		out["special"] = true

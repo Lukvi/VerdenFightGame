@@ -6,6 +6,7 @@ const FighterLogic = preload("res://Game/Combat/FighterLogic.gd")
 const FightSim = preload("res://Game/Combat/FightSim.gd")
 const FighterView3D = preload("res://Game/Combat/FighterView3D.gd")
 const CharacterModel = preload("res://Game/Characters/CharacterModel.gd")
+const Energy = preload("res://Game/Core/Energy.gd")
 const Cemetery3D = preload("res://Game/Arenas/Cemetery3D.gd")
 const Stage3D = preload("res://Game/Arenas/Stage3D.gd")
 const PostFx = preload("res://Game/Rendering/PostFx.gd")
@@ -1449,12 +1450,37 @@ func _sync() -> void:
 		pass   # ferimentos agora são pintados na textura (WoundLayer); a camada de manchas por vida foi aposentada
 		if sim.f[i].perfect_left > 0 and age % 9 == 0:
 			vfx.burst(Vector3(sim.f[i].x, 1.0 + sim.f[i].y, 0.3), Color(1.0, 0.85, 0.35, 0.7), 3, 0.05, 20, 0.04)
+		_charge_fx(i)
 	vfx.sync_projectiles(sim.projs)
 	if hitstop == 0:
 		vfx.tick()
 		_cine_fx()
 	_trails()
 	_ambient_fx()
+
+
+## Recarga de energia (só apresentação): aura subindo na cor da energia do lutador, pulso a cada 24 quadros, acorde ao encher.
+var _charge_prev := [0.0, 0.0]
+
+
+func _charge_fx(i: int) -> void:
+	var fl = sim.f[i]
+	var m: float = fl.meter
+	var was: float = _charge_prev[i]
+	_charge_prev[i] = m
+	if not fl.charging:
+		return
+	var col: Color = Energy.color(String(ids[i]))
+	var base := Vector3(fl.x, fl.y, 0.3)
+	if fl.charge_frames % 4 == 1:
+		vfx.burst(base + Vector3(randf_range(-0.35, 0.35), 0.05, 0.0), Color(col, 0.8), 2, 0.012, 34, 0.05, -0.0008, Vector3(0, 1.0, 0))
+	if fl.charge_frames % 24 == 1:
+		vfx.shock_ring(base + Vector3(0, 0.06, 0), Color(col, 0.7), 1.1, 22)
+		audio.sfx("charge_pulse", -6.0, 0.9 + 0.2 * (m / 100.0))
+	if m >= 100.0 and was < 100.0:
+		vfx.burst(base + Vector3(0, 1.0, 0), Color(col.lightened(0.4), 0.95), 26, 0.14, 30, 0.08, 0.0)
+		vfx.shock_ring(base + Vector3(0, 0.9, 0), Color(1.0, 0.92, 0.6, 0.9), 2.4, 20)
+		audio.sfx("charge_full", -3.0)
 
 
 var _hits_cache := {"id": "", "v": []}

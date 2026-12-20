@@ -1886,7 +1886,7 @@ func _draw_options() -> void:
 		MenuKit.plate(ui, r, f)
 		_text(String(OPT_TABS[i]), Vector2(r.position.x + 22 + f * 8.0, r.position.y + 34), 21, Color(1, 0.95, 0.8).lerp(Color(0.72, 0.68, 0.76), 1.0 - f), 220, HORIZONTAL_ALIGNMENT_LEFT, Fonts.title(700))
 	# painel de conteúdo
-	var cp := Rect2(370 + (1.0 - pk) * 100.0, 140, 840, 500 if opt_tab == 2 else (470 if opt_tab == 5 else 150.0 + 74.0 * _opt_rows(opt_tab).size()))
+	var cp := Rect2(370 + (1.0 - pk) * 100.0, 140, 840, 535 if opt_tab == 2 else (470 if opt_tab == 5 else 150.0 + 74.0 * _opt_rows(opt_tab).size()))
 	_panel(cp, false, 0.9 * pk)
 	_text(String(OPT_TABS[opt_tab]), Vector2(cp.position.x + 28, cp.position.y + 44), 26, Color(MenuKit.GOLD, pk), 600, HORIZONTAL_ALIGNMENT_LEFT, Fonts.title(800))
 	MenuKit.divider(ui, cp.position.x + cp.size.x * 0.5, cp.position.y + 58, cp.size.x - 56.0, pk)
@@ -1992,7 +1992,7 @@ func _draw_controls_panel(cp: Rect2, pk: float) -> void:
 		ui.draw_rect(Rect2(cp.position.x + 14, ry - 19, cp.size.x - 28, 25), Color(MenuKit.GOLD.r, MenuKit.GOLD.g, MenuKit.GOLD.b, 0.12 * pk))
 	_text("Restaurar teclas padrão", Vector2(cp.position.x + 30, ry), 17, Color(1, 0.9, 0.7, pk) if rsel else Color(0.75, 0.72, 0.84, pk), 380, HORIZONTAL_ALIGNMENT_LEFT, Fonts.label(true))
 	_text("Dash: toque duas vezes para a frente ou para trás.  Menus: setas/WASD, Enter, Esc.", Vector2(cp.position.x + 30, cp.end.y - 62), 15, Color(0.82, 0.8, 0.9, pk), cp.size.x - 60, HORIZONTAL_ALIGNMENT_LEFT, Fonts.label(true))
-	_text("Controle: D-pad / analógico = mover · A especial · X leve · Y média · RB pesada · B agarrão · LB ultimate (Start pausa; botões fixos)", Vector2(cp.position.x + 30, cp.end.y - 40), 14, Color(0.82, 0.8, 0.9, pk), cp.size.x - 60, HORIZONTAL_ALIGNMENT_LEFT, Fonts.label(true))
+	_text("Controle: D-pad / analógico = mover · A especial · X leve · Y média · RB pesada · B agarrão · LB ultimate · RT recarrega (Start pausa; botões fixos)", Vector2(cp.position.x + 30, cp.end.y - 40), 14, Color(0.82, 0.8, 0.9, pk), cp.size.x - 60, HORIZONTAL_ALIGNMENT_LEFT, Fonts.label(true))
 	var msg := rm_msg if rm_msg != "" else ("Pressione a nova tecla (Esc cancela)" if rm_wait else "↑↓ ação · ◄► jogador · Enter muda a tecla · Tab troca de categoria")
 	_text(msg, Vector2(cp.position.x + 30, cp.end.y - 16), 15, Color(1, 0.82, 0.5, pk), cp.size.x - 60, HORIZONTAL_ALIGNMENT_LEFT, Fonts.label(true))
 

@@ -16,6 +16,8 @@ const JUGGLE_LIMIT := 4
 const TECH_WINDOW := 10       ## quadros em que apertar AGARRAR antes do contato escapa do agarrão
 const BREAKER_COST := 50.0    ## medidor para o quebra-combo (frente + forte durante o combo, uma vez por combo)
 const BREAKER_MIN_HITS := 2
+const CHARGE_RATE := 0.5      ## energia por quadro ao recarregar (cerca de 3,3 s do vazio ao cheio)
+const CHARGE_EXPOSED := 1.25  ## dano extra recebido enquanto recarrega (carga exposta)
 const WAKE_COST := 25.0       ## golpe de despertar (forte ao levantar, invulnerável até ficar ativo)
 const EX_COST := 25.0         ## especial reforçado (especial + médio juntos): +30% dano, +4 hitstun, +3 blockstun
 const ROLL_SPEED := 0.05      ## rolar para trás ao levantar (segurar para trás)
@@ -63,6 +65,8 @@ var max_hp := 1000
 var meter := 0.0
 var crouching := false
 var held_back := false
+var charging := false        ## recarregando energia neste quadro (parado no chão, vulnerável)
+var charge_frames := 0       ## quadros seguidos de recarga (alimenta o efeito)
 
 var move_name := ""
 var move: Dictionary = {}
@@ -250,6 +254,10 @@ func tick(inp: Dictionary) -> void:
 		res[k] = minf(res_max[k], res[k] + res_regen[k] * eleg_mult("regen_mult"))
 
 	var ax: int = int(inp.get("x", 0))
+	var was_charging := charging
+	charging = false
+	if not was_charging:
+		charge_frames = 0
 	held_back = ax != 0 and ax == -facing
 	_read_dash_input(inp, ax)
 
@@ -487,6 +495,13 @@ func _tick_actionable(inp: Dictionary, ax: int) -> void:
 		_dash_dir = 0
 		_dash_buf = 0
 		_start_dash(d)
+		return
+
+	if bool(inp.get("charge", false)) and not crouching and ax == 0 and not bool(inp.get("up", false)) and meter < 100.0 and hp > 0:
+		charging = true
+		charge_frames += 1
+		meter = minf(100.0, meter + CHARGE_RATE)
+		_set_state(S.IDLE)
 		return
 
 	if bool(inp.get("up", false)) and not crouching:
@@ -784,7 +799,7 @@ func receive_hit(atk_move: Dictionary, attacker_facing: int, scale: float, atk_n
 
 	var in_air: bool = y > 0.0
 	var jug: bool = in_air and juggle_hits >= JUGGLE_LIMIT   # combo no ar longo demais: dano reduzido e sem novo lançamento
-	var dmg := int(round(float(atk_move["damage"]) * scale * (0.5 if jug else 1.0)))
+	var dmg := int(round(float(atk_move["damage"]) * scale * (0.5 if jug else 1.0) * (CHARGE_EXPOSED if charging else 1.0)))
 	hp = maxi(0, hp - dmg)
 	combo_damage += dmg
 	if in_air:

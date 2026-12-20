@@ -224,6 +224,10 @@ func update_from(fl, ctx: Dictionary) -> void:
 			if wsp != null and _speak_key != String(wsp["line"]):
 				_speak_key = String(wsp["line"])
 				face.speak(_speak_key, float(wsp["dur"]) * 0.55, float(wsp["dur"]) * 0.2)
+	elif fl.charging and fl.state == FighterLogic.S.IDLE and winner < 0:
+		# recarga de energia: postura firme de concentração (reaproveita a guarda alta do personagem)
+		if KinemIQ.MAP.get(cid, {}).has("block_stand"):
+			name = "block_stand"
 	elif ctx.get("taunt", false) and fl.state == FighterLogic.S.IDLE and winner < 0:
 		# provocação (só apresentação): reaproveita a pose de introdução do personagem
 		for tv in ["intro_1", "intro_0", "intro"]:

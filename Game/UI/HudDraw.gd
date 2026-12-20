@@ -7,6 +7,7 @@ const UiFit = preload("res://Game/UI/UiFit.gd")
 const HelpOverlay = preload("res://Game/UI/HelpOverlay.gd")
 const TexUtil = preload("res://Game/Core/TexUtil.gd")
 const Fonts = preload("res://Game/UI/Fonts.gd")
+const Energy = preload("res://Game/Core/Energy.gd")
 
 var sim
 var wins := [0, 0]
@@ -19,8 +20,8 @@ var text_level := 1   ## 0 mínimo, 1 reduzido, 2 completo (Opções)
 var banner := ""
 var sub_banner := ""
 
-const RES_COL := {"water": Color(0.3, 0.75, 1.0), "vapor": Color(0.85, 0.9, 0.95), "darts": Color(0.95, 0.75, 0.35), "nevoa": Color(0.95, 0.15, 0.25), "chi": Color(1.0, 0.9, 0.55), "runa": Color(0.95, 0.75, 0.3), "fulgor": Color(0.95, 0.2, 0.22)}
-const RES_LAB := {"water": "ÁGUA", "vapor": "VAPOR", "darts": "DARDOS", "nevoa": "NÉVOA", "chi": "CHI", "runa": "RUNA", "fulgor": "FULGOR"}
+const RES_COL := {"water": Color(0.3, 0.75, 1.0), "vapor": Color(0.85, 0.9, 0.95), "darts": Color(0.95, 0.75, 0.35), "nevoa": Color(0.95, 0.15, 0.25), "chi": Color(1.0, 0.9, 0.55), "runa": Color(0.95, 0.75, 0.3), "fulgor": Color(0.95, 0.2, 0.22), "lumina": Color(1.0, 0.88, 0.45), "fio": Color(0.6, 0.85, 0.9), "vestigio": Color(0.7, 0.45, 1.0)}
+const RES_LAB := {"water": "ÁGUA", "vapor": "VAPOR", "darts": "DARDOS", "nevoa": "NÉVOA", "chi": "CHI", "runa": "RUNA", "fulgor": "FULGOR", "lumina": "LUMINA", "fio": "FIO", "vestigio": "VESTÍGIO"}
 const GOLD := Color(0.78, 0.62, 0.3)
 const DARK := Color(0.06, 0.05, 0.08, 0.92)
 
@@ -201,6 +202,8 @@ func _draw() -> void:
 		var my := size.y - 44.0
 		var full: bool = fl.meter >= 100.0
 		var pulse := 0.5 + 0.5 * sin(tt * 8.0)
+		var eid := String(fl.data.get("id", ""))
+		var encol := Energy.color(eid)
 		_fill_grad(_bar_shape(mx - 5.0, mw + 10.0, my - 5.0, 26.0, left), Color(0.10, 0.08, 0.14, 0.96), Color(0.03, 0.02, 0.06, 0.96))
 		var seg_gap := 4.0
 		var seg_w := (mw - seg_gap * 3.0) / 4.0
@@ -212,23 +215,33 @@ func _draw() -> void:
 			if amt > 0.0:
 				var fw := seg_w * amt
 				var fx := sx2 if left else sx2 + seg_w - fw
-				var topc := Color(0.55, 0.9, 1.0) if amt >= 1.0 else Color(0.3, 0.65, 1.0)
-				var botc := Color(0.1, 0.35, 0.85) if amt >= 1.0 else Color(0.08, 0.25, 0.65)
+				var topc := encol.lightened(0.3) if amt >= 1.0 else encol
+				var botc := encol.darkened(0.45) if amt >= 1.0 else encol.darkened(0.6)
 				if full:
 					topc = Color(1.0, 0.86, 0.35).lerp(Color(1.0, 0.95, 0.65), 0.35 * pulse)
 					botc = Color(0.95, 0.45, 0.08).lerp(Color(1.0, 0.65, 0.15), 0.4 * pulse)
 				_fill_grad(_para(fx, fx + fw, my, 16.0, -6.0 if left else 6.0), topc, botc)
 			_outline(sh2, Color(0.4, 0.45, 0.6, 0.6), 1.0)
 		_outline(_bar_shape(mx - 5.0, mw + 10.0, my - 5.0, 26.0, left), GOLD if not full else Color(1.0, 0.9, 0.5, 0.7 + 0.3 * pulse), 2.0)
-		# etiqueta ULT + tecla
-		var lx := mx - 52.0 if left else mx + mw + 14.0
-		_txt(lf, Vector2(lx, my + 14.0), "ULT", HORIZONTAL_ALIGNMENT_CENTER, 40.0, 18, Color(1.0, 0.9, 0.55) if full else Color(0.7, 0.72, 0.85), 3)
-		if full and sim.cine == null and text_level >= 2:
-			var ukey: String = HelpOverlay.key_name("p1_ult" if left else "p2_ult")
-			var txw := 190.0
-			var tx2 := mx if left else mx + mw - txw
-			_txt(tf, Vector2(tx2, my - 16.0), "ULTIMATE PRONTA", HORIZONTAL_ALIGNMENT_LEFT if left else HORIZONTAL_ALIGNMENT_RIGHT, txw, 17, Color(1.0, 0.92, 0.55, 0.65 + 0.35 * pulse), 4)
-			_keycap(Vector2(tx2 + (txw + 8.0 if left else -34.0 - 6.0), my - 33.0), ukey)
+		# nome próprio da energia (+ tecla da ultimate quando cheia, + aviso de recarga)
+		var ename := Energy.label(eid)
+		var lal := HORIZONTAL_ALIGNMENT_LEFT if left else HORIZONTAL_ALIGNMENT_RIGHT
+		var txw := 330.0
+		var tx2 := mx if left else mx + mw - txw
+		if text_level >= 1:
+			var lab_txt := ename
+			var lab_col := encol.lightened(0.25) if not full else Color(1.0, 0.92, 0.55, 0.7 + 0.3 * pulse)
+			if fl.charging:
+				lab_txt = ename + "  ·  RECARREGANDO"
+				lab_col = encol.lightened(0.45)
+			elif full and sim.cine == null and text_level >= 2:
+				lab_txt = ename + "  ·  ULTIMATE PRONTA"
+			_txt(tf, Vector2(tx2, my - 10.0), lab_txt, lal, txw, 16, lab_col, 4)
+			if full and sim.cine == null and text_level >= 2 and not fl.charging:
+				var ukey: String = HelpOverlay.key_name("p1_ult" if left else "p2_ult")
+				var tw_est: float = tf.get_string_size(lab_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
+				var kx := (tx2 + tw_est + 10.0) if left else (tx2 + txw - tw_est - 10.0 - 34.0)
+				_keycap(Vector2(kx, my - 27.0), ukey)
 		# recursos do kit com ícones
 		var ry := 100.0
 		for k in fl.res.keys():

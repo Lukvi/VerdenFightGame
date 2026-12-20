@@ -3,9 +3,9 @@ extends RefCounted
 
 const MAP := {
 	"p1_left": KEY_A, "p1_right": KEY_D, "p1_up": KEY_W, "p1_down": KEY_S,
-	"p1_light": KEY_J, "p1_medium": KEY_K, "p1_heavy": KEY_L, "p1_grab": KEY_I, "p1_special": KEY_U, "p1_ult": KEY_O, "p1_form_a": KEY_H, "p1_form_b": KEY_G, "p1_taunt": KEY_T,
+	"p1_light": KEY_J, "p1_medium": KEY_K, "p1_heavy": KEY_L, "p1_grab": KEY_I, "p1_special": KEY_U, "p1_ult": KEY_O, "p1_form_a": KEY_H, "p1_form_b": KEY_G, "p1_taunt": KEY_T, "p1_charge": KEY_R,
 	"p2_left": KEY_LEFT, "p2_right": KEY_RIGHT, "p2_up": KEY_UP, "p2_down": KEY_DOWN,
-	"p2_light": KEY_COMMA, "p2_medium": KEY_PERIOD, "p2_heavy": KEY_SLASH, "p2_grab": KEY_SEMICOLON, "p2_special": KEY_APOSTROPHE, "p2_ult": KEY_BRACKETRIGHT, "p2_form_a": KEY_MINUS, "p2_form_b": KEY_EQUAL, "p2_taunt": KEY_BACKSLASH,
+	"p2_light": KEY_COMMA, "p2_medium": KEY_PERIOD, "p2_heavy": KEY_SLASH, "p2_grab": KEY_SEMICOLON, "p2_special": KEY_APOSTROPHE, "p2_ult": KEY_BRACKETRIGHT, "p2_form_a": KEY_MINUS, "p2_form_b": KEY_EQUAL, "p2_taunt": KEY_BACKSLASH, "p2_charge": KEY_BRACKETLEFT,
 	"train_panel": KEY_F9,
 	"train_info": KEY_F10,
 }
@@ -18,14 +18,14 @@ const NAV := {
 }
 
 ## Controle (gamepad): D-pad/analógico esquerdo navegam; A confirma, B volta. Na luta, o controle 1 comanda o Jogador 1.
-## Botões: A=especial, X=leve, Y=média, RB=pesada, B=agarrão, LB=ultimate. (Mapeamento ainda não testado em hardware real.)
+## Botões: A=especial, X=leve, Y=média, RB=pesada, B=agarrão, LB=ultimate, RT=recarregar energia. (Mapeamento ainda não testado em hardware real.)
 const PAD_NAV := {
 	"nav_up": [JOY_BUTTON_DPAD_UP], "nav_down": [JOY_BUTTON_DPAD_DOWN], "nav_left": [JOY_BUTTON_DPAD_LEFT], "nav_right": [JOY_BUTTON_DPAD_RIGHT],
 	"nav_ok": [JOY_BUTTON_A, JOY_BUTTON_START], "nav_back": [JOY_BUTTON_B], "nav_alt": [JOY_BUTTON_Y], "pause": [JOY_BUTTON_START],
 }
 const PAD_AXES := {
 	"nav_up": [JOY_AXIS_LEFT_Y, -1.0], "nav_down": [JOY_AXIS_LEFT_Y, 1.0], "nav_left": [JOY_AXIS_LEFT_X, -1.0], "nav_right": [JOY_AXIS_LEFT_X, 1.0],
-	"p1_up": [JOY_AXIS_LEFT_Y, -1.0], "p1_down": [JOY_AXIS_LEFT_Y, 1.0], "p1_left": [JOY_AXIS_LEFT_X, -1.0], "p1_right": [JOY_AXIS_LEFT_X, 1.0],
+	"p1_charge": [JOY_AXIS_TRIGGER_RIGHT, 1.0], "p1_up": [JOY_AXIS_LEFT_Y, -1.0], "p1_down": [JOY_AXIS_LEFT_Y, 1.0], "p1_left": [JOY_AXIS_LEFT_X, -1.0], "p1_right": [JOY_AXIS_LEFT_X, 1.0],
 }
 const PAD_FIGHT := {
 	"p1_up": JOY_BUTTON_DPAD_UP, "p1_down": JOY_BUTTON_DPAD_DOWN, "p1_left": JOY_BUTTON_DPAD_LEFT, "p1_right": JOY_BUTTON_DPAD_RIGHT,
@@ -54,7 +54,7 @@ static func _pad_events() -> void:
 ## Ações que o jogador pode remapear, na ordem mostrada em Opções > Controles.
 const BINDABLE := [["left", "Mover para a esquerda"], ["right", "Mover para a direita"], ["up", "Pular"], ["down", "Agachar"],
 	["light", "Golpe leve"], ["medium", "Golpe médio"], ["heavy", "Golpe pesado"], ["grab", "Agarrão"],
-	["special", "Especial"], ["ult", "Ultimate"], ["form_a", "Forma A (Caesar)"], ["form_b", "Forma B (Caesar)"]]
+	["special", "Especial"], ["ult", "Ultimate"], ["charge", "Recarregar energia"], ["form_a", "Forma A (Caesar)"], ["form_b", "Forma B (Caesar)"]]
 const KEYS_PATH := "user://keys.cfg"
 
 
@@ -159,4 +159,5 @@ static func read(prefix: String) -> Dictionary:
 		"grab": Input.is_action_just_pressed(prefix + "_grab"),
 		"form_a": Input.is_action_just_pressed(prefix + "_form_a"),
 		"form_b": Input.is_action_just_pressed(prefix + "_form_b"),
+		"charge": Input.is_action_pressed(prefix + "_charge"),
 	}

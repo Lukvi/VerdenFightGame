@@ -1,0 +1,14 @@
+{
+ "_doc": "Barra de energia (a mesma que enche a ultimate) com nome próprio por lutador. Os nomes são ADAPTAÇÃO [A] — criados para o jogo; trocar aqui não exige código. 'cor' é só apresentação.",
+ "fighters": {
+  "trinity":     {"nome": "CLARIVIDÊNCIA", "cor": [0.50, 0.80, 1.00]},
+  "dan":         {"nome": "ENGENHO",       "cor": [0.95, 0.78, 0.35]},
+  "caesar":      {"nome": "CONVICÇÃO",     "cor": [1.00, 0.85, 0.40]},
+  "hethepheres": {"nome": "VIGÍLIA",       "cor": [0.95, 0.60, 0.25]},
+  "lena":        {"nome": "CENTELHA",      "cor": [0.70, 0.95, 1.00]},
+  "marie":       {"nome": "CREPÚSCULO",    "cor": [0.85, 0.30, 0.65]},
+  "penelope":    {"nome": "TRAMA",         "cor": [0.60, 0.85, 0.90]},
+  "razor":       {"nome": "DOMÍNIO",       "cor": [0.70, 0.40, 1.00]},
+  "varhen":      {"nome": "RUBRUM",        "cor": [1.00, 0.30, 0.30]}
+ }
+}
