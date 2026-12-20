@@ -762,3 +762,8 @@ Classificação: [C] nomes/falas/ultimates do briefing do responsável; [A] adap
 - Achado e corrigido: o ícone da janela e os retratos da tela de carregamento eram lidos do disco (`Image.load_from_file`) e falhavam no jogo exportado. Agora usam `TexUtil.load_tex` (importado ou solto).
 - `Tests/export_smoke.gd`: conferência do build exportado (personagens, modelos, retratos, sons). Rodou 29 itens, 0 falhas, num build de depuração com o teste incluído.
 - NÃO testado: janela do jogo exportado em máquina real, desempenho, controle, áudio real (esta máquina não tem placa de som).
+
+## Créditos e remapeamento de teclas (Opções)
+- Aba CRÉDITOS lê `Game/Data/Credits.json`; a linha "Trilha sonora" está vazia (autoria da música desconhecida) e fica oculta até ser preenchida.
+- Aba CONTROLES: 12 ações por jogador (P1/P2) remapeáveis no teclado (↑↓ ação, ◄► jogador, Enter captura, Esc cancela). Conflito troca as teclas entre as ações; F1–F12, Enter e Tab são reservadas. Salvo em `user://keys.cfg`; "Restaurar teclas padrão" volta ao original. A ajuda (F6) mostra as teclas atuais.
+- Botões do controle (gamepad) continuam fixos. `Tests/remap_test.gd` 8/8. NÃO testado por pessoa em partida real.

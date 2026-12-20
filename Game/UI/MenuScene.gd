@@ -186,6 +186,11 @@ var art_cur := 0
 var arts: Array = []          # {tex, label}
 var opt_tab := 0
 var opt_row := 0
+var rm_row := 0          ## Controles: linha selecionada (12 ações + restaurar)
+var rm_col := 0          ## 0 = Jogador 1, 1 = Jogador 2
+var rm_wait := false     ## aguardando a próxima tecla
+var rm_block := -1       ## quadro em que a tecla capturada não deve virar navegação
+var rm_msg := ""
 var drag_opt := -1
 var pad_on := false
 var slot_hit := -1
@@ -396,6 +401,11 @@ func _input_nav() -> void:
 	var ok := Input.is_action_just_pressed("nav_ok")
 	var back := Input.is_action_just_pressed("nav_back")
 	var alt := Input.is_action_just_pressed("nav_alt")
+	if screen == "options" and opt_tab == 2 and not welcome:
+		if rm_wait or Engine.get_process_frames() == rm_block:
+			return
+		if _remap_nav(up, down, left, right, ok, back, alt):
+			return
 	if welcome:
 		if left or right or up or down:
 			welcome_sel = 1 - welcome_sel
@@ -608,7 +618,48 @@ func _title_go() -> void:
 	go(_back_to())
 
 
+## Navegação da aba Controles: cursor entre ações/jogadores, OK captura a próxima tecla. true = tratou o comando.
+func _remap_nav(up: bool, down: bool, left: bool, right: bool, ok: bool, back: bool, alt: bool) -> bool:
+	var n := InputSetup.BINDABLE.size()
+	if up or down:
+		rm_row = (rm_row + (1 if down else n)) % (n + 1)
+		rm_msg = ""
+		audio.sfx("ui_move")
+		return true
+	if (left or right) and rm_row < n:
+		rm_col = 1 - rm_col
+		audio.sfx("ui_move")
+		return true
+	if ok:
+		if rm_row == n:
+			InputSetup.reset_keys()
+			rm_msg = "Teclas restauradas para o padrão."
+			audio.sfx("ui_select")
+		else:
+			rm_wait = true
+			rm_msg = ""
+			audio.sfx("ui_select")
+		return true
+	return false   # alt (Tab) troca de categoria e voltar sai, pelo fluxo normal
+
+
 func _unhandled_input(ev: InputEvent) -> void:
+	if rm_wait and ev is InputEventKey and ev.pressed and not ev.echo:
+		get_viewport().set_input_as_handled()
+		rm_wait = false
+		rm_block = Engine.get_process_frames()
+		var kc: int = (ev as InputEventKey).physical_keycode
+		if kc == KEY_ESCAPE:
+			rm_msg = "Cancelado."
+			return
+		if kc in [KEY_F1, KEY_F2, KEY_F3, KEY_F4, KEY_F5, KEY_F6, KEY_F7, KEY_F8, KEY_F9, KEY_F10, KEY_F11, KEY_F12, KEY_ENTER, KEY_TAB]:
+			rm_msg = "Essa tecla é reservada. Escolha outra."
+			return
+		var act := ("p1_" if rm_col == 0 else "p2_") + String(InputSetup.BINDABLE[rm_row][0])
+		InputSetup.rebind(act, kc)
+		rm_msg = "%s = %s" % [String(InputSetup.BINDABLE[rm_row][1]), InputSetup.key_label(kc)]
+		audio.sfx("ui_select")
+		return
 	if screen == "title" and pending == "" and tt > 0.6:
 		if (ev is InputEventKey and ev.pressed and not ev.echo) or (ev is InputEventJoypadButton and ev.pressed):
 			_title_go()
@@ -1826,7 +1877,7 @@ func _draw_options() -> void:
 	var pk := MenuKit.ease_out(scr_t * 2.0)
 	var dt := get_process_delta_time()
 	# coluna de categorias
-	_panel(Rect2(70 - (1.0 - pk) * 100.0, 140, 270, 340), false, 0.9 * pk)
+	_panel(Rect2(70 - (1.0 - pk) * 100.0, 140, 270, 400), false, 0.9 * pk)
 	for i in OPT_TABS.size():
 		var r := Rect2(82 - (1.0 - pk) * 100.0, 156 + i * 62.0, 246, 52)
 		rects.append({"r": Rect2(82, 156 + i * 62.0, 246, 52), "act": "cat:%d" % i})
@@ -1835,7 +1886,7 @@ func _draw_options() -> void:
 		MenuKit.plate(ui, r, f)
 		_text(String(OPT_TABS[i]), Vector2(r.position.x + 22 + f * 8.0, r.position.y + 34), 21, Color(1, 0.95, 0.8).lerp(Color(0.72, 0.68, 0.76), 1.0 - f), 220, HORIZONTAL_ALIGNMENT_LEFT, Fonts.title(700))
 	# painel de conteúdo
-	var cp := Rect2(370 + (1.0 - pk) * 100.0, 140, 840, 470 if (opt_tab == 2 or opt_tab == 5) else 150.0 + 74.0 * _opt_rows(opt_tab).size())
+	var cp := Rect2(370 + (1.0 - pk) * 100.0, 140, 840, 500 if opt_tab == 2 else (470 if opt_tab == 5 else 150.0 + 74.0 * _opt_rows(opt_tab).size()))
 	_panel(cp, false, 0.9 * pk)
 	_text(String(OPT_TABS[opt_tab]), Vector2(cp.position.x + 28, cp.position.y + 44), 26, Color(MenuKit.GOLD, pk), 600, HORIZONTAL_ALIGNMENT_LEFT, Fonts.title(800))
 	MenuKit.divider(ui, cp.position.x + cp.size.x * 0.5, cp.position.y + 58, cp.size.x - 56.0, pk)
@@ -1903,29 +1954,47 @@ func _draw_credits_panel(cp: Rect2, pk: float) -> void:
 		y += 8.0
 
 
+func _keycap_small(label: String, p: Vector2) -> void:
+	var f := Fonts.label(true)
+	var tw: float = maxf(28.0, f.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 16.0)
+	var r := Rect2(p + Vector2(0, -17), Vector2(tw, 21))
+	ui.draw_rect(r, Color(0.16, 0.13, 0.22, 0.98))
+	ui.draw_rect(r, Color(0.7, 0.56, 0.3), false, 1.2)
+	ui.draw_string(f, p + Vector2(0, -1), label, HORIZONTAL_ALIGNMENT_CENTER, tw, 16, Color(1, 0.95, 0.8))
+
+
 func _draw_controls_panel(cp: Rect2, pk: float) -> void:
-	var rows := [["Mover", "A|D", "←|→"], ["Pular / Agachar", "W|S", "↑|↓"], ["Dash", "toque duplo A|D", "toque duplo ←|→"],
-		["Leve", "J", ","], ["Média", "K", "."], ["Pesada", "L", "/"], ["Agarrão", "I", ";"], ["Especial (↓ muda o golpe)", "U", "'"], ["Ultimate (medidor cheio)", "O", "]"], ["Formas do Caesar", "H|G", "-|="]]
-	_text("JOGADOR 1", Vector2(cp.position.x + 420, cp.position.y + 92), 17, Color(0.4, 0.8, 1.0, pk), 300, HORIZONTAL_ALIGNMENT_LEFT, Fonts.label(true))
-	_text("JOGADOR 2", Vector2(cp.position.x + 620, cp.position.y + 92), 17, Color(1.0, 0.55, 0.45, pk), 300, HORIZONTAL_ALIGNMENT_LEFT, Fonts.label(true))
-	for i in rows.size():
-		var y := cp.position.y + 118.0 + i * 28.0
-		if i % 2 == 0:
-			ui.draw_rect(Rect2(cp.position.x + 14, y - 21, cp.size.x - 28, 27), Color(1, 1, 1, 0.03 * pk))
-		_text(String(rows[i][0]), Vector2(cp.position.x + 30, y), 18, Color(0.9, 0.88, 0.94, pk), 380, HORIZONTAL_ALIGNMENT_LEFT, Fonts.label(true))
+	_text("JOGADOR 1", Vector2(cp.position.x + 420, cp.position.y + 88), 17, Color(0.4, 0.8, 1.0, pk), 300, HORIZONTAL_ALIGNMENT_LEFT, Fonts.label(true))
+	_text("JOGADOR 2", Vector2(cp.position.x + 620, cp.position.y + 88), 17, Color(1.0, 0.55, 0.45, pk), 300, HORIZONTAL_ALIGNMENT_LEFT, Fonts.label(true))
+	var n := InputSetup.BINDABLE.size()
+	for i in n:
+		var y := cp.position.y + 112.0 + i * 25.0
+		var sel_row := rm_row == i
+		if sel_row:
+			ui.draw_rect(Rect2(cp.position.x + 14, y - 19, cp.size.x - 28, 25), Color(MenuKit.GOLD.r, MenuKit.GOLD.g, MenuKit.GOLD.b, 0.10 * pk))
+		elif i % 2 == 0:
+			ui.draw_rect(Rect2(cp.position.x + 14, y - 19, cp.size.x - 28, 25), Color(1, 1, 1, 0.03 * pk))
+		_text(String(InputSetup.BINDABLE[i][1]), Vector2(cp.position.x + 30, y), 17, Color(0.95, 0.9, 0.8, pk) if sel_row else Color(0.9, 0.88, 0.94, pk), 380, HORIZONTAL_ALIGNMENT_LEFT, Fonts.label(true))
 		for c in 2:
+			var pfx := "p1_" if c == 0 else "p2_"
 			var x := cp.position.x + 420.0 + c * 200.0
-			var parts: PackedStringArray = String(rows[i][1 + c]).split("|")
-			for pi in parts.size():
-				var pt: String = parts[pi]
-				if pt.begins_with("toque duplo "):
-					_text("2×", Vector2(x, y), 16, Color(0.75, 0.72, 0.85, pk), 40.0, HORIZONTAL_ALIGNMENT_LEFT, Fonts.label(true))
-					x += 28.0
-					pt = pt.substr(12)
-				x += _keycap(pt, Vector2(x, y)) + 5.0
-	_text("Controle: D-pad / analógico = mover · A especial · X leve · Y média · RB pesada · B agarrão · LB ultimate (Start pausa)", Vector2(cp.position.x + 30, cp.end.y - 62), 15, Color(0.82, 0.8, 0.9, pk), cp.size.x - 60, HORIZONTAL_ALIGNMENT_LEFT, Fonts.label())
-	_text("Na luta: Esc pausa · F5–F8 ajuda · um único botão de ultimate sorteia 1 de 3 · Treino: F9 ferramentas", Vector2(cp.position.x + 30, cp.end.y - 38), 15, Color(0.82, 0.8, 0.9, pk), cp.size.x - 60, HORIZONTAL_ALIGNMENT_LEFT, Fonts.label())
-	_text("Remapeamento de teclas: ainda não implementado.", Vector2(cp.position.x + 30, cp.end.y - 14), 15, Color(0.95, 0.72, 0.5, pk), cp.size.x - 60, HORIZONTAL_ALIGNMENT_LEFT, Fonts.label(true))
+			var active := sel_row and rm_col == c
+			var lab := "pressione uma tecla…" if (active and rm_wait) else InputSetup.key_label(InputSetup.get_key(pfx + String(InputSetup.BINDABLE[i][0])))
+			if active:
+				ui.draw_rect(Rect2(x - 6, y - 19, 190, 25), Color(MenuKit.GOLD.r, MenuKit.GOLD.g, MenuKit.GOLD.b, 0.28 * pk))
+			if active and rm_wait:
+				_text(lab, Vector2(x, y), 15, Color(1, 0.85, 0.4, pk), 180, HORIZONTAL_ALIGNMENT_LEFT, Fonts.label(true))
+			else:
+				_keycap_small(lab, Vector2(x, y))
+	var ry := cp.position.y + 112.0 + n * 25.0 + 6.0
+	var rsel := rm_row == n
+	if rsel:
+		ui.draw_rect(Rect2(cp.position.x + 14, ry - 19, cp.size.x - 28, 25), Color(MenuKit.GOLD.r, MenuKit.GOLD.g, MenuKit.GOLD.b, 0.12 * pk))
+	_text("Restaurar teclas padrão", Vector2(cp.position.x + 30, ry), 17, Color(1, 0.9, 0.7, pk) if rsel else Color(0.75, 0.72, 0.84, pk), 380, HORIZONTAL_ALIGNMENT_LEFT, Fonts.label(true))
+	_text("Dash: toque duas vezes para a frente ou para trás.  Menus: setas/WASD, Enter, Esc.", Vector2(cp.position.x + 30, cp.end.y - 62), 15, Color(0.82, 0.8, 0.9, pk), cp.size.x - 60, HORIZONTAL_ALIGNMENT_LEFT, Fonts.label(true))
+	_text("Controle: D-pad / analógico = mover · A especial · X leve · Y média · RB pesada · B agarrão · LB ultimate (Start pausa; botões fixos)", Vector2(cp.position.x + 30, cp.end.y - 40), 14, Color(0.82, 0.8, 0.9, pk), cp.size.x - 60, HORIZONTAL_ALIGNMENT_LEFT, Fonts.label(true))
+	var msg := rm_msg if rm_msg != "" else ("Pressione a nova tecla (Esc cancela)" if rm_wait else "↑↓ ação · ◄► jogador · Enter muda a tecla · Tab troca de categoria")
+	_text(msg, Vector2(cp.position.x + 30, cp.end.y - 16), 15, Color(1, 0.82, 0.5, pk), cp.size.x - 60, HORIZONTAL_ALIGNMENT_LEFT, Fonts.label(true))
 
 
 # ---------------------------------------------------------------- 2D: Ecos de Verden

@@ -64,8 +64,7 @@ func _process(_d: float) -> void:
 static func key_name(action: String) -> String:
 	if not InputSetup.MAP.has(action):
 		return "?"
-	var s: String = OS.get_keycode_string(InputSetup.MAP[action])
-	return s.replace("Apostrophe", "'").replace("BracketRight", "]").replace("Semicolon", ";").replace("Comma", ",").replace("Period", ".").replace("Slash", "/")
+	return InputSetup.key_label(InputSetup.get_key(action))   # tecla ATUAL (respeita o remapeamento)
 
 
 static func cost_text(mv: Dictionary) -> String:

@@ -1,5 +1,5 @@
 extends RefCounted
-## Registra as ações de entrada. Remapeamento completo será feito no menu de Opções (Fase 6).
+## Registra as ações de entrada e aplica o remapeamento de teclas salvo pelo jogador (user://keys.cfg).
 
 const MAP := {
 	"p1_left": KEY_A, "p1_right": KEY_D, "p1_up": KEY_W, "p1_down": KEY_S,
@@ -51,6 +51,78 @@ static func _pad_events() -> void:
 		InputMap.action_add_event(action, e)
 
 
+## Ações que o jogador pode remapear, na ordem mostrada em Opções > Controles.
+const BINDABLE := [["left", "Mover para a esquerda"], ["right", "Mover para a direita"], ["up", "Pular"], ["down", "Agachar"],
+	["light", "Golpe leve"], ["medium", "Golpe médio"], ["heavy", "Golpe pesado"], ["grab", "Agarrão"],
+	["special", "Especial"], ["ult", "Ultimate"], ["form_a", "Forma A (Caesar)"], ["form_b", "Forma B (Caesar)"]]
+const KEYS_PATH := "user://keys.cfg"
+
+
+## Tecla atual da ação (a primeira tecla do InputMap; o padrão se não houver).
+static func get_key(action: String) -> int:
+	if InputMap.has_action(action):
+		for e in InputMap.action_get_events(action):
+			if e is InputEventKey:
+				return (e as InputEventKey).physical_keycode
+	return int(MAP.get(action, KEY_NONE))
+
+
+static func _set_key(action: String, code: int) -> void:
+	if not InputMap.has_action(action):
+		return
+	for e in InputMap.action_get_events(action):
+		if e is InputEventKey:
+			InputMap.action_erase_event(action, e)
+	var ne := InputEventKey.new()
+	ne.physical_keycode = code
+	InputMap.action_add_event(action, ne)
+
+
+## Atribui a tecla; se outra ação de luta já usa essa tecla, as duas trocam de tecla (nunca fica tecla duplicada).
+static func rebind(action: String, code: int) -> void:
+	var old := get_key(action)
+	for pfx in ["p1_", "p2_"]:
+		for b in BINDABLE:
+			var other: String = pfx + String(b[0])
+			if other != action and get_key(other) == code:
+				_set_key(other, old)
+	_set_key(action, code)
+	save_keys()
+
+
+static func save_keys() -> void:
+	var cfg := ConfigFile.new()
+	for pfx in ["p1_", "p2_"]:
+		for b in BINDABLE:
+			var a: String = pfx + String(b[0])
+			if get_key(a) != int(MAP.get(a, KEY_NONE)):
+				cfg.set_value("keys", a, get_key(a))
+	cfg.save(KEYS_PATH)
+
+
+static func load_keys() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(KEYS_PATH) != OK:
+		return
+	for a in cfg.get_section_keys("keys"):
+		if MAP.has(a):
+			_set_key(a, int(cfg.get_value("keys", a, MAP[a])))
+
+
+static func reset_keys() -> void:
+	for pfx in ["p1_", "p2_"]:
+		for b in BINDABLE:
+			var a: String = pfx + String(b[0])
+			if MAP.has(a):
+				_set_key(a, int(MAP[a]))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(KEYS_PATH))
+
+
+static func key_label(code: int) -> String:
+	var t := OS.get_keycode_string(code)
+	return t.replace("Apostrophe", "'").replace("BracketRight", "]").replace("BracketLeft", "[").replace("Semicolon", ";").replace("Comma", ",").replace("Period", ".").replace("Slash", "/").replace("Minus", "-").replace("Equal", "=")
+
+
 static func setup() -> void:
 	var fresh := not InputMap.has_action("nav_up")
 	for action in NAV:
@@ -68,6 +140,7 @@ static func setup() -> void:
 			InputMap.action_add_event(action, e)
 	if fresh:
 		_pad_events()
+		load_keys()
 
 
 static func read(prefix: String) -> Dictionary:
