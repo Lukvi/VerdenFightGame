@@ -959,19 +959,19 @@ func _opt_rows(tab: int) -> Array:
 				{"label": "Volume da música", "kind": "slider", "v": _pct(float(settings["music"]), -40.0), "text": "%d%%" % int(_pct(float(settings["music"]), -40.0) * 100.0), "desc": "Volume das trilhas de menu e de luta."},
 				{"label": "Volume dos efeitos", "kind": "slider", "v": _pct(float(settings["sfx"]), -20.0), "text": "%d%%" % int(_pct(float(settings["sfx"]), -20.0) * 100.0), "desc": "Golpes, bloqueios, ultimates e sons de interface."},
 				{"label": "Volume das vozes", "kind": "slider", "v": _pct(float(settings["voice"]), -30.0), "text": "%d%%" % int(_pct(float(settings["voice"]), -30.0) * 100.0), "desc": "Falas e dublagem dos lutadores (arquivos em Audio/Voice)."},
-				{"label": "Volume do ambiente", "kind": "slider", "v": _pct(float(settings["ambient"]), -30.0), "text": ("MUDO" if float(settings["ambient"]) <= -30.0 else "%d%%" % int(_pct(float(settings["ambient"]), -30.0) * 100.0)), "desc": "Vento, chuva, mar, fogo e água das arenas. No mínimo, desliga. Fica abaixo dos golpes e das vozes."},
+				{"label": "Volume do ambiente", "kind": "slider", "v": _pct(float(settings["ambient"]), -30.0), "text": ("MUDO" if float(settings["ambient"]) <= -30.0 else "%d%%" % int(_pct(float(settings["ambient"]), -30.0) * 100.0)), "desc": "Vento, chuva, mar e fogo das arenas. No mínimo, desliga."},
 			]
 		1:
 			return [
 				{"label": "Tela cheia", "kind": "toggle", "v": 1.0 if settings["fullscreen"] else 0.0, "text": "LIGADA" if settings["fullscreen"] else "DESLIGADA", "desc": "Alterna entre janela e tela cheia."},
-				{"label": "Pós-processamento", "kind": "choice", "text": String(PostFx.NAMES[clampi(int(settings["post"]), 0, 2)]), "desc": "Brilho, correção de cor e profundidade. Reduza em máquinas fracas."},
-				{"label": "Qualidade dos cenários", "kind": "choice", "text": ["BAIXA", "MÉDIA", "ALTA"][clampi(int(settings["arena_q"]), 0, 2)], "desc": "Quantidade de folhas, chuva, neve, areia, runas e partículas das arenas novas, e a frequência da animação. Vale a partir da próxima luta. Reduza em máquinas fracas."},
+				{"label": "Pós-processamento", "kind": "choice", "text": String(PostFx.NAMES[clampi(int(settings["post"]), 0, 2)]), "desc": "Brilho, cor e profundidade. Reduza em máquinas fracas."},
+				{"label": "Qualidade dos cenários", "kind": "choice", "text": ["BAIXA", "MÉDIA", "ALTA"][clampi(int(settings["arena_q"]), 0, 2)], "desc": "Partículas e animação das arenas. Vale na próxima luta."},
 			]
 		3:
 			return [
 				{"label": "Dificuldade padrão da CPU", "kind": "choice", "text": String(FighterAI.LEVEL_NAMES[clampi(int(settings["cpu_default"]), 0, 2)]), "desc": "Nível inicial da IA ao escolher lutas contra a CPU."},
-				{"label": "Dicas na tela de carregamento", "kind": "toggle", "v": 1.0 if settings["tips"] else 0.0, "text": "LIGADAS" if settings["tips"] else "DESLIGADAS", "desc": "Mostra uma dica de jogo enquanto a luta carrega."},
-				{"label": "Textos durante a luta", "kind": "choice", "text": _fight_text_name(), "desc": "MÍNIMO: só nomes, vida, tempo e anúncios. REDUZIDO (padrão): sem avisos, legendas, números de dano das ultimates nem dicas. COMPLETO: tudo."},
+				{"label": "Dicas ao carregar", "kind": "toggle", "v": 1.0 if settings["tips"] else 0.0, "text": "LIGADAS" if settings["tips"] else "DESLIGADAS", "desc": "Mostra uma dica de jogo enquanto a luta carrega."},
+				{"label": "Textos durante a luta", "kind": "choice", "text": _fight_text_name(), "desc": "MÍNIMO: só o essencial. REDUZIDO (padrão). COMPLETO: tudo."},
 			]
 		4:
 			return [
