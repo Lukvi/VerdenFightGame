@@ -18,7 +18,7 @@ const NAV := {
 }
 
 ## Controle (gamepad): D-pad/analógico esquerdo navegam; A confirma, B volta. Na luta, o controle 1 comanda o Jogador 1.
-## Botões: A=especial, X=leve, Y=média, RB=pesada, B=agarrão, LB=ultimate, RT=recarregar energia, LT=trocar de parceiro (duplas). (Mapeamento ainda não testado em hardware real.)
+## Botões: A=especial, X=leve, Y=média, RB=pesada, B=agarrão, LB=ultimate, RT=recarregar energia, LT=trocar de parceiro (duplas), R3/L3=Forma A/B do Caesar. (Mapeamento ainda não testado em hardware real.)
 const PAD_NAV := {
 	"nav_up": [JOY_BUTTON_DPAD_UP], "nav_down": [JOY_BUTTON_DPAD_DOWN], "nav_left": [JOY_BUTTON_DPAD_LEFT], "nav_right": [JOY_BUTTON_DPAD_RIGHT],
 	"nav_ok": [JOY_BUTTON_A, JOY_BUTTON_START], "nav_back": [JOY_BUTTON_B], "nav_alt": [JOY_BUTTON_Y], "pause": [JOY_BUTTON_START],
@@ -31,6 +31,7 @@ const PAD_FIGHT := {
 	"p1_up": JOY_BUTTON_DPAD_UP, "p1_down": JOY_BUTTON_DPAD_DOWN, "p1_left": JOY_BUTTON_DPAD_LEFT, "p1_right": JOY_BUTTON_DPAD_RIGHT,
 	"p1_light": JOY_BUTTON_X, "p1_medium": JOY_BUTTON_Y, "p1_heavy": JOY_BUTTON_RIGHT_SHOULDER, "p1_grab": JOY_BUTTON_B,
 	"p1_special": JOY_BUTTON_A, "p1_ult": JOY_BUTTON_LEFT_SHOULDER,
+	"p1_form_a": JOY_BUTTON_RIGHT_STICK, "p1_form_b": JOY_BUTTON_LEFT_STICK,
 }
 
 
@@ -125,7 +126,7 @@ static func key_label(code: int) -> String:
 
 # ------------------------------------------------------------ remapeamento do controle (Jogador 1)
 ## Ações de luta do P1 remapeáveis no controle. Movimento fica no direcional/analógico, Start pausa.
-const PAD_BINDABLE := ["light", "medium", "heavy", "grab", "special", "ult", "charge", "tag"]
+const PAD_BINDABLE := ["light", "medium", "heavy", "grab", "special", "ult", "charge", "tag", "form_a", "form_b"]
 const PAD_PATH := "user://pad.cfg"
 const PAD_NAMES := {0: "A", 1: "B", 2: "X", 3: "Y", 4: "BACK", 5: "GUIDE", 7: "L3", 8: "R3", 9: "LB", 10: "RB", 1004: "LT", 1005: "RT"}
 ## Códigos: 0..N = botão; 1000+eixo = gatilho analógico.

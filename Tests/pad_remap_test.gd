@@ -43,5 +43,7 @@ func _initialize() -> void:
 	check(IS.pad_get("p1_light") == JOY_BUTTON_X and IS.pad_get("p1_special") == JOY_BUTTON_A and IS.pad_get("p1_ult") == JOY_BUTTON_LEFT_SHOULDER, "reset volta ao padrão")
 	check(IS.pad_get("p1_charge") == 1000 + JOY_AXIS_TRIGGER_RIGHT and IS.pad_get("p1_tag") == 1000 + JOY_AXIS_TRIGGER_LEFT, "reset devolve gatilhos")
 	check(not FileAccess.file_exists(IS.PAD_PATH), "reset apaga pad.cfg")
+	check(IS.pad_get("p1_form_a") == JOY_BUTTON_RIGHT_STICK and IS.pad_get("p1_form_b") == JOY_BUTTON_LEFT_STICK, "formas do Caesar: R3/L3 por padrão")
+	check(Input.is_action_pressed("p1_form_a") == false and InputMap.action_get_events("p1_form_a").size() >= 2, "p1_form_a tem tecla e botão")
 	print("pad_remap_test: ok=%d bad=%d" % [ok, bad])
 	quit(1 if bad > 0 else 0)

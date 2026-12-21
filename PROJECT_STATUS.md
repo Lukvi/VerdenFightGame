@@ -829,4 +829,4 @@ Classificação: [C] nomes/falas/ultimates do briefing do responsável; [A] adap
 ## Remapeamento do controle (gamepad)
 - Opções > Controles ganhou a coluna "CONTROLE (P1)": leve, médio, pesado, agarrão, especial, ultimate, recarregar e trocar parceiro (botões ou gatilhos LT/RT). Movimento (direcional/analógico) e Start (pausa) ficam fixos e não podem ser atribuídos; se o botão escolhido já é de outra ação, as duas trocam. Salvo em `user://pad.cfg`; "Restaurar" volta teclas e botões ao padrão.
 - `InputSetup`: `pad_get/pad_rebind/pad_label/save_pad/load_pad/reset_pad`. Teste: `Tests/pad_remap_test.gd` (18). Captura da tela conferida.
-- **Não testado com controle real** (nem o mapeamento padrão foi). Formas A/B do Caesar continuam sem botão no controle.
+- **Não testado com controle real** (nem o mapeamento padrão foi). Formas A/B do Caesar: R3/L3 por padrão (remapeáveis).
