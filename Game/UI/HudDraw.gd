@@ -236,7 +236,7 @@ func _draw() -> void:
 		for sidx in 4:
 			var sx2 := mx + sidx * (seg_w + seg_gap) if left else mx + mw - (sidx + 1) * seg_w - sidx * seg_gap
 			var sh2 := _para(sx2, sx2 + seg_w, my, 16.0, -6.0 if left else 6.0)
-			draw_colored_polygon(sh2, Color(0.08, 0.10, 0.17))
+			draw_colored_polygon(sh2, Color(0.06, 0.07, 0.12).lerp(encol.darkened(0.8), 0.45))
 			var amt := clampf((fl.meter - sidx * 25.0) / 25.0, 0.0, 1.0)
 			if amt > 0.0:
 				var fw := seg_w * amt
@@ -246,13 +246,22 @@ func _draw() -> void:
 				if full:
 					topc = Color(1.0, 0.86, 0.35).lerp(Color(1.0, 0.95, 0.65), 0.35 * pulse)
 					botc = Color(0.95, 0.45, 0.08).lerp(Color(1.0, 0.65, 0.15), 0.4 * pulse)
+				var glow_a: float = (0.26 + 0.16 * pulse) if (full or fl.charging) else 0.16
+				_fill_grad(_para(fx - 2.0, fx + fw + 2.0, my - 3.0, 22.0, -6.0 if left else 6.0), Color(encol.lightened(0.2), glow_a * 0.0), Color(encol, glow_a))
 				_fill_grad(_para(fx, fx + fw, my, 16.0, -6.0 if left else 6.0), topc, botc)
+				draw_line(Vector2(fx + 4.0, my + 3.0), Vector2(fx + fw - 4.0, my + 3.0), Color(1, 1, 1, 0.28), 1.5)
+				if fl.charging and sidx == int(fl.meter / 25.0) and fl.meter < 100.0:   # brilho que corre pela barra enquanto recarrega
+					var sw: float = fmod(tt * 1.6, 1.0)
+					var shx: float = fx + fw * sw if left else fx + fw * (1.0 - sw)
+					draw_rect(Rect2(shx - 5.0, my - 1.0, 10.0, 18.0), Color(1, 1, 1, 0.32))
 			_outline(sh2, Color(0.4, 0.45, 0.6, 0.6), 1.0)
 		_outline(_bar_shape(mx - 5.0, mw + 10.0, my - 5.0, 26.0, left), GOLD if not full else Color(1.0, 0.9, 0.5, 0.7 + 0.3 * pulse), 2.0)
+		if text_level >= 1:
+			_txt(lf, Vector2(mx + (mw + 12.0 if left else -50.0), my + 14.0), "%d%%" % int(fl.meter), HORIZONTAL_ALIGNMENT_LEFT if left else HORIZONTAL_ALIGNMENT_RIGHT, 44.0, 16, Color(1.0, 0.92, 0.6) if full else encol.lightened(0.35), 4)
 		# nome próprio da energia (+ tecla da ultimate quando cheia, + aviso de recarga)
 		var ename := Energy.label(eid)
 		var lal := HORIZONTAL_ALIGNMENT_LEFT if left else HORIZONTAL_ALIGNMENT_RIGHT
-		var txw := 330.0
+		var txw := 420.0
 		var tx2 := mx if left else mx + mw - txw
 		if text_level >= 1:
 			var lab_txt := ename
@@ -262,7 +271,7 @@ func _draw() -> void:
 				lab_col = encol.lightened(0.45)
 			elif full and sim.cine == null and text_level >= 2:
 				lab_txt = ename + "  ·  ULTIMATE PRONTA"
-			_txt(tf, Vector2(tx2, my - 10.0), lab_txt, lal, txw, 16, lab_col, 4)
+			_txt(tf, Vector2(tx2, my - 10.0), lab_txt, lal, txw, 18, lab_col, 5)
 			if full and sim.cine == null and text_level >= 2 and not fl.charging:
 				var ukey: String = HelpOverlay.key_name("p1_ult" if left else "p2_ult")
 				var tw_est: float = tf.get_string_size(lab_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x

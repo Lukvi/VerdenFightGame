@@ -796,3 +796,9 @@ Classificação: [C] nomes/falas/ultimates do briefing do responsável; [A] adap
 - **IA**: também usa a assistência (Normal/Difícil) com energia sobrando e distância média.
 - `Tests/tag_test.gd` 63/63 (assistência nos 9). `Tests/team_sim_test.gd`: 40 lutas CPU×CPU em dupla (Difícil, duplas sorteadas): 40/40 terminaram, todas por queda da dupla inteira, ~3300 quadros (55 s) em média, 222 trocas (62 por K.O., 85 assistências), vitórias P1/P2 20×20, energia sempre entre 0 e 100.
 - Ainda não feito: introdução e finalização/ultimates com cenas pensadas para os quatro (a introdução mostra só os titulares); equilíbrio ajustado jogando.
+
+## Polimento visual — leva 1
+- **Superfícies das arenas antigas** (`Stage3D._flat`): as caixas lisas "unshaded" viram um shader leve (`SURF`): variação de ruído por mundo, luz de cima, e escurecimento no pé das paredes (oclusão falsa). Peças translúcidas (névoa etc.) continuam iguais.
+- **`Game/Arenas/ArenaPolish.gd`** (todas as arenas): poça de luz no piso sob a luta; nas arenas sem módulo próprio, também feixes de luz inclinados e poeira em suspensão (MultiMesh animada na GPU, 24/48/80 partículas por qualidade). Intensidade reduzida automaticamente em cenários claros.
+- **Barra de energia (HUD)**: segmentos vazios na cor da energia, brilho atrás do preenchido, reflexo no topo, faixa de brilho correndo enquanto recarrega, porcentagem ao lado e nome maior.
+- Testes: arena_load, arena_quality (45), run_tests (234), menu_test (30), tag_test (63). Conferido em captura (cemitério, Flerin, Taverna, Palusfor, Jord, Portão).

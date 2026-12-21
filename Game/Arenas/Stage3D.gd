@@ -5,6 +5,7 @@ extends Node3D
 ## Interações são SÓ VISUAIS (não causam dano nem alteram a simulação): objetos que voam com golpes, portão/masmorra/deserto
 ## que se transformam nas ultimates, estátuas que golpeiam o chão com a luta longa, névoa que reage às conjurações.
 const PostFx = preload("res://Game/Rendering/PostFx.gd")
+const ArenaPolish = preload("res://Game/Arenas/ArenaPolish.gd")
 
 const SKY := """
 shader_type spatial;
@@ -191,12 +192,50 @@ func setup(id: String, var_id := "") -> void:
 
 
 # ------------------------------------------------------------------ peças
-func _flat(c: Color) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.albedo_color = c
+const SURF := """
+shader_type spatial;
+render_mode unshaded;
+uniform vec4 base : source_color = vec4(0.5, 0.5, 0.5, 1.0);
+varying vec3 wpos;
+varying vec3 wnor;
+float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float vnoise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y);
+}
+void vertex() {
+	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	wnor = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+}
+void fragment() {
+	vec2 q = abs(wnor.z) > 0.5 ? wpos.xy : (abs(wnor.x) > 0.5 ? wpos.zy : wpos.xz);
+	float n = vnoise(q * 1.3) * 0.6 + vnoise(q * 4.7) * 0.3 + vnoise(q * 13.0) * 0.1;
+	vec3 c = base.rgb * (0.88 + 0.24 * n);
+	float up = clamp(wnor.y, 0.0, 1.0);
+	c *= 0.92 + 0.14 * up + 0.05 * wnor.x;                                   // luz de cima e leve direcional
+	float ao = mix(0.70, 1.0, smoothstep(0.0, 2.2, wpos.y));                    // escurece o pé das paredes (oclusão falsa)
+	c *= mix(ao, 1.0, up);
+	ALBEDO = c;
+}
+"""
+var _surf_shader: Shader
+
+
+func _flat(c: Color) -> Material:
 	if c.a < 0.99:
-		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		var t := StandardMaterial3D.new()
+		t.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		t.albedo_color = c
+		t.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		return t
+	if _surf_shader == null:
+		_surf_shader = Shader.new()
+		_surf_shader.code = SURF
+	var m := ShaderMaterial.new()
+	m.shader = _surf_shader
+	m.set_shader_parameter("base", c)
 	return m
 
 
@@ -377,6 +416,7 @@ func build() -> void:
 	PostFx.install(self, e, key_light)
 	if module != null:
 		module.post_build(key_light, fill_light, e)
+	ArenaPolish.apply(self, th, load_quality(), not th.has("module"))
 	slam_ring = _cyl(Vector3(0, 0.05, 0.4), 0.5, 0.05, Color(1, 0.8, 0.5, 0.0), 32)
 	slam_ring.visible = false
 	for sw in swap_nodes:
