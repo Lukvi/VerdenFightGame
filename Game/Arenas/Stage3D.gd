@@ -332,12 +332,32 @@ func _pillar(pos: Vector3, h: float, c: Color, cap: Color, w := 0.7) -> void:
 	_box(pos + Vector3(0, h + 0.4, 0), Vector3(w * 1.5, 0.25, w * 1.5), cap)
 
 
+static var _soft: GradientTexture2D
+
+static func _soft_tex() -> GradientTexture2D:
+	if _soft == null:
+		var g := Gradient.new()
+		g.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
+		g.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0.55), Color(1, 1, 1, 0)])
+		_soft = GradientTexture2D.new()
+		_soft.gradient = g
+		_soft.fill = GradientTexture2D.FILL_RADIAL
+		_soft.fill_from = Vector2(0.5, 0.5)
+		_soft.fill_to = Vector2(1.0, 0.5)
+		_soft.width = 128
+		_soft.height = 128
+	return _soft
+
+
 func _mist_plane(pos: Vector3, size: Vector2, c: Color) -> void:
 	var mi := MeshInstance3D.new()
 	var q := QuadMesh.new()
 	q.size = size
 	mi.mesh = q
-	mi.material_override = _flat(c)
+	var mm := _flat(c)
+	if mm is StandardMaterial3D:
+		(mm as StandardMaterial3D).albedo_texture = _soft_tex()   # bordas suaves (antes eram retângulos duros)
+	mi.material_override = mm
 	mi.position = pos
 	add_child(mi)
 	mist.append({"n": mi, "x": pos.x, "a": c.a, "ph": rng.randf() * 6.0})
@@ -600,6 +620,7 @@ func _theme_masmorra() -> void:
 		torches.size()
 	for x in [-10.5, -3.5, 3.5, 10.5]:
 		_torch(Vector3(x, 2.4, -5.2), Color(1.0, 0.6, 0.3), 0.8)
+	_masmorra_set()
 	for i in 3:
 		_mist_plane(Vector3(-8.0 + i * 8.0, 0.5, -2.0), Vector2(10.0, 1.4), Color(0.7, 0.8, 0.8, 0.10))
 	# Sala do Trono de Kizaki (revelada na ultimate)
@@ -612,6 +633,49 @@ func _theme_masmorra() -> void:
 	_box(Vector3(0, 0.45, -5.2), Vector3(4.0, 0.9, 2.0), Color(0.28, 0.08, 0.10), th2)
 	_box(Vector3(0, 2.0, -5.7), Vector3(1.6, 3.2, 0.5), Color(0.12, 0.04, 0.05), th2)   # trono
 	_box(Vector3(0, 0.01, 0.4), Vector3(3.0, 0.02, 7.0), Color(0.55, 0.10, 0.12, 0.9), th2).rotation_degrees.y = 90.0
+
+
+## Cenografia visível da Masmorra: grande portão de ferro central em arco, correntes, ossos e uma mesa com vela.
+func _masmorra_set() -> void:
+	var iron := Color(0.07, 0.07, 0.08)
+	var stone := Color(0.20, 0.21, 0.21)
+	# arco de pedra e portão de grades
+	_box(Vector3(-1.9, 2.0, -5.1), Vector3(0.6, 4.0, 0.7), stone)
+	_box(Vector3(1.9, 2.0, -5.1), Vector3(0.6, 4.0, 0.7), stone)
+	_box(Vector3(0, 4.1, -5.1), Vector3(4.4, 0.6, 0.7), stone)
+	_box(Vector3(0, 3.75, -5.0), Vector3(3.2, 0.3, 0.6), stone)
+	_box(Vector3(0, 2.0, -5.3), Vector3(3.2, 3.6, 0.05), Color(0.02, 0.02, 0.03))   # vão escuro
+	for i in 9:
+		_box(Vector3(-1.4 + i * 0.35, 1.9, -5.05), Vector3(0.06, 3.6, 0.06), iron)
+	for y in [0.8, 1.9, 3.0]:
+		_box(Vector3(0, y, -5.05), Vector3(3.2, 0.07, 0.07), iron)
+	_box(Vector3(0, 1.0, -4.98), Vector3(0.35, 0.5, 0.1), Color(0.35, 0.3, 0.15))   # cadeado
+	# correntes pendentes do teto
+	for x in [-4.8, 4.8, -2.8, 2.8]:
+		for l in 7:
+			_box(Vector3(x + (l % 2) * 0.04, 5.8 - l * 0.28, -4.2), Vector3(0.1, 0.2, 0.06), Color(0.30, 0.30, 0.32))
+	# ossos e crânios
+	for i in 6:
+		var bx := -4.2 + i * 1.7 + rng.randf_range(-0.3, 0.3)
+		_box(Vector3(bx, 0.07, -3.5 - rng.randf() * 0.8), Vector3(0.28, 0.1, 0.1), Color(0.75, 0.72, 0.62)).rotation_degrees.y = rng.randf_range(0, 180)
+		_box(Vector3(bx + 0.2, 0.12, -3.3), Vector3(0.2, 0.2, 0.2), Color(0.80, 0.77, 0.68))
+	# mesa de tortura com vela
+	_box(Vector3(-5.3, 0.55, -4.2), Vector3(1.8, 0.14, 0.9), Color(0.20, 0.13, 0.08))
+	for dx in [-0.75, 0.75]:
+		_box(Vector3(-5.3 + dx, 0.25, -4.2), Vector3(0.12, 0.5, 0.12), Color(0.16, 0.10, 0.06))
+	_box(Vector3(-5.0, 0.8, -4.2), Vector3(0.08, 0.3, 0.08), Color(0.9, 0.85, 0.7))
+	_tri(Vector3(-5.0, 1.0, -4.2), 0.07, 0.16, Color(1.0, 0.8, 0.4))
+	var cl := OmniLight3D.new()
+	cl.light_color = Color(1.0, 0.7, 0.4)
+	cl.light_energy = 0.7
+	cl.omni_range = 4.0
+	cl.position = Vector3(-5.0, 1.3, -3.6)
+	add_child(cl)
+	torches.append(cl)
+	# barril e grilhões
+	_cyl(Vector3(5.4, 0.0, -4.3), 0.5, 1.0, Color(0.24, 0.16, 0.09), 12, null, 0.43)
+	for y in [0.2, 0.75]:
+		_cyl(Vector3(5.4, y, -4.3), 0.52, 0.06, Color(0.10, 0.09, 0.08), 12)
 
 
 func _theme_palacio() -> void:
@@ -646,6 +710,32 @@ func _theme_quartel() -> void:
 		_box(Vector3(x + 0.5, 2.2, -4.2), Vector3(0.9, 0.8, 0.03), Color(0.62, 0.14, 0.18))   # estandartes
 	for x in [-4.0, 4.0, 12.0]:
 		_torch(Vector3(x, 1.4, -4.8), Color(1.0, 0.75, 0.5), 0.8)
+	_quartel_set()
+
+
+## Cenografia visível do Quartel: estandartes, rack de armas, carroça quebrada e fissuras mágicas na área central.
+func _quartel_set() -> void:
+	var wood := Color(0.30, 0.20, 0.12)
+	var iron := Color(0.35, 0.36, 0.40)
+	for x in [-3.6, 3.6]:   # estandartes rasgados
+		_box(Vector3(x, 4.6, -5.1), Vector3(1.3, 0.1, 0.1), wood)
+		_box(Vector3(x, 3.4, -5.08), Vector3(1.0, 2.4, 0.04), Color(0.55, 0.12, 0.16))
+		_box(Vector3(x, 3.6, -5.05), Vector3(0.45, 0.45, 0.03), Color(0.85, 0.70, 0.30))
+		_tri(Vector3(x, 2.0, -5.06), 0.5, 0.35, Color(0.55, 0.12, 0.16)).rotation_degrees.x = 180.0
+	for x in [-1.0, 1.0]:   # fissuras mágicas na parede central
+		var f := _box(Vector3(x, 2.8, -5.15), Vector3(0.09, 2.4, 0.04), Color(0.75, 0.5, 1.0))
+		f.rotation_degrees.z = x * 9.0
+	# rack de armas
+	_box(Vector3(-5.2, 0.7, -4.4), Vector3(1.6, 0.08, 0.4), wood)
+	_box(Vector3(-5.2, 1.6, -4.4), Vector3(1.6, 0.08, 0.4), wood)
+	for dx in [-0.75, 0.75]:
+		_box(Vector3(-5.2 + dx, 0.9, -4.4), Vector3(0.1, 1.8, 0.1), wood)
+	for i in 5:
+		_box(Vector3(-5.8 + i * 0.3, 1.15, -4.4), Vector3(0.05, 1.0, 0.05), iron).rotation_degrees.z = (i - 2) * 4.0
+	# carroça quebrada
+	_box(Vector3(5.4, 0.7, -4.2), Vector3(2.0, 0.15, 1.0), wood).rotation_degrees.z = -8.0
+	_cyl(Vector3(4.6, 0.55, -3.65), 0.55, 0.12, Color(0.22, 0.15, 0.09), 14).rotation_degrees.x = 90.0
+	_box(Vector3(6.4, 0.25, -4.2), Vector3(0.8, 0.5, 0.8), Color(0.38, 0.26, 0.16))
 
 
 func _theme_palusfor() -> void:

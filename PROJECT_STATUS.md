@@ -812,3 +812,8 @@ Classificação: [C] nomes/falas/ultimates do briefing do responsável; [A] adap
 ## Polimento visual — leva 3 (transições de menu)
 - `MenuKit.sweep` virou uma cortina diagonal: borda dourada brilhante com fagulhas e rastros, curtina escura em dois planos; ao fechar cresce da esquerda p/ direita e ao abrir continua no mesmo sentido (antes era um fade com riscos que voltava pelo mesmo caminho). Suavização smoothstep; tempos de ida/volta ligeiramente mais longos. Chamada: `MenuKit.sweep(ui, trans, tt, pending == "")`.
 - Verificado por capturas de quadros intermediários (menu principal → modos). Não visto em movimento por humano.
+
+## Polimento visual — leva 4 (arenas antigas)
+- Névoa (`_mist_plane`): antes eram retângulos de bordas duras (visíveis em Santuário, Masmorra, Palácio…); agora usam textura radial suave compartilhada. Vale para todas as arenas que usam névoa.
+- Masmorra: portão de ferro em arco no centro, correntes, ossos, mesa com vela, barril. Quartel: estandartes, rack de armas, carroça quebrada, fissuras mágicas na área central.
+- Conferido por captura: Masmorra, Quartel, Santuário. Não recapturados após a névoa suave: Palácio, Jord, Portão, Beco da Câmara de Areia (este último nem foi visto).
