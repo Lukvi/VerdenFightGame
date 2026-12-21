@@ -17,6 +17,9 @@ func _initialize() -> void:
 	if a.size() > 1:
 		wanted = a[1].split(",")
 	DirAccess.make_dir_recursive_absolute(out)
+	var cf := ConfigFile.new()
+	cf.set_value("meta", "welcomed", true)
+	cf.save("user://verden.cfg")
 	m = MenuScene.new()
 	root.add_child(m)
 	for s in ["main", "main_sel", "modes", "select", "select2", "arena", "arena_train", "versus", "gal0", "gal1", "gal2", "gal3", "opt0", "opt1", "opt2", "opt3", "opt4"]:

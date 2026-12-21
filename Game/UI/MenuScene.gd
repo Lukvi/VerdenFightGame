@@ -1711,7 +1711,10 @@ func _draw_select() -> void:
 			var tex: Texture2D = portraits.get(roster[i]["id"])
 			if tex != null:
 				ui.draw_texture_rect(tex, Rect2(r.position.x + 4, r.position.y + 4, cw - 8, 110), false, Color(1, 1, 1, (0.6 + 0.4 * f) * kk))
-			_text(String(roster[i]["name"]).to_upper(), Vector2(r.position.x, r.position.y + 138), (19 if String(roster[i]["name"]).length() < 9 else 14), Color(1, 0.95, 0.8, kk), cw, HORIZONTAL_ALIGNMENT_CENTER)
+			var cname := String(roster[i]["name"]).to_upper()
+			if cname.length() > 10 and cname.contains(" "):
+				cname = cname.split(" ")[0]  ## nome completo aparece no painel; o cartão mostra só o primeiro
+			_text(cname, Vector2(r.position.x, r.position.y + 138), (19 if cname.length() < 9 else 16), Color(1, 0.95, 0.8, kk), cw, HORIZONTAL_ALIGNMENT_CENTER)
 		else:
 			_text("?", Vector2(r.position.x, r.position.y + 90), 64, Color(0.35, 0.3, 0.4, kk), cw, HORIZONTAL_ALIGNMENT_CENTER)
 			_text("EM BREVE", Vector2(r.position.x, r.position.y + 138), 15, Color(0.5, 0.46, 0.56, kk), cw, HORIZONTAL_ALIGNMENT_CENTER, Fonts.label(true))
