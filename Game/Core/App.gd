@@ -143,6 +143,7 @@ func _fight(cfg: Dictionary) -> void:
 		cur = null
 	var f := FightScene.new()
 	f.ids = cfg["ids"]
+	f.partner_ids = cfg.get("partners", ["", ""])
 	f.mode = cfg["mode"]
 	f.arena_id = cfg["arena"]
 	f.arena_variant = String(cfg.get("arena_variant", ""))

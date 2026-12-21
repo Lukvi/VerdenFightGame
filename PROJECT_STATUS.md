@@ -782,3 +782,9 @@ Classificação: [C] nomes/falas/ultimates do briefing do responsável; [A] adap
 - HUD: retrato pequeno do parceiro com vida própria, "TROCAR [tecla]" quando pronto e "FORA" se caiu.
 - IA (Normal/Difícil): troca quando a vida está baixa e o parceiro bem mais saudável.
 - Falta: seleção de duplas no menu (hoje só por código: `partner_ids`), golpe de assistência, finalizações/ultimates/introduções pensados para dupla, resultado com 4 lutadores, balanceamento. `Tests/tag_test.gd` 18/18; conferido em captura real (Trinity+Lena × Dan+Razor, troca manual e por K.O.).
+
+## Duplas (Tag) — fase 2: seleção no menu
+- Em Contra a CPU e Versus Local, na seleção de lutador, **Tab (Y no controle)** liga/desliga "Duplas". Com duplas ligadas, depois dos titulares vem a etapa "Escolha o parceiro" (P1, e P2 no Versus); na CPU o parceiro do adversário é sorteado, sem repetir ninguém (4 lutadores distintos). Esc volta etapa por etapa. Treino, Torre, Sobrevivência etc. ignoram duplas.
+- `cfg["partners"]` chega à `FightScene3D.partner_ids` (App.gd); a revanche reaproveita a mesma dupla. Ajuda (F6) explica a troca quando há parceiros.
+- Controles: linha "Trocar de parceiro (duplas)" (P1 `P`, P2 `0`, LT) e texto do controle ajustado. `Tests/team_menu_test.gd` 12/12.
+- Ainda falta: assistência, cinemáticas/resultado/intro para quatro lutadores, mostrar o parceiro no painel da seleção, equilíbrio. Nunca jogado por pessoa.

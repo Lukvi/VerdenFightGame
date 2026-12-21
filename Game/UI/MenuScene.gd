@@ -34,6 +34,9 @@ var tt := 0.0
 var idx := {}                 # índice por tela
 var mode := "cpu"             # cpu | versus | training | watch
 var phase := 0                # seleção: 0=P1, 1=P2
+var team_on := false          ## duplas (Tag) ligadas na seleção
+var pick2: Array = [-1, -1]   ## parceiros escolhidos
+var partner_pick := false     ## etapa extra: escolher os parceiros (phase 0 = P1, 1 = P2)
 var cur := 0
 var pick := [-1, -1]
 var arena_cur := 0
@@ -340,6 +343,8 @@ func _enter(s: String) -> void:
 		phase = 0
 		cur = 0
 		pick = [-1, -1]
+		pick2 = [-1, -1]
+		partner_pick = false
 		conf_t = 9.0
 	if s == "gallery":
 		cur = 0
@@ -512,11 +517,24 @@ func _input_nav() -> void:
 				cur = (cur + (1 if right else n - 1)) % n
 				audio.sfx("ui_move")
 				hover_kick = 1.0
+			if alt and mode in ["cpu", "versus"] and phase == 0 and pick[0] < 0 and not partner_pick:
+				team_on = not team_on
+				audio.sfx("ui_move")
+				hover_kick = 1.0
 			if ok:
 				_select_confirm()
 			if back:
 				audio.sfx("ui_back")
-				if phase == 1:
+				if partner_pick:
+					if phase == 1:
+						phase = 0
+						pick2[0] = -1
+					else:
+						partner_pick = false
+						phase = 1
+						cur = pick[1]
+						pick[1] = -1
+				elif phase == 1:
 					phase = 0
 					cur = pick[0]
 					pick[0] = -1
@@ -764,6 +782,9 @@ func _select_confirm() -> void:
 	if cur >= roster.size():
 		audio.sfx("ui_back")
 		return
+	if partner_pick:
+		_partner_confirm()
+		return
 	audio.sfx("ui_select")
 	conf_t = 0.0
 	conf_side = phase
@@ -814,9 +835,46 @@ func _select_confirm() -> void:
 	if phase == 0:
 		phase = 1
 		cur = mini(cur, roster.size() - 1)
+	elif team_on and mode in ["cpu", "versus"]:
+		partner_pick = true
+		phase = 0
+		cur = _first_free()
 	else:
 		idx["arena_row"] = 0
 		go("arena")
+
+
+## Primeiro lutador ainda não escolhido (para o cursor da etapa de parceiros).
+func _first_free() -> int:
+	for i in roster.size():
+		if i != pick[0] and i != pick[1] and i != pick2[0] and i != pick2[1]:
+			return i
+	return 0
+
+
+func _partner_confirm() -> void:
+	var taken := [pick[0], pick[1], pick2[0], pick2[1]]
+	if cur in taken:
+		audio.sfx("ui_back")   # cada lutador só pode aparecer uma vez
+		return
+	audio.sfx("ui_select")
+	conf_t = 0.0
+	conf_side = phase
+	pick2[phase] = cur
+	if phase == 0 and mode == "versus":
+		phase = 1
+		cur = _first_free()
+		return
+	if mode == "cpu":
+		var free: Array = []
+		for i in roster.size():
+			if not (i in [pick[0], pick[1], pick2[0]]):
+				free.append(i)
+		pick2[1] = int(free[randi() % free.size()])
+	partner_pick = false
+	phase = 1
+	idx["arena_row"] = 0
+	go("arena")
 
 
 func _tour_toggle(fwd: bool) -> void:
@@ -877,6 +935,8 @@ func _launch() -> void:
 		"arena_idx": arena_cur,
 		"cpu_level": cpu_level,
 	}
+	if team_on and mode in ["cpu", "versus"] and pick2[0] >= 0 and pick2[1] >= 0:
+		cfg["partners"] = [roster[pick2[0]]["id"], roster[pick2[1]]["id"]]
 	match mode:
 		"cpu":
 			cfg["cpu"] = [-1, cpu_level]
@@ -1188,10 +1248,19 @@ func _layout3d(snap: bool) -> void:
 		"select":
 			var a0: int = pick[0] if pick[0] >= 0 else (cur if phase == 0 else 0)
 			var a1: int = pick[1] if pick[1] >= 0 else (cur if phase == 1 else -1)
+			var pv0: bool = pick[0] >= 0
+			var pv1: bool = pick[1] >= 0
+			if partner_pick:   # na etapa de parceiros o modelo mostrado é o candidato sob o cursor
+				if phase == 0:
+					a0 = cur
+					pv0 = false
+				else:
+					a1 = cur
+					pv1 = false
 			if a0 >= 0 and a0 < roster.size():
-				_show(roster[a0]["id"], 0, Vector3(-0.85, 0, 0), 1, "intro" if pick[0] >= 0 else "idle")
+				_show(roster[a0]["id"], 0, Vector3(-0.85, 0, 0), 1, "intro" if pv0 else "idle")
 			if a1 >= 0 and a1 < roster.size():
-				_show(roster[a1]["id"], 1, Vector3(0.85, 0, 0), -1, "intro" if pick[1] >= 0 else "idle")
+				_show(roster[a1]["id"], 1, Vector3(0.85, 0, 0), -1, "intro" if pv1 else "idle")
 			var kick := hover_kick * 0.35
 			var pcx := (-0.35 if phase == 0 else 0.35) * (1.0 if pick[1 - phase] < 0 else 0.5)
 			tgt_pos = Vector3(sin(tt * 0.2) * 0.4 + pcx, 1.25, 5.1 - kick - (0.5 if conf_t < 0.9 else 0.0))
@@ -1578,10 +1647,17 @@ func _draw_select() -> void:
 	var who := ["JOGADOR 1" if (mode not in ["tower", "survival", "tutorial", "trials", "tournament"] or (mode == "tournament" and tour_players == 2)) else "SEU LUTADOR", "JOGADOR 2" if (mode == "versus" or (mode == "tournament" and tour_players == 2)) else ("OPONENTE (CPU)" if mode in ["cpu", "watch"] else "BONECO DE TREINO")]
 	if mode == "watch":
 		who[0] = "CPU 1"
-	MenuKit.header(ui, "ESCOLHA O LUTADOR", String(MODE_NAMES.get(mode, "")) + "  ·  " + String(who[phase]), hk)
+	if partner_pick:
+		who[phase] = String(who[phase]) + " · PARCEIRO"
+	MenuKit.header(ui, "ESCOLHA O PARCEIRO" if partner_pick else "ESCOLHA O LUTADOR", String(MODE_NAMES.get(mode, "")) + ("  ·  DUPLAS" if team_on and mode in ["cpu", "versus"] else "") + "  ·  " + String(who[phase]), hk)
 	_back_button(hk)
 	var shown0: int = pick[0] if pick[0] >= 0 else (cur if phase == 0 and cur < roster.size() else -1)
 	var shown1: int = pick[1] if pick[1] >= 0 else (cur if phase == 1 and cur < roster.size() else -1)
+	if partner_pick and cur < roster.size():
+		if phase == 0:
+			shown0 = cur
+		else:
+			shown1 = cur
 	var pk := MenuKit.ease_out((scr_t - 0.15) * 2.0)
 	if shown0 >= 0:
 		_info_panel(26, shown0, who[0], pk, 0)
@@ -1625,7 +1701,13 @@ func _draw_select() -> void:
 			if pick[p] == i:
 				ui.draw_rect(Rect2(r.position.x, r.position.y - 7, cw, 5), Color(0.4, 0.8, 1.0) if p == 0 else Color(1.0, 0.5, 0.4))
 				_text("P%d" % (p + 1), Vector2(r.position.x + 6, r.position.y + 22), 16, Color(0.4, 0.8, 1.0) if p == 0 else Color(1.0, 0.5, 0.4), 30, HORIZONTAL_ALIGNMENT_LEFT, Fonts.label(true))
-	_hints([["◄ ►", "escolher", "D-pad"], ["Enter", "confirmar", "A"], ["Esc", "voltar", "B"]], )
+			if pick2[p] == i:
+				ui.draw_rect(Rect2(r.position.x, r.position.y - 7, cw, 5), Color(0.4, 0.8, 1.0, 0.6) if p == 0 else Color(1.0, 0.5, 0.4, 0.6))
+				_text("P%d +" % (p + 1), Vector2(r.position.x + 6, r.position.y + 22), 16, Color(0.4, 0.8, 1.0) if p == 0 else Color(1.0, 0.5, 0.4), 50, HORIZONTAL_ALIGNMENT_LEFT, Fonts.label(true))
+	if mode in ["cpu", "versus"] and phase == 0 and pick[0] < 0 and not partner_pick:
+		_hints([["◄ ►", "escolher", "D-pad"], ["Enter", "confirmar", "A"], ["Tab", "duplas: " + ("LIGADAS" if team_on else "desligadas"), "Y"], ["Esc", "voltar", "B"]], )
+	else:
+		_hints([["◄ ►", "escolher", "D-pad"], ["Enter", "confirmar", "A"], ["Esc", "voltar", "B"]], )
 
 
 # ---------------------------------------------------------------- 2D: arena + configuração (treino / CPU)
@@ -1886,7 +1968,7 @@ func _draw_options() -> void:
 		MenuKit.plate(ui, r, f)
 		_text(String(OPT_TABS[i]), Vector2(r.position.x + 22 + f * 8.0, r.position.y + 34), 21, Color(1, 0.95, 0.8).lerp(Color(0.72, 0.68, 0.76), 1.0 - f), 220, HORIZONTAL_ALIGNMENT_LEFT, Fonts.title(700))
 	# painel de conteúdo
-	var cp := Rect2(370 + (1.0 - pk) * 100.0, 140, 840, 565 if opt_tab == 2 else (470 if opt_tab == 5 else 150.0 + 74.0 * _opt_rows(opt_tab).size()))
+	var cp := Rect2(370 + (1.0 - pk) * 100.0, 140, 840, 548 if opt_tab == 2 else (470 if opt_tab == 5 else 150.0 + 74.0 * _opt_rows(opt_tab).size()))
 	_panel(cp, false, 0.9 * pk)
 	_text(String(OPT_TABS[opt_tab]), Vector2(cp.position.x + 28, cp.position.y + 44), 26, Color(MenuKit.GOLD, pk), 600, HORIZONTAL_ALIGNMENT_LEFT, Fonts.title(800))
 	MenuKit.divider(ui, cp.position.x + cp.size.x * 0.5, cp.position.y + 58, cp.size.x - 56.0, pk)
@@ -1992,7 +2074,7 @@ func _draw_controls_panel(cp: Rect2, pk: float) -> void:
 		ui.draw_rect(Rect2(cp.position.x + 14, ry - 19, cp.size.x - 28, 25), Color(MenuKit.GOLD.r, MenuKit.GOLD.g, MenuKit.GOLD.b, 0.12 * pk))
 	_text("Restaurar teclas padrão", Vector2(cp.position.x + 30, ry), 17, Color(1, 0.9, 0.7, pk) if rsel else Color(0.75, 0.72, 0.84, pk), 380, HORIZONTAL_ALIGNMENT_LEFT, Fonts.label(true))
 	_text("Dash: toque duas vezes para a frente ou para trás.  Menus: setas/WASD, Enter, Esc.", Vector2(cp.position.x + 30, cp.end.y - 62), 15, Color(0.82, 0.8, 0.9, pk), cp.size.x - 60, HORIZONTAL_ALIGNMENT_LEFT, Fonts.label(true))
-	_text("Controle: D-pad / analógico = mover · A especial · X leve · Y média · RB pesada · B agarrão · LB ultimate · RT recarrega · LT troca de parceiro (Start pausa; botões fixos)", Vector2(cp.position.x + 30, cp.end.y - 40), 14, Color(0.82, 0.8, 0.9, pk), cp.size.x - 60, HORIZONTAL_ALIGNMENT_LEFT, Fonts.label(true))
+	_text("Controle (botões fixos): A especial · X leve · Y média · RB pesada · B agarrão · LB ult · RT recarrega · LT troca parceiro · Start pausa", Vector2(cp.position.x + 30, cp.end.y - 40), 14, Color(0.82, 0.8, 0.9, pk), cp.size.x - 60, HORIZONTAL_ALIGNMENT_LEFT, Fonts.label(true))
 	var msg := rm_msg if rm_msg != "" else ("Pressione a nova tecla (Esc cancela)" if rm_wait else "↑↓ ação · ◄► jogador · Enter muda a tecla · Tab troca de categoria")
 	_text(msg, Vector2(cp.position.x + 30, cp.end.y - 16), 15, Color(1, 0.82, 0.5, pk), cp.size.x - 60, HORIZONTAL_ALIGNMENT_LEFT, Fonts.label(true))
 
