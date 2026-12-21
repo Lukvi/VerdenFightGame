@@ -808,3 +808,7 @@ Classificação: [C] nomes/falas/ultimates do briefing do responsável; [A] adap
 - Cenografia na área de luta (antes os adereços ficavam fora do enquadramento): Taverna (lareira com luz, janelas ao luar, barris, lustre, garrafas no manto), Palusfor (cogumelos luminosos com luz rosa/verde e juncos), Flerin (palmeiras e estandartes).
 - Testes: arena_load OK, arena_quality 45/0, run_tests 234/0, menu_test 30/0.
 - Pendente: opções/Áudio e tela de resultado das duplas não recapturadas; nada visto por humano.
+
+## Polimento visual — leva 3 (transições de menu)
+- `MenuKit.sweep` virou uma cortina diagonal: borda dourada brilhante com fagulhas e rastros, curtina escura em dois planos; ao fechar cresce da esquerda p/ direita e ao abrir continua no mesmo sentido (antes era um fade com riscos que voltava pelo mesmo caminho). Suavização smoothstep; tempos de ida/volta ligeiramente mais longos. Chamada: `MenuKit.sweep(ui, trans, tt, pending == "")`.
+- Verificado por capturas de quadros intermediários (menu principal → modos). Não visto em movimento por humano.

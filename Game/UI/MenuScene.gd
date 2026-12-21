@@ -313,13 +313,13 @@ func _process(d: float) -> void:
 	if Input.get_connected_joypads().size() > 0:
 		pad_on = true
 	if pending != "":
-		trans += d * 3.6
+		trans += d * 3.2
 		if trans >= 1.0:
 			screen = pending
 			pending = ""
 			_enter(screen)
 	elif trans > 0.0:
-		trans = maxf(0.0, trans - d * 2.8)
+		trans = maxf(0.0, trans - d * 2.6)
 	if pending == "" and tt > 0.4:
 		_input_nav()
 	_layout3d(false)
@@ -1398,7 +1398,7 @@ func _draw_ui_inner() -> void:
 			_draw_options()
 	MenuKit.embers(ui, tt, Rect2(-200, 0, 1680, 720), 34 if screen in ["title", "main", "modes", "options", "cards_adv", "cards_train"] else 18, 1.0)
 	_draw_status_bar()
-	MenuKit.sweep(ui, trans, tt)
+	MenuKit.sweep(ui, trans, tt, pending == "")
 
 
 ## Relógio, versão e atalhos globais (secundários).

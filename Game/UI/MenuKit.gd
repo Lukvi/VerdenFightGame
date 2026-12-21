@@ -271,20 +271,46 @@ static func embers(c: Control, tt: float, area: Rect2, n := 36, a := 1.0, seed :
 		c.draw_circle(Vector2(xx, py), rad, Color(1.0, 0.86, 0.5, al))
 
 
-## Varredura de partículas douradas usada nas transições (k = 0..1 → faixa que cruza a tela).
-static func sweep(c: Control, k: float, tt: float) -> void:
+## Cortina diagonal de transição. k = 0..1 (quanto a tela está coberta). Ao fechar, a cortina cresce da esquerda para a
+## direita; ao abrir (`opening`), continua no mesmo sentido: a borda esquerda avança e revela a nova tela.
+## A borda dourada brilha e solta fagulhas; um segundo painel mais claro vem atrás, dando profundidade.
+static func sweep(c: Control, k: float, tt: float, opening := false) -> void:
 	if k <= 0.0:
 		return
-	var a := clampf(k, 0.0, 1.0)
-	c.draw_rect(FULLR, Color(0.02, 0.01, 0.04, a))
-	for i in 70:
+	var e := k * k * (3.0 - 2.0 * k)   # suaviza início e fim
+	var w := 1280.0
+	var skew := 150.0
+	var lead := -skew + (w + skew * 2.0) * e   # posição da borda que avança
+	var panels := [[-90.0, Color(0.07, 0.04, 0.12, 1.0), 0.0], [0.0, Color(0.02, 0.01, 0.04, 1.0), 0.0]]   # fundo mais claro primeiro, cortina escura na frente
+	for pn in panels:
+		var off: float = pn[0]
+		var col: Color = pn[1]
+		var pts := PackedVector2Array()
+		if not opening:
+			var x := lead + off
+			pts = PackedVector2Array([Vector2(-200, 0), Vector2(x + skew, 0), Vector2(x - skew, 720), Vector2(-200, 720)])
+		else:
+			var x2 := (w + skew * 2.0) * (1.0 - e) - skew - off
+			pts = PackedVector2Array([Vector2(x2 + skew, 0), Vector2(w + 200, 0), Vector2(w + 200, 720), Vector2(x2 - skew, 720)])
+		if pts.size() == 4 and (pts[1].x > pts[0].x or opening):
+			c.draw_colored_polygon(pts, col)
+	# borda dourada brilhante na frente da cortina
+	var ex := lead if not opening else (w + skew * 2.0) * (1.0 - e) - skew
+	var a0 := Vector2(ex + skew, 0)
+	var a1 := Vector2(ex - skew, 720)
+	for g in 5:
+		c.draw_line(a0, a1, Color(GOLD.r, GOLD.g, GOLD.b, 0.07 * (5 - g)), 22.0 - g * 4.0)
+	c.draw_line(a0, a1, Color(1.0, 0.92, 0.65, 0.95), 2.5)
+	# fagulhas na borda
+	for i in 46:
 		var h := float(i * 7919 % 1000) / 1000.0
 		var h2 := float(i * 104729 % 1000) / 1000.0
 		var y := h * 720.0
-		var x := -80.0 + (1360.0 + 160.0) * clampf(a * 1.25 - h2 * 0.25, 0.0, 1.0)
-		var len := 40.0 + h2 * 140.0
-		c.draw_line(Vector2(x - len, y), Vector2(x, y), Color(GOLD.r, GOLD.g, GOLD.b, 0.5 * a * (1.0 - a * 0.4)), 1.0 + h * 2.0)
-		c.draw_circle(Vector2(x, y), 1.5 + h2 * 2.0, Color(1.0, 0.9, 0.6, 0.9 * a))
+		var bx := ex + skew - (y / 720.0) * skew * 2.0
+		var drift := (20.0 + h2 * 90.0) * (1.0 if not opening else 1.0) * (0.4 + 0.6 * sin(tt * 9.0 + h * 12.0) * 0.5 + 0.3)
+		var px := bx - drift * (1.0 if not opening else -1.0)
+		c.draw_circle(Vector2(px, y), 1.2 + h2 * 2.2, Color(1.0, 0.9, 0.6, 0.85 * (1.0 - h2 * 0.5)))
+		c.draw_line(Vector2(px, y), Vector2(px - (30.0 + h2 * 60.0) * (1.0 if not opening else -1.0), y), Color(GOLD.r, GOLD.g, GOLD.b, 0.35), 1.0)
 
 
 ## Vinheta + faixas cinematográficas.
