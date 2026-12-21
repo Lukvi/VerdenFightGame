@@ -822,3 +822,6 @@ Classificação: [C] nomes/falas/ultimates do briefing do responsável; [A] adap
 - Duplas: cartão de abertura da luta mostra "A + B × C + D" (`FightScene3D._team_label`); fonte do cartão se ajusta ao comprimento (`FightOverlay`). Conferido em captura (Trinity + Lena × Dan + Caesar Nagamura). Cartões individuais da introdução, ultimates e finishers continuam só com o lutador em campo.
 - Jord: faixa marrom no horizonte substituída por mar raso (o chão distante ficava aparente).
 - Conferidas por captura: Palácio, Portão, Beco da Câmara de Areia, Jord.
+
+## Opção de tamanho de janela
+- Opções > Vídeo > "Tamanho da janela": 1280×720, 1600×900, 1920×1080, 2560×1440 (limitado à tela; só em modo janela; centraliza). Salvo em `win_size`. Só reaplica quando o valor muda (não briga com redimensionamento manual). Testado: menu_test 30/0 e captura da tela; **não testado em janela real** (headless/xvfb não redimensiona de verdade).

@@ -29,6 +29,8 @@ var hero_t := 9.0             ## tempo desde que o herói do menu trocou
 var cards_cur := 0
 var title_go := false
 var pending := ""
+const WIN_SIZES := [Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1920, 1080), Vector2i(2560, 1440)]
+var _win_applied := -1   # último tamanho de janela aplicado (não briga com redimensionamento manual)
 var trans := 0.0
 var tt := 0.0
 var idx := {}                 # índice por tela
@@ -61,7 +63,7 @@ var welcome := false         ## aviso de primeiro acesso (uma vez): tutorial ou 
 var welcome_sel := 0
 var rects: Array = []         # {r:Rect2, act:String}
 var portraits := {}
-var settings := {"music": -8.0, "sfx": 0.0, "voice": 0.0, "ambient": 0.0, "fullscreen": false, "post": 2, "arena_q": 2, "cpu_default": 1, "tips": true, "shake": 1.0, "flash": 1.0, "fight_text": 1}
+var settings := {"music": -8.0, "sfx": 0.0, "voice": 0.0, "ambient": 0.0, "fullscreen": false, "win_size": 0, "post": 2, "arena_q": 2, "cpu_default": 1, "tips": true, "shake": 1.0, "flash": 1.0, "fight_text": 1}
 
 ## Menu principal em 6 categorias + SAIR (faixa inferior). "items": o que existe dentro; "hero": lutador em 3D da categoria.
 const HUB := [
@@ -296,6 +298,16 @@ func _apply_settings() -> void:
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 		elif not bool(settings["fullscreen"]) and is_fs:
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+		var ws := clampi(int(settings["win_size"]), 0, WIN_SIZES.size() - 1)
+		if ws != _win_applied and not bool(settings["fullscreen"]):
+			if _win_applied >= 0 or ws != 0:   # na primeira aplicação, o tamanho 1280×720 padrão não mexe na janela
+				var scr := DisplayServer.screen_get_size()
+				var sz: Vector2i = WIN_SIZES[ws]
+				if sz.x > scr.x or sz.y > scr.y:
+					sz = Vector2i(mini(sz.x, scr.x), mini(sz.y, scr.y))
+				DisplayServer.window_set_size(sz)
+				DisplayServer.window_set_position(DisplayServer.screen_get_position() + (scr - sz) / 2)
+			_win_applied = ws
 
 
 func go(s: String) -> void:
@@ -966,6 +978,7 @@ func _opt_rows(tab: int) -> Array:
 				{"label": "Tela cheia", "kind": "toggle", "v": 1.0 if settings["fullscreen"] else 0.0, "text": "LIGADA" if settings["fullscreen"] else "DESLIGADA", "desc": "Alterna entre janela e tela cheia."},
 				{"label": "Pós-processamento", "kind": "choice", "text": String(PostFx.NAMES[clampi(int(settings["post"]), 0, 2)]), "desc": "Brilho, cor e profundidade. Reduza em máquinas fracas."},
 				{"label": "Qualidade dos cenários", "kind": "choice", "text": ["BAIXA", "MÉDIA", "ALTA"][clampi(int(settings["arena_q"]), 0, 2)], "desc": "Partículas e animação das arenas. Vale na próxima luta."},
+				{"label": "Tamanho da janela", "kind": "choice", "text": "%d × %d" % [WIN_SIZES[clampi(int(settings["win_size"]), 0, WIN_SIZES.size() - 1)].x, WIN_SIZES[clampi(int(settings["win_size"]), 0, WIN_SIZES.size() - 1)].y], "desc": "Só no modo janela. Limitado ao tamanho da tela."},
 			]
 		3:
 			return [
@@ -1021,6 +1034,8 @@ func _option_change(tab: int, row: int, dir: int, frac: float) -> void:
 				settings["fullscreen"] = not settings["fullscreen"]
 			elif row == 2:
 				settings["arena_q"] = (int(settings["arena_q"]) + 3 + dir) % 3
+			elif row == 3:
+				settings["win_size"] = (int(settings["win_size"]) + WIN_SIZES.size() + dir) % WIN_SIZES.size()
 			else:
 				settings["post"] = (int(settings["post"]) + 3 + dir) % 3
 				if arena != null and arena.has_node("PostFx"):
