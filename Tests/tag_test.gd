@@ -81,5 +81,24 @@ func _init():
 		z2.tick([ai2.decide(z2), idle()])
 		if z2.f[0].data["id"] != "trinity": early = true
 	chk(not early, "IA não troca com vida cheia")
+	# assistência: todos os 9 como parceiro
+	var FSc = load("res://Game/Combat/FightSim.gd")
+	for pid in ["trinity", "dan", "caesar", "hethepheres", "lena", "marie", "penelope", "razor", "varhen"]:
+		var host := "dan" if pid != "dan" else "trinity"
+		var q2 = mk(host, pid, "razor" if pid != "razor" else "marie", "")
+		q2.f[0].x = -3.0; q2.f[1].x = 3.0
+		q2.f[0].meter = 80.0
+		for i in 3: q2.tick([idle(), idle()])
+		chk(FSc.assist_move_for(pid) != "" and q2.bench[0].moves.has(FSc.assist_move_for(pid)), pid + ": golpe de assistência existe")
+		chk(q2.can_assist(0), pid + ": pode assistir")
+		var ta := idle(); ta["tag"] = true; ta["down"] = true
+		q2.tick([ta, idle()])
+		chk(q2.f[0].data["id"] == pid and q2.f[0].move_name == FSc.assist_move_for(pid), pid + ": entra atacando (%s)" % q2.f[0].move_name)
+		chk(absf(q2.f[0].meter - 55.0) < 1.5, pid + ": custa 25 (%s)" % q2.f[0].meter)
+		var back := false
+		for i in 120:
+			q2.tick([idle(), idle()])
+			if q2.f[0].data["id"] == host: back = true; break
+		chk(back, pid + ": volta o titular")
 	print("tag_test: ok=%d bad=%d" % [ok, bad])
 	quit()

@@ -788,3 +788,11 @@ Classificação: [C] nomes/falas/ultimates do briefing do responsável; [A] adap
 - `cfg["partners"]` chega à `FightScene3D.partner_ids` (App.gd); a revanche reaproveita a mesma dupla. Ajuda (F6) explica a troca quando há parceiros.
 - Controles: linha "Trocar de parceiro (duplas)" (P1 `P`, P2 `0`, LT) e texto do controle ajustado. `Tests/team_menu_test.gd` 12/12.
 - Ainda falta: assistência, cinemáticas/resultado/intro para quatro lutadores, mostrar o parceiro no painel da seleção, equilíbrio. Nunca jogado por pessoa.
+
+## Duplas (Tag) — fase 3: assistência, entrada em salto, resultado, seleção, simulação em massa
+- **Assistência**: Tag + Agachar. O parceiro entra em salto, faz o golpe definido em `Game/Data/Assists.json` (um por lutador, [A]), e o titular volta quando o golpe acaba (máx. 90 quadros). Custa 25 de energia compartilhada; espera de 150 quadros depois. Se o parceiro apanhar durante a assistência, fica em campo como numa troca normal. HUD mostra "↓+[tecla] ASSISTE" quando disponível.
+- **Entrada em salto** (`FighterView3D.start_enter`): o parceiro chega de trás em arco em ~16 quadros (só visual).
+- **Resultado**: mostra "DUPLA VENCEDORA · A + B". **Seleção**: na etapa de parceiros cada lado mostra o parceiro já escolhido ("PARCEIRO"), o candidato ("PARCEIRO?") ou o titular; "CONFIRMADO" só aparece quando é de fato confirmado.
+- **IA**: também usa a assistência (Normal/Difícil) com energia sobrando e distância média.
+- `Tests/tag_test.gd` 63/63 (assistência nos 9). `Tests/team_sim_test.gd`: 40 lutas CPU×CPU em dupla (Difícil, duplas sorteadas): 40/40 terminaram, todas por queda da dupla inteira, ~3300 quadros (55 s) em média, 222 trocas (62 por K.O., 85 assistências), vitórias P1/P2 20×20, energia sempre entre 0 e 100.
+- Ainda não feito: introdução e finalização/ultimates com cenas pensadas para os quatro (a introdução mostra só os titulares); equilíbrio ajustado jogando.

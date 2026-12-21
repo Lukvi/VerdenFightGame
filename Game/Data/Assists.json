@@ -1,0 +1,8 @@
+{
+ "_doc": "Golpe de assistência (Tag + Agachar): o parceiro entra, faz este golpe e volta. Custa 25 de energia (compartilhada). ADAPTAÇÃO [A]. O golpe é pago pela assistência, não pelo medidor próprio dele.",
+ "cost": 25,
+ "moves": {
+  "trinity": "sp_vindheed", "dan": "sp_darts", "caesar": "sp_vendaval", "hethepheres": "sp_thrust",
+  "lena": "sp_light_beam", "marie": "sp_orb", "penelope": "sp_corrente", "razor": "sp_ji", "varhen": "sp_rubrum"
+ }
+}

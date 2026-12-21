@@ -169,6 +169,14 @@ func _head_look(target: Vector3, k: float, max_deg: float) -> void:
 	sk.set_bone_pose_rotation(h, (rb.inverse() * local).get_rotation_quaternion())
 
 
+## Entrada em salto do parceiro (duplas): vem de trás, em arco, em ~16 quadros. Só apresentação.
+var enter_t := -1
+
+
+func start_enter() -> void:
+	enter_t = 0
+
+
 func update_from(fl, ctx: Dictionary) -> void:
 	if _react_dirty and not ctx.has("cine"):
 		react = 0.0
@@ -181,6 +189,13 @@ func update_from(fl, ctx: Dictionary) -> void:
 		return
 	cm.rotation_degrees.z = 0.0
 	position = Vector3(fl.x, fl.y, 0.0)
+	if enter_t >= 0:
+		var k: float = clampf(float(enter_t) / 16.0, 0.0, 1.0)
+		var inv: float = 1.0 - k
+		position += Vector3(-float(fl.facing) * 5.0 * inv * inv, sin(k * PI) * 1.5 * inv, 0.0)
+		enter_t += 1
+		if enter_t > 16:
+			enter_t = -1
 	cm.face(fl.facing)
 	if not form_nodes.is_empty():
 		_form_show(fl.form)

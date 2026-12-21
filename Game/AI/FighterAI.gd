@@ -106,6 +106,11 @@ func _extras(sim, out: Dictionary) -> Dictionary:
 		if hp_r < [0.0, 0.22, 0.32][lv] and bp_r > hp_r + 0.3 and rng.randf() < 0.08:
 			out = {"tag": true}
 			return out
+	# Duplas: chama a assistência com energia sobrando, no meio da distância
+	if lv >= 1 and sim.can_assist(idx) and me.meter >= 60.0 and absf(op.x - me.x) < 5.5 and absf(op.x - me.x) > 1.2 \
+			and rng.randf() < [0.0, 0.004, 0.01][lv]:
+		out = {"tag": true, "down": true}
+		return out
 	# Recarga de energia: de longe, ou com o rival caído; interrompe se o rival se aproxima ou ataca
 	if lv >= 1:
 		var dist := absf(op.x - me.x)

@@ -209,6 +209,8 @@ func _draw() -> void:
 			if text_level >= 1:
 				var tk: String = HelpOverlay.key_name("p1_tag" if left else "p2_tag")
 				_txt(lf, Vector2(bx + (bw + 8.0 if left else -78.0), 138.0), "TROCAR" if ready else ("FORA" if bp <= 0.0 else "..."), HORIZONTAL_ALIGNMENT_LEFT if left else HORIZONTAL_ALIGNMENT_RIGHT, 70.0, 13, Color(1.0, 0.9, 0.55) if ready else Color(0.6, 0.55, 0.5), 3)
+				if sim.can_assist(i):
+					_txt(lf, Vector2(bx + (bw + 8.0 if left else -118.0), 170.0), "↓+[" + tk + "] ASSISTE", HORIZONTAL_ALIGNMENT_LEFT if left else HORIZONTAL_ALIGNMENT_RIGHT, 110.0, 12, Color(0.65, 0.9, 1.0), 3)
 				if ready:
 					_txt(lf, Vector2(bx + (bw + 8.0 if left else -78.0), 154.0), "[" + tk + "]", HORIZONTAL_ALIGNMENT_LEFT if left else HORIZONTAL_ALIGNMENT_RIGHT, 70.0, 13, Color(0.8, 0.85, 1.0), 3)
 		# pips de round (losangos com brilho)

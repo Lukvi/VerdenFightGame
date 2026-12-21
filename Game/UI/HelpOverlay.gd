@@ -121,7 +121,7 @@ func _lines_for(id: String) -> Array:
 			L.append({"t": "Levantar: segure para trás para rolar; aperte PESADO (25 de medidor) para o golpe de despertar, invulnerável até ficar ativo."})
 			L.append({"t": "Especial reforçado (25 de medidor): aperte ESPECIAL + MÉDIO juntos. +30% de dano e mais vantagem."})
 			if sim.has_partner(0) or sim.has_partner(1):
-				L.append({"t": "Duplas: o parceiro espera fora de campo com vida própria. Aperte %s (P1) / %s (P2) para trocar (espera de 2 s). A energia é compartilhada. Se o lutador cai, o parceiro entra sozinho; a luta só acaba quando a dupla inteira cai." % [key_name("p1_tag"), key_name("p2_tag")]})
+				L.append({"t": "Duplas: o parceiro espera fora de campo com vida própria. Aperte %s (P1) / %s (P2) para trocar (espera de 2 s). A energia é compartilhada. Segurando ↓ junto com o botão de trocar (%s / %s), o parceiro só ASSISTE: entra em salto, faz um golpe e o titular volta (custa 25 de energia). Se o lutador cai, o parceiro entra sozinho; a luta só acaba quando a dupla inteira cai." % [key_name("p1_tag"), key_name("p2_tag"), key_name("p1_tag"), key_name("p2_tag")]})
 			L.append({"t": "Recarregar energia: SEGURE o botão parado no chão. A energia sobe (cerca de 3 s do vazio ao cheio), mas você fica exposto: leva +25% de dano e qualquer golpe interrompe."})
 			L.append({"t": "Treino: F9 abre as ferramentas (vida, medidor, posições, CPU, ultimates)."})
 		"special":

@@ -996,7 +996,12 @@ func _handle_events() -> void:
 			vfx.shock_ring(Vector3(float(ev["pos"][0]), 0.1, 0.4), tcol, 1.6, 18)
 			audio.sfx("charge_full", -8.0, 1.25)
 			_swap_views(ts)
-			_toast("%s  ENTRA" % String(sim.f[ts].data["name"]).to_upper(), false)
+			if ev["move"] != "assist_end":
+				views[ts].start_enter()
+			if ev["move"] == "assist":
+				_toast("%s  ASSISTE" % String(sim.f[ts].data["name"]).to_upper(), false)
+			elif ev["move"] != "assist_end":
+				_toast("%s  ENTRA" % String(sim.f[ts].data["name"]).to_upper(), false)
 			continue
 		var ai: int = ev["attacker"]
 		var a = sim.f[ai]

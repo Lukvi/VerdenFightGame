@@ -1647,22 +1647,40 @@ func _draw_select() -> void:
 	var who := ["JOGADOR 1" if (mode not in ["tower", "survival", "tutorial", "trials", "tournament"] or (mode == "tournament" and tour_players == 2)) else "SEU LUTADOR", "JOGADOR 2" if (mode == "versus" or (mode == "tournament" and tour_players == 2)) else ("OPONENTE (CPU)" if mode in ["cpu", "watch"] else "BONECO DE TREINO")]
 	if mode == "watch":
 		who[0] = "CPU 1"
-	if partner_pick:
-		who[phase] = String(who[phase]) + " · PARCEIRO"
-	MenuKit.header(ui, "ESCOLHA O PARCEIRO" if partner_pick else "ESCOLHA O LUTADOR", String(MODE_NAMES.get(mode, "")) + ("  ·  DUPLAS" if team_on and mode in ["cpu", "versus"] else "") + "  ·  " + String(who[phase]), hk)
+	MenuKit.header(ui, "ESCOLHA O PARCEIRO" if partner_pick else "ESCOLHA O LUTADOR", String(MODE_NAMES.get(mode, "")) + ("  ·  DUPLAS" if team_on and mode in ["cpu", "versus"] else "") + "  ·  " + String(who[phase]) + (" · PARCEIRO" if partner_pick else ""), hk)
 	_back_button(hk)
 	var shown0: int = pick[0] if pick[0] >= 0 else (cur if phase == 0 and cur < roster.size() else -1)
 	var shown1: int = pick[1] if pick[1] >= 0 else (cur if phase == 1 and cur < roster.size() else -1)
-	if partner_pick and cur < roster.size():
-		if phase == 0:
-			shown0 = cur
-		else:
-			shown1 = cur
+	var conf0 := true
+	var conf1 := true
+	var who0: String = who[0]
+	var who1: String = who[1]
+	if partner_pick:
+		# na etapa de parceiros cada lado mostra: o parceiro já escolhido, ou o candidato sob o cursor, ou o titular
+		for sd in 2:
+			var sh: int = pick[sd]
+			var cf := false
+			var lbl: String = who[sd]
+			if pick2[sd] >= 0:
+				sh = pick2[sd]
+				cf = true
+				lbl = String(who[sd]) + " · PARCEIRO"
+			elif phase == sd and cur < roster.size():
+				sh = cur
+				lbl = String(who[sd]) + " · PARCEIRO?"
+			if sd == 0:
+				shown0 = sh
+				conf0 = cf
+				who0 = lbl
+			else:
+				shown1 = sh
+				conf1 = cf
+				who1 = lbl
 	var pk := MenuKit.ease_out((scr_t - 0.15) * 2.0)
 	if shown0 >= 0:
-		_info_panel(26, shown0, who[0], pk, 0)
+		_info_panel(26, shown0, who0, pk, 0, 112.0, conf0)
 	if shown1 >= 0:
-		_info_panel(914, shown1, who[1], pk, 1)
+		_info_panel(914, shown1, who1, pk, 1, 112.0, conf1)
 	# explosão dourada ao confirmar
 	if conf_t < 0.9:
 		var cxp := 640.0 + (-185.0 if conf_side == 0 else 185.0)

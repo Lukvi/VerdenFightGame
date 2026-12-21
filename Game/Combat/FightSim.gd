@@ -26,6 +26,29 @@ const TAG_IN_INV := 30       ## invulnerabilidade curta de quem entra
 var bench: Array = [null, null]
 var tag_cd: Array = [0, 0]
 var ko_wait: Array = [0, 0]
+## Assistência: o parceiro entra, faz o golpe de Game/Data/Assists.json e o titular volta.
+const ASSIST_PATH := "res://Game/Data/Assists.json"
+const ASSIST_CD := 150
+const ASSIST_MAX := 90     ## quadros máximos do parceiro em campo
+static var _assist_cfg: Dictionary = {}
+var assist_t: Array = [-1, -1]   ## >= 0 enquanto o parceiro da assistência está em campo
+
+
+static func assist_cost() -> float:
+	_load_assists()
+	return float(_assist_cfg.get("cost", 25))
+
+
+static func assist_move_for(id: String) -> String:
+	_load_assists()
+	return String((_assist_cfg.get("moves", {}) as Dictionary).get(id, ""))
+
+
+static func _load_assists() -> void:
+	if _assist_cfg.is_empty() and FileAccess.file_exists(ASSIST_PATH):
+		var j = JSON.parse_string(FileAccess.get_file_as_string(ASSIST_PATH))
+		if j is Dictionary:
+			_assist_cfg = j
 
 
 func _init(data_p1: Dictionary, data_p2: Dictionary) -> void:
@@ -85,16 +108,44 @@ func _swap(i: int, reason: String) -> void:
 	_ev("tag", i, 1 - i, 0, reason, inn.x, 0.0)
 
 
+func can_assist(i: int) -> bool:
+	return can_tag(i) and assist_t[i] < 0 and f[i].meter >= assist_cost() and assist_move_for(String(bench[i].data.get("id", ""))) != "" \
+		and bench[i].moves.has(assist_move_for(String(bench[i].data.get("id", ""))))
+
+
+func _assist(i: int) -> void:
+	var mv := assist_move_for(String(bench[i].data.get("id", "")))
+	_swap(i, "assist")
+	f[i].meter = maxf(0.0, f[i].meter - assist_cost())
+	f[i]._start_move(mv)
+	assist_t[i] = 0
+
+
 func _tag_step(inputs: Array) -> void:
 	for i in 2:
 		if tag_cd[i] > 0:
 			tag_cd[i] -= 1
+		if assist_t[i] >= 0:
+			assist_t[i] += 1
+			var p = f[i]
+			var busy: bool = p.move_name != "" or p.state == FighterLogic.S.ATTACK
+			var hurt: bool = p.state == FighterLogic.S.HITSTUN or p.hp <= 0 or p.state == FighterLogic.S.KO
+			if hurt or cine != null:
+				assist_t[i] = -1   # apanhou: fica em campo como uma troca normal
+			elif (not busy and assist_t[i] > 4) or assist_t[i] > ASSIST_MAX:
+				assist_t[i] = -1
+				if bench[i] != null and bench[i].hp > 0 and cine == null:
+					_swap(i, "assist_end")
+					tag_cd[i] = ASSIST_CD
+			continue
 		if bench[i] == null or cine != null:
 			continue
 		if f[i].hp <= 0 and bench[i].hp > 0:
 			ko_wait[i] += 1
 			if ko_wait[i] >= TAG_KO_DELAY:
 				_swap(i, "ko")
+		elif bool(inputs[i].get("tag", false)) and bool(inputs[i].get("down", false)) and can_assist(i):
+			_assist(i)
 		elif bool(inputs[i].get("tag", false)) and can_tag(i):
 			_swap(i, "manual")
 

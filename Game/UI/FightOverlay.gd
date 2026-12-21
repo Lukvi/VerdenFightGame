@@ -177,7 +177,11 @@ func _draw() -> void:
 		var px := 70.0 if wl else 1210.0
 		var al2 := HORIZONTAL_ALIGNMENT_LEFT if wl else HORIZONTAL_ALIGNMENT_RIGHT
 		var bx2 := 70.0 if wl else 410.0
-		draw_string(Fonts.label(true), Vector2(bx2, 120), "VITÓRIA", al2, 800.0, 30, Color(GOLD, a2))
+		var wpart: String = String(scene.partner_ids[int(r["winner"])]) if int(r["winner"]) >= 0 and int(r["winner"]) < 2 else ""
+		var vtxt := "VITÓRIA"
+		if wpart != "" and scene.text_level >= 1:
+			vtxt = "VITÓRIA DA DUPLA  ·  %s + %s" % [String(scene.sim.f[int(r["winner"])].data["name"]).to_upper(), String(scene.sim.bench[int(r["winner"])].data["name"]).to_upper()]
+		draw_string(Fonts.label(true), Vector2(bx2, 120), vtxt, al2, 800.0, 30, Color(GOLD, a2))
 		draw_string(Fonts.title(800), Vector2(bx2, 190), String(r["name"]).to_upper(), al2, 800.0, 76, Color(1, 0.96, 0.85, a2))
 		if scene.text_level >= 1:
 			draw_string(Fonts.title(500), Vector2(bx2, 232), "“%s”" % String(r["line"]), al2, 800.0, 22, Color(0.92, 0.9, 0.96, a2))
