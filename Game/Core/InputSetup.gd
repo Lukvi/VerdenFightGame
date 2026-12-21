@@ -123,6 +123,93 @@ static func key_label(code: int) -> String:
 	return t.replace("Apostrophe", "'").replace("BracketRight", "]").replace("BracketLeft", "[").replace("Semicolon", ";").replace("Comma", ",").replace("Period", ".").replace("Slash", "/").replace("Minus", "-").replace("Equal", "=")
 
 
+# ------------------------------------------------------------ remapeamento do controle (Jogador 1)
+## Ações de luta do P1 remapeáveis no controle. Movimento fica no direcional/analógico, Start pausa.
+const PAD_BINDABLE := ["light", "medium", "heavy", "grab", "special", "ult", "charge", "tag"]
+const PAD_PATH := "user://pad.cfg"
+const PAD_NAMES := {0: "A", 1: "B", 2: "X", 3: "Y", 4: "BACK", 5: "GUIDE", 7: "L3", 8: "R3", 9: "LB", 10: "RB", 1004: "LT", 1005: "RT"}
+## Códigos: 0..N = botão; 1000+eixo = gatilho analógico.
+const PAD_RESERVED := [JOY_BUTTON_START, JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT]
+
+
+static func pad_default(action: String) -> int:
+	if PAD_FIGHT.has(action):
+		return int(PAD_FIGHT[action])
+	if PAD_AXES.has(action):
+		return 1000 + int(PAD_AXES[action][0])
+	return -1
+
+
+static func pad_get(action: String) -> int:
+	if InputMap.has_action(action):
+		for e in InputMap.action_get_events(action):
+			if e is InputEventJoypadButton:
+				return int((e as InputEventJoypadButton).button_index)
+			if e is InputEventJoypadMotion and int((e as InputEventJoypadMotion).axis) in [JOY_AXIS_TRIGGER_LEFT, JOY_AXIS_TRIGGER_RIGHT]:
+				return 1000 + int((e as InputEventJoypadMotion).axis)
+	return pad_default(action)
+
+
+static func _pad_set(action: String, code: int) -> void:
+	if not InputMap.has_action(action):
+		return
+	for e in InputMap.action_get_events(action):
+		if e is InputEventJoypadButton or (e is InputEventJoypadMotion and int((e as InputEventJoypadMotion).axis) in [JOY_AXIS_TRIGGER_LEFT, JOY_AXIS_TRIGGER_RIGHT]):
+			InputMap.action_erase_event(action, e)
+	if code >= 1000:
+		var m := InputEventJoypadMotion.new()
+		m.axis = code - 1000
+		m.axis_value = 1.0
+		InputMap.action_add_event(action, m)
+	elif code >= 0:
+		var b := InputEventJoypadButton.new()
+		b.button_index = code
+		InputMap.action_add_event(action, b)
+
+
+## Atribui o botão/gatilho; se outra ação do P1 já usa o mesmo, as duas trocam. Retorna false se o botão é reservado.
+static func pad_rebind(action: String, code: int) -> bool:
+	if code in PAD_RESERVED:
+		return false
+	var old := pad_get(action)
+	for b in PAD_BINDABLE:
+		var other := "p1_" + String(b)
+		if other != action and pad_get(other) == code:
+			_pad_set(other, old)
+	_pad_set(action, code)
+	save_pad()
+	return true
+
+
+static func pad_label(code: int) -> String:
+	return String(PAD_NAMES.get(code, "BTN %d" % code)) if code >= 0 else "—"
+
+
+static func save_pad() -> void:
+	var cfg := ConfigFile.new()
+	for b in PAD_BINDABLE:
+		var a := "p1_" + String(b)
+		if pad_get(a) != pad_default(a):
+			cfg.set_value("pad", a, pad_get(a))
+	cfg.save(PAD_PATH)
+
+
+static func load_pad() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(PAD_PATH) != OK:
+		return
+	for a in cfg.get_section_keys("pad"):
+		if a.begins_with("p1_") and String(a).substr(3) in PAD_BINDABLE:
+			_pad_set(a, int(cfg.get_value("pad", a, pad_default(a))))
+
+
+static func reset_pad() -> void:
+	for b in PAD_BINDABLE:
+		var a := "p1_" + String(b)
+		_pad_set(a, pad_default(a))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(PAD_PATH))
+
+
 static func setup() -> void:
 	var fresh := not InputMap.has_action("nav_up")
 	for action in NAV:
@@ -141,6 +228,7 @@ static func setup() -> void:
 	if fresh:
 		_pad_events()
 		load_keys()
+		load_pad()
 
 
 static func read(prefix: String) -> Dictionary:
