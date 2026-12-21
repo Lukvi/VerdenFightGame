@@ -77,7 +77,7 @@ func _draw() -> void:
 			_draw_cut(card)
 		elif int(card["side"]) < 0:   # plano geral da arena: título e confronto
 			draw_string(Fonts.label(true), Vector2(0, 40), String(card["arena"]), HORIZONTAL_ALIGNMENT_CENTER, 1280.0, 20, Color(GOLD, a))
-			draw_string(Fonts.title(800), Vector2(0, 640), String(card["name"]), HORIZONTAL_ALIGNMENT_CENTER, 1280.0, 56, Color(1, 0.96, 0.85, a))
+			draw_string(Fonts.title(800), Vector2(0, 640), String(card["name"]), HORIZONTAL_ALIGNMENT_CENTER, 1280.0, clampi(int(56.0 * 26.0 / maxf(26.0, float(String(card["name"]).length()))), 30, 56), Color(1, 0.96, 0.85, a))
 			if scene.text_level >= 1 and String(card.get("blurb", "")) != "":
 				draw_string(Fonts.title(500), Vector2(0, 600), "“%s”" % String(card["blurb"]), HORIZONTAL_ALIGNMENT_CENTER, 1280.0, 20, Color(0.92, 0.9, 0.96, a * clampf((float(card["t"]) - 0.15) * 4.0, 0.0, 1.0)))
 			if scene.text_level >= 2:

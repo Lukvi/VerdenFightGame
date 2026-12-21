@@ -1309,13 +1309,22 @@ func _training_rules() -> void:
 			fl.meter = minf(100.0, fl.meter + 0.3)
 
 
+## Nome do lado `i` para os cartões: "A" ou, em duplas, "A + B" (parceiro vem de partner_ids).
+func _team_label(i: int) -> String:
+	var n := String(sim.f[i].data["name"]).to_upper()
+	var pid := String(partner_ids[i]) if i < partner_ids.size() else ""
+	if pid != "" and roster.has(pid):
+		n += " + " + String(roster[pid].get("name", pid)).to_upper()
+	return n
+
+
 func _intro_cards() -> void:
 	var e := intro_len - intro
 	intro_card = {}
 	if intro_len > 200:
 		var cards_end := INTRO_ESTAB + (IntroCut.total(cut_shots) if not cut_shots.is_empty() else INTRO_CARD * 2)
 		if e < INTRO_ESTAB:
-			intro_card = {"side": -1, "t": float(e) / float(INTRO_ESTAB), "arena": (Stage3D.theme_name(arena_id).to_upper() if Stage3D.has_theme(arena_id) else "CEMITÉRIO SOB A CATEDRAL"), "name": "%s  ×  %s" % [String(sim.f[0].data["name"]).to_upper(), String(sim.f[1].data["name"]).to_upper()], "tag": "", "line": "", "blurb": (Stage3D.arena_blurb(arena_id) if Stage3D.has_theme(arena_id) else "")}
+			intro_card = {"side": -1, "t": float(e) / float(INTRO_ESTAB), "arena": (Stage3D.theme_name(arena_id).to_upper() if Stage3D.has_theme(arena_id) else "CEMITÉRIO SOB A CATEDRAL"), "name": "%s  ×  %s" % [_team_label(0), _team_label(1)], "tag": "", "line": "", "blurb": (Stage3D.arena_blurb(arena_id) if Stage3D.has_theme(arena_id) else "")}
 			if float(e) / float(INTRO_ESTAB) > 0.2 and arena.get("module") != null and arena.module.has_method("intro_beat"):
 				arena.module.intro_beat()
 		elif e < cards_end and not cut_shots.is_empty():

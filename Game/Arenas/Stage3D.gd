@@ -459,6 +459,7 @@ func _theme_jord() -> void:
 	wm.material_override = water_mat
 	wm.position = Vector3(0, 3.2, -26)
 	add_child(wm)
+	_box(Vector3(0, -0.09, -21.0), Vector3(120, 0.2, 14), Color(0.16, 0.50, 0.66))   # mar raso até o horizonte (antes aparecia uma faixa marrom)
 	_box(Vector3(0, -0.14, -9.0), Vector3(60, 0.3, 8), Color(0.88, 0.80, 0.62))
 	_box(Vector3(0, -0.12, -13.5), Vector3(60, 0.25, 1.2), Color(0.95, 0.97, 1.0))   # linha de espuma
 	for x in [-14.0, -8.5, 9.5, 15.0]:   # rochas

@@ -817,3 +817,8 @@ Classificação: [C] nomes/falas/ultimates do briefing do responsável; [A] adap
 - Névoa (`_mist_plane`): antes eram retângulos de bordas duras (visíveis em Santuário, Masmorra, Palácio…); agora usam textura radial suave compartilhada. Vale para todas as arenas que usam névoa.
 - Masmorra: portão de ferro em arco no centro, correntes, ossos, mesa com vela, barril. Quartel: estandartes, rack de armas, carroça quebrada, fissuras mágicas na área central.
 - Conferido por captura: Masmorra, Quartel, Santuário. Não recapturados após a névoa suave: Palácio, Jord, Portão, Beco da Câmara de Areia (este último nem foi visto).
+
+## Polimento visual — leva 5
+- Duplas: cartão de abertura da luta mostra "A + B × C + D" (`FightScene3D._team_label`); fonte do cartão se ajusta ao comprimento (`FightOverlay`). Conferido em captura (Trinity + Lena × Dan + Caesar Nagamura). Cartões individuais da introdução, ultimates e finishers continuam só com o lutador em campo.
+- Jord: faixa marrom no horizonte substituída por mar raso (o chão distante ficava aparente).
+- Conferidas por captura: Palácio, Portão, Beco da Câmara de Areia, Jord.
