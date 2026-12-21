@@ -802,3 +802,9 @@ Classificação: [C] nomes/falas/ultimates do briefing do responsável; [A] adap
 - **`Game/Arenas/ArenaPolish.gd`** (todas as arenas): poça de luz no piso sob a luta; nas arenas sem módulo próprio, também feixes de luz inclinados e poeira em suspensão (MultiMesh animada na GPU, 24/48/80 partículas por qualidade). Intensidade reduzida automaticamente em cenários claros.
 - **Barra de energia (HUD)**: segmentos vazios na cor da energia, brilho atrás do preenchido, reflexo no topo, faixa de brilho correndo enquanto recarrega, porcentagem ao lado e nome maior.
 - Testes: arena_load, arena_quality (45), run_tests (234), menu_test (30), tag_test (63). Conferido em captura (cemitério, Flerin, Taverna, Palusfor, Jord, Portão).
+
+## Polimento visual — leva 2
+- Menus revisados por captura: nome do cartão de seleção ("CAESAR NAGAMURA") não é mais cortado (cartão mostra o primeiro nome); rótulos/descrições de Opções que estouravam a largura foram encurtados.
+- Cenografia na área de luta (antes os adereços ficavam fora do enquadramento): Taverna (lareira com luz, janelas ao luar, barris, lustre, garrafas no manto), Palusfor (cogumelos luminosos com luz rosa/verde e juncos), Flerin (palmeiras e estandartes).
+- Testes: arena_load OK, arena_quality 45/0, run_tests 234/0, menu_test 30/0.
+- Pendente: opções/Áudio e tela de resultado das duplas não recapturadas; nada visto por humano.

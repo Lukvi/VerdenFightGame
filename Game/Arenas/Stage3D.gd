@@ -518,10 +518,64 @@ func _theme_taverna() -> void:
 	_prop("crate", Vector3(3.5, 0.0, -3.4), Vector3(0.6, 0.6, 0.6), Color(0.35, 0.22, 0.12), 3.0)
 	for i in 14:   # marcas de projéteis
 		_box(Vector3(rng.randf_range(-16.0, 16.0), rng.randf_range(0.8, 4.5), -5.3), Vector3(0.07, 0.07, 0.03), Color(0.05, 0.03, 0.02))
-	for x in [-4.0, 4.0, 12.0]:
+	for x in [-2.9, 2.9, 12.0]:
 		_torch(Vector3(x, 2.6, -5.0), Color(1.0, 0.7, 0.4), 1.0)
+	_taverna_set()
 	for i in 10:   # cacos de vidro
 		_box(Vector3(rng.randf_range(-8.0, 8.0), 0.01, rng.randf_range(-2.0, 3.0)), Vector3(0.1, 0.01, 0.06), Color(0.6, 0.85, 0.7))
+
+## Cenografia da área visível da Taverna: lareira acesa, janelas ao luar, prateleira, barris e lustre.
+func _taverna_set() -> void:
+	var stone := Color(0.30, 0.26, 0.24)
+	var dark := Color(0.12, 0.08, 0.05)
+	# lareira central
+	_box(Vector3(0, 1.3, -5.15), Vector3(3.2, 2.6, 0.7), stone)
+	_box(Vector3(0, 2.7, -5.0), Vector3(3.6, 0.2, 0.9), dark)   # manto
+	_box(Vector3(0, 0.8, -4.78), Vector3(1.9, 1.4, 0.05), Color(0.05, 0.03, 0.02))
+	for i in 7:   # chamas sobrepostas, de dentro (amarelas) para fora (laranja)
+		var fx := -0.7 + i * 0.233
+		var core := 1.0 - absf(fx) / 0.9
+		_tri(Vector3(fx, 0.2, -4.72 + 0.01 * (i % 3)), 0.17 + 0.07 * core, 0.45 + 0.55 * core, Color(1.0, 0.45 + 0.4 * core, 0.1 + 0.15 * core))
+	_box(Vector3(0, 0.12, -4.72), Vector3(1.5, 0.12, 0.2), Color(0.20, 0.10, 0.05))   # lenha
+	var fire := OmniLight3D.new()
+	fire.light_color = Color(1.0, 0.55, 0.25)
+	fire.light_energy = 1.6
+	fire.omni_range = 7.0
+	fire.position = Vector3(0, 1.0, -3.6)
+	add_child(fire)
+	torches.append(fire)
+	# garrafas no manto
+	for i in 5:
+		_prop("bottle", Vector3(-1.2 + i * 0.6, 2.8, -4.75), Vector3(0.06, 0.28, 0.06), [Color(0.20, 0.45, 0.30), Color(0.45, 0.25, 0.12), Color(0.25, 0.30, 0.50)][i % 3], 6.0)
+	# janelas ao luar
+	for x in [-4.3, 4.3]:
+		_box(Vector3(x, 3.0, -5.3), Vector3(1.2, 1.6, 0.08), Color(0.35, 0.45, 0.75))
+		_box(Vector3(x, 3.0, -5.22), Vector3(0.07, 1.6, 0.08), dark)
+		_box(Vector3(x, 3.0, -5.22), Vector3(1.2, 0.07, 0.08), dark)
+		_box(Vector3(x, 2.15, -5.1), Vector3(1.5, 0.1, 0.35), dark)
+		_box(Vector3(x, 3.9, -5.1), Vector3(1.5, 0.1, 0.35), dark)
+	# barris
+	for x in [-3.6, 3.6]:
+		_cyl(Vector3(x, 0.0, -4.4), 0.55, 1.1, Color(0.33, 0.20, 0.10), 12, null, 0.47)
+		for y in [0.25, 0.85]:
+			_cyl(Vector3(x, y, -4.4), 0.57, 0.07, Color(0.12, 0.09, 0.07), 12)
+	# lustre de ferro com velas
+	var ch := Node3D.new()
+	ch.position = Vector3(0, 4.9, -2.4)
+	add_child(ch)
+	_box(Vector3(0, 0.6, 0), Vector3(0.05, 1.4, 0.05), Color(0.10, 0.08, 0.07), ch)
+	_cyl(Vector3.ZERO, 0.8, 0.08, Color(0.10, 0.08, 0.07), 14, ch)
+	for i in 6:
+		var a := float(i) / 6.0 * TAU
+		_box(Vector3(cos(a) * 0.75, 0.15, sin(a) * 0.75), Vector3(0.06, 0.2, 0.06), Color(0.9, 0.85, 0.7), ch)
+		_tri(Vector3(cos(a) * 0.75, 0.3, sin(a) * 0.75), 0.06, 0.14, Color(1.0, 0.85, 0.4), ch)
+	var cl := OmniLight3D.new()
+	cl.light_color = Color(1.0, 0.8, 0.5)
+	cl.light_energy = 0.9
+	cl.omni_range = 6.0
+	cl.position = Vector3(0, 4.6, -2.4)
+	add_child(cl)
+	torches.append(cl)
 
 
 func _theme_masmorra() -> void:
@@ -616,6 +670,24 @@ func _theme_palusfor() -> void:
 		_mist_plane(Vector3(-12.0 + i * 6.0, 1.1, -1.0 + (i % 2) * 2.0), Vector2(9.0, 2.6), Color(0.85, 1.0, 0.95, 0.15))   # névoa constante
 	for x in [-5.0, 3.0, 9.0]:
 		_prop("crate", Vector3(x, 0.0, -3.4), Vector3(0.4, 0.15, 0.4), Color(0.18, 0.28, 0.26), 2.0)   # tufos de lodo
+	# cogumelos luminosos e juncos nas bordas da área de luta
+	var glow_cols := [Color(1.0, 0.55, 0.85), Color(0.5, 1.0, 0.8)]
+	for i in 8:
+		var gx := -6.5 + i * 1.9 + rng.randf_range(-0.4, 0.4)
+		var gc: Color = glow_cols[i % 2]
+		var gh := rng.randf_range(0.35, 0.8)
+		_cyl(Vector3(gx, 0.0, -3.8 - rng.randf() * 0.8), 0.05, gh, Color(0.75, 0.85, 0.8), 6)
+		_cyl(Vector3(gx, gh, -3.8), 0.26, 0.12, gc, 10, null, 0.05)
+	for i in 2:
+		var gl := OmniLight3D.new()
+		gl.light_color = glow_cols[i]
+		gl.light_energy = 0.9
+		gl.omni_range = 6.0
+		gl.position = Vector3(-3.0 + i * 6.0, 1.0, -3.0)
+		add_child(gl)
+	for i in 14:
+		var rx := -8.0 + i * 1.2 + rng.randf_range(-0.3, 0.3)
+		_box(Vector3(rx, 0.5, -2.6 - rng.randf() * 0.6), Vector3(0.04, 1.0 + rng.randf() * 0.5, 0.04), Color(0.14, 0.30, 0.26)).rotation_degrees.z = rng.randf_range(-8.0, 8.0)
 
 
 func _theme_flerin() -> void:
@@ -631,6 +703,15 @@ func _theme_flerin() -> void:
 	for x in [-14.0, 0.0, 14.0]:
 		_box(Vector3(x, 4.0, -5.0), Vector3(3.0, 8.0, 1.8), wall.lightened(0.08))
 		_box(Vector3(x, 1.2, -4.05), Vector3(1.0, 2.4, 0.08), Color(0.2, 0.12, 0.10))
+	for x in [-5.2, 5.2]:   # palmeiras e estandartes na área visível
+		_cyl(Vector3(x, 0.0, -4.0), 0.22, 3.4, Color(0.38, 0.26, 0.16), 8, null, 0.13).rotation_degrees.z = x * 0.8
+		for l in 6:
+			var lf := _box(Vector3(x + cos(l * 1.05) * 0.9, 3.5 + 0.1 * (l % 2), -4.0 + sin(l * 1.05) * 0.9), Vector3(1.5, 0.06, 0.32), Color(0.20, 0.42, 0.22))
+			lf.rotation_degrees = Vector3(0, -rad_to_deg(l * 1.05), -18.0)
+	for x in [-2.6, 2.6]:
+		_box(Vector3(x, 3.6, -4.0), Vector3(0.1, 0.1, 0.1), Color(0.2, 0.12, 0.10))
+		_box(Vector3(x, 2.7, -3.98), Vector3(0.8, 1.7, 0.04), Color(0.62, 0.16, 0.14))
+		_box(Vector3(x, 2.7, -3.95), Vector3(0.2, 1.7, 0.03), Color(0.85, 0.65, 0.25))
 	for i in 3:
 		_mist_plane(Vector3(-8.0 + i * 8.0, 0.8, -2.0), Vector2(10.0, 1.2), Color(1.0, 0.8, 0.5, 0.10))   # poeira de areia
 	# pátio da Estalagem Nishem (revelado na ultimate)
