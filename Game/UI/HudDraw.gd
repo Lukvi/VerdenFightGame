@@ -55,7 +55,12 @@ var tt := 0.0
 const SHEAR := 14.0
 
 
+var colorblind := false   ## paleta de vida para daltonismo (azul → amarelo → magenta, sem depender de verde/vermelho)
+
+
 func _hp_top(p: float) -> Color:
+	if colorblind:
+		return Color(0.40, 0.80, 1.0) if p > 0.5 else (Color(1.0, 0.88, 0.25) if p > 0.25 else Color(1.0, 0.45, 0.80))
 	if p > 0.5:
 		return Color(0.55, 0.95, 0.30)
 	if p > 0.25:
@@ -64,6 +69,8 @@ func _hp_top(p: float) -> Color:
 
 
 func _hp_bot(p: float) -> Color:
+	if colorblind:
+		return Color(0.10, 0.34, 0.72) if p > 0.5 else (Color(0.80, 0.55, 0.05) if p > 0.25 else Color(0.55, 0.08, 0.42))
 	if p > 0.5:
 		return Color(0.13, 0.55, 0.16)
 	if p > 0.25:

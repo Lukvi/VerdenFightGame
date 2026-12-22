@@ -263,6 +263,7 @@ var rec_mode := 0         ## treino: 0 parado, 1 gravando o boneco (P2 controla)
 var rec_buf: Array = []
 var rec_i := 0
 const REC_MAX := 900      ## 15 s
+var acc_cb := false   ## acessibilidade: paleta de vida para daltonismo
 var scripted = null   ## teste/captura: Callable(prefix:String)->Dictionary para substituir o teclado
 
 
@@ -272,6 +273,7 @@ func _ready() -> void:
 		acc_shake = float(_cfg.get_value("opt", "shake", 1.0))
 		acc_flash = float(_cfg.get_value("opt", "flash", 1.0))
 		text_level = clampi(int(_cfg.get_value("opt", "fight_text", 1)), 0, 2)
+		acc_cb = bool(_cfg.get_value("opt", "colorblind", false))
 	InputSetup.setup()
 	audio = GameAudio.get_inst(self)
 	var rf := FileAccess.open("res://Game/Data/Roster.json", FileAccess.READ)
@@ -433,6 +435,7 @@ func _new_round() -> void:
 	taunt_t = [0, 0]
 	hud.sim = sim
 	hud.text_level = text_level
+	hud.colorblind = acc_cb
 	help.sim = sim
 	hud.wins = wins
 	hud.combo = [{"n": 0, "t": 0}, {"n": 0, "t": 0}]

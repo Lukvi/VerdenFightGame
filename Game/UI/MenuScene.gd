@@ -63,7 +63,7 @@ var welcome := false         ## aviso de primeiro acesso (uma vez): tutorial ou 
 var welcome_sel := 0
 var rects: Array = []         # {r:Rect2, act:String}
 var portraits := {}
-var settings := {"music": -8.0, "sfx": 0.0, "voice": 0.0, "ambient": 0.0, "fullscreen": false, "win_size": 0, "post": 2, "arena_q": 2, "cpu_default": 1, "tips": true, "shake": 1.0, "flash": 1.0, "fight_text": 1}
+var settings := {"music": -8.0, "sfx": 0.0, "voice": 0.0, "ambient": 0.0, "fullscreen": false, "win_size": 0, "post": 2, "arena_q": 2, "cpu_default": 1, "tips": true, "shake": 1.0, "flash": 1.0, "fight_text": 1, "colorblind": false}
 
 ## Menu principal em 6 categorias + SAIR (faixa inferior). "items": o que existe dentro; "hero": lutador em 3D da categoria.
 const HUB := [
@@ -1013,6 +1013,7 @@ func _opt_rows(tab: int) -> Array:
 			return [
 				{"label": "Tremor de câmera", "kind": "choice", "text": _shake_name(), "desc": "Intensidade do tremor ao receber golpes e nas ultimates."},
 				{"label": "Flashes de tela", "kind": "choice", "text": _flash_name(), "desc": "Intensidade dos clarões brancos em ultimates e golpes finais."},
+				{"label": "Cores da barra de vida", "kind": "toggle", "v": 1.0 if settings["colorblind"] else 0.0, "text": "DALTONISMO" if settings["colorblind"] else "PADRÃO", "desc": "Azul, amarelo e magenta no lugar de verde e vermelho."},
 			]
 	return []
 
@@ -1077,8 +1078,10 @@ func _option_change(tab: int, row: int, dir: int, frac: float) -> void:
 		4:
 			if row == 0:
 				settings["shake"] = _cycle3(float(settings["shake"]), dir)
-			else:
+			elif row == 1:
 				settings["flash"] = _cycle3(float(settings["flash"]), dir)
+			else:
+				settings["colorblind"] = not settings["colorblind"]
 	if frac < 0.0 or int(frac * 100.0) % 4 == 0:
 		audio.sfx("ui_move")
 	_apply_settings()

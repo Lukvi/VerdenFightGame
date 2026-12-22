@@ -553,10 +553,11 @@ func _taverna_set() -> void:
 	_box(Vector3(0, 1.3, -5.15), Vector3(3.2, 2.6, 0.7), stone)
 	_box(Vector3(0, 2.7, -5.0), Vector3(3.6, 0.2, 0.9), dark)   # manto
 	_box(Vector3(0, 0.8, -4.78), Vector3(1.9, 1.4, 0.05), Color(0.05, 0.03, 0.02))
+	_mist_plane(Vector3(0, 1.0, -4.66), Vector2(3.0, 2.2), Color(1.0, 0.5, 0.12, 0.65))   # brilho suave atrás das chamas
 	for i in 7:   # chamas sobrepostas, de dentro (amarelas) para fora (laranja)
 		var fx := -0.7 + i * 0.233
 		var core := 1.0 - absf(fx) / 0.9
-		_tri(Vector3(fx, 0.2, -4.72 + 0.01 * (i % 3)), 0.17 + 0.07 * core, 0.45 + 0.55 * core, Color(1.0, 0.45 + 0.4 * core, 0.1 + 0.15 * core))
+		_tri(Vector3(fx, 0.2, -4.72 + 0.01 * (i % 3)), 0.15 + 0.05 * core, 0.40 + 0.45 * core, Color(1.0, 0.45 + 0.4 * core, 0.1 + 0.15 * core))
 	_box(Vector3(0, 0.12, -4.72), Vector3(1.5, 0.12, 0.2), Color(0.20, 0.10, 0.05))   # lenha
 	var fire := OmniLight3D.new()
 	fire.light_color = Color(1.0, 0.55, 0.25)
@@ -656,10 +657,26 @@ func _masmorra_set() -> void:
 		for l in 7:
 			_box(Vector3(x + (l % 2) * 0.04, 5.8 - l * 0.28, -4.2), Vector3(0.1, 0.2, 0.06), Color(0.30, 0.30, 0.32))
 	# ossos e crânios
+	var bone := Color(0.78, 0.74, 0.64)
 	for i in 6:
 		var bx := -4.2 + i * 1.7 + rng.randf_range(-0.3, 0.3)
-		_box(Vector3(bx, 0.07, -3.5 - rng.randf() * 0.8), Vector3(0.28, 0.1, 0.1), Color(0.75, 0.72, 0.62)).rotation_degrees.y = rng.randf_range(0, 180)
-		_box(Vector3(bx + 0.2, 0.12, -3.3), Vector3(0.2, 0.2, 0.2), Color(0.80, 0.77, 0.68))
+		var bz := -3.5 - rng.randf() * 0.8
+		var bn := Node3D.new()   # osso longo: haste fina com duas extremidades arredondadas
+		bn.position = Vector3(bx, 0.05, bz)
+		bn.rotation_degrees.y = rng.randf_range(0, 180)
+		add_child(bn)
+		_cyl(Vector3(-0.15, 0, 0), 0.025, 0.3, bone, 6, bn).rotation_degrees.z = 90.0
+		_cyl(Vector3(0.0, 0, 0), 0.025, 0.3, bone, 6, bn).rotation_degrees.z = 90.0
+		_cyl(Vector3(-0.17, 0.0, 0.0), 0.05, 0.05, bone, 8, bn)
+		_cyl(Vector3(0.17, 0.0, 0.0), 0.05, 0.05, bone, 8, bn)
+		if i % 2 == 0:   # crânio: abóbada, mandíbula e órbitas escuras
+			var sk := Node3D.new()
+			sk.position = Vector3(bx + 0.25, 0.0, bz + 0.35)
+			add_child(sk)
+			_cyl(Vector3(0, 0.02, 0), 0.10, 0.16, bone, 10, sk, 0.08)
+			_box(Vector3(0, 0.05, 0.0), Vector3(0.12, 0.05, 0.12), bone.darkened(0.08), sk)
+			for ex in [-0.04, 0.04]:
+				_box(Vector3(ex, 0.14, 0.085), Vector3(0.035, 0.04, 0.03), Color(0.04, 0.03, 0.03), sk)
 	# mesa de tortura com vela
 	_box(Vector3(-5.3, 0.55, -4.2), Vector3(1.8, 0.14, 0.9), Color(0.20, 0.13, 0.08))
 	for dx in [-0.75, 0.75]:
