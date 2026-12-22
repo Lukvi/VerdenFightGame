@@ -188,7 +188,7 @@ func _draw() -> void:
 		if scene.text_level >= 1 and String(r.get("lose_line", "")) != "":
 			draw_string(Fonts.title(400), Vector2(bx2, 262), "%s, derrotado: “%s”" % [String(r["lose_name"]), String(r["lose_line"])], al2, 800.0, 18, Color(0.75, 0.72, 0.82, a2 * 0.9))
 		var compact: bool = (r["stats"] as Array).size() > 4
-		var step: float = 38.0 if compact else 74.0
+		var step: float = 38.0 if compact else 66.0
 		var fs2: int = 24 if compact else 34
 		var y := 290.0 if compact else 312.0
 		var cx0: float = 70.0 if wl else 850.0
@@ -207,7 +207,7 @@ func _draw() -> void:
 				draw_string(Fonts.label(true), Vector2(bx2, y + step * 0.36), String(line[1]), al2, 800.0, fs2, vc)
 			y += step
 		if float(r["t"]) > 50.0 + cl:
-			_btn_list(scene.result_items(), r["idx"], (260.0 if wl else 1020.0), 600.0 if compact else 520.0, 56.0, 340.0)
+			_btn_list(scene.result_items(), r["idx"], (260.0 if wl else 1020.0), 600.0 if compact else 536.0, 56.0, 340.0)
 
 
 var _port_cache := {}

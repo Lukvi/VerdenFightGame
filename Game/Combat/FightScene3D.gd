@@ -1774,7 +1774,7 @@ func _end_round() -> void:
 			"stats": [
 				["ROUNDS", "%d x %d" % [wins[w], wins[1 - w]]],
 				["VIDA RESTANTE", "%d%%" % int(round(100.0 * float(sim.f[w].hp) / float(sim.f[w].max_hp)))],
-				["MAIOR COMBO", "%d HITS" % max_combo[w]],
+				["MAIOR COMBO", ("%d HIT" if max_combo[w] == 1 else "%d HITS") % max_combo[w]],
 			],
 		}
 		_profile_commit(w)

@@ -179,9 +179,9 @@ func _draw() -> void:
 		var nx := x0 - 4.0 if left else x0 + w + 4.0 - 320.0
 		_txt(tf, Vector2(nx, y + h + 30.0), nm, HORIZONTAL_ALIGNMENT_LEFT if left else HORIZONTAL_ALIGNMENT_RIGHT, 320.0, 24, Color(0.97, 0.93, 0.84), 5)
 		if form_tag[i] != "" and text_level >= 1:
-			_txt(lf, Vector2(nx, y + h + 67.0), form_tag[i], HORIZONTAL_ALIGNMENT_LEFT if left else HORIZONTAL_ALIGNMENT_RIGHT, 320.0, 14, Color(1.0, 0.86, 0.45), 3)
+			_txt(lf, Vector2(nx, y + h + (85.0 if cpu_tag[i] != "" else 67.0)), form_tag[i], HORIZONTAL_ALIGNMENT_LEFT if left else HORIZONTAL_ALIGNMENT_RIGHT, 320.0, 14, Color(1.0, 0.86, 0.45), 3)
 		if cpu_tag[i] != "" and text_level >= 1:
-			_txt(lf, Vector2(nx, y + h + 49.0), cpu_tag[i], HORIZONTAL_ALIGNMENT_LEFT if left else HORIZONTAL_ALIGNMENT_RIGHT, 320.0, 14, Color(0.65, 0.88, 1.0), 3)
+			_txt(lf, Vector2(nx, y + h + 67.0), cpu_tag[i], HORIZONTAL_ALIGNMENT_LEFT if left else HORIZONTAL_ALIGNMENT_RIGHT, 320.0, 14, Color(0.65, 0.88, 1.0), 3)
 		# retrato com moldura chanfrada e cantoneiras
 		var pw := 128.0
 		var ph := 112.0

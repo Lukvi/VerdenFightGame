@@ -837,3 +837,9 @@ Classificação: [C] nomes/falas/ultimates do briefing do responsável; [A] adap
 - Não testei a paleta de daltonismo em captura.
 
 - Fogo de partículas (`Stage3D._flame`, CPUParticles3D aditivo com textura macia): substitui os triângulos nas tochas de todas as arenas antigas e na lareira da Taverna. Paleta de daltonismo conferida em captura (barras azuis).
+
+## Revisão de luta (impacto, pausa, resultado)
+- Efeitos de impacto e pausa/ajustes de áudio revisados por captura: já estavam bons, sem mudanças.
+- HUD: o selo "CPU DIFÍCIL" se sobrepunha à barra de recurso; agora fica abaixo dela (selo de forma logo depois).
+- Tela de resultado: "1 HITS" → "1 HIT"; stats mais compactos e menu um pouco mais abaixo (antes o menu encostava no último valor). Título "VITÓRIA DA DUPLA · A + B" conferido numa captura forçada.
+- Observação: um fim de partida real tem finisher (~300+ quadros) antes da tela de resultado; não é travamento.
