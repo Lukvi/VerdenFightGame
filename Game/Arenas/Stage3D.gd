@@ -291,10 +291,50 @@ func _prop(kind: String, pos: Vector3, size: Vector3, c: Color, spin := 4.0) -> 
 	props.append({"n": n, "v": Vector3.ZERO, "home": pos, "spin": spin, "w": 0.0})
 
 
+## Chama de partículas (quads macios aditivos subindo e esvaziando). `w` = largura da base; `h` = altura aproximada.
+func _flame(pos: Vector3, w := 0.2, h := 0.7, amount := 18) -> CPUParticles3D:
+	var pt := CPUParticles3D.new()
+	pt.position = pos
+	pt.amount = amount
+	pt.lifetime = 0.9
+	pt.local_coords = false
+	pt.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	pt.emission_box_extents = Vector3(w * 0.5, 0.02, 0.05)
+	pt.direction = Vector3(0, 1, 0)
+	pt.spread = 10.0
+	pt.gravity = Vector3(0, 0.2, 0)
+	pt.initial_velocity_min = h * 0.55
+	pt.initial_velocity_max = h * 0.95
+	pt.scale_amount_min = w * 0.5 + 0.08
+	pt.scale_amount_max = w * 0.8 + 0.14
+	var sc := Curve.new()
+	sc.add_point(Vector2(0, 0.7))
+	sc.add_point(Vector2(0.35, 1.0))
+	sc.add_point(Vector2(1, 0.1))
+	pt.scale_amount_curve = sc
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.3, 0.7, 1.0])
+	g.colors = PackedColorArray([Color(1.0, 0.9, 0.5, 0.0), Color(1.0, 0.65, 0.18, 0.30), Color(0.95, 0.3, 0.05, 0.22), Color(0.4, 0.08, 0.02, 0.0)])
+	pt.color_ramp = g
+	var q := QuadMesh.new()
+	q.size = Vector2(1, 1)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.vertex_color_use_as_albedo = true
+	m.albedo_texture = _soft_tex()
+	m.no_depth_test = false
+	q.material = m
+	pt.mesh = q
+	add_child(pt)
+	return pt
+
+
 func _torch(pos: Vector3, col := Color(1.0, 0.65, 0.3), e := 1.0) -> void:
 	_box(pos, Vector3(0.12, 0.5, 0.12), Color(0.15, 0.10, 0.07))
-	var fl := _tri(pos + Vector3(0, 0.45, 0), 0.14, 0.34, Color(1.0, 0.78, 0.35))
-	fl.rotation_degrees.y = 0
+	_flame(pos + Vector3(0, 0.5, 0.05), 0.1, 0.55, 14)
 	var lt := OmniLight3D.new()
 	lt.light_color = col
 	lt.light_energy = e
@@ -553,11 +593,9 @@ func _taverna_set() -> void:
 	_box(Vector3(0, 1.3, -5.15), Vector3(3.2, 2.6, 0.7), stone)
 	_box(Vector3(0, 2.7, -5.0), Vector3(3.6, 0.2, 0.9), dark)   # manto
 	_box(Vector3(0, 0.8, -4.78), Vector3(1.9, 1.4, 0.05), Color(0.05, 0.03, 0.02))
-	_mist_plane(Vector3(0, 1.0, -4.66), Vector2(3.0, 2.2), Color(1.0, 0.5, 0.12, 0.65))   # brilho suave atrás das chamas
-	for i in 7:   # chamas sobrepostas, de dentro (amarelas) para fora (laranja)
-		var fx := -0.7 + i * 0.233
-		var core := 1.0 - absf(fx) / 0.9
-		_tri(Vector3(fx, 0.2, -4.72 + 0.01 * (i % 3)), 0.15 + 0.05 * core, 0.40 + 0.45 * core, Color(1.0, 0.45 + 0.4 * core, 0.1 + 0.15 * core))
+	_mist_plane(Vector3(0, 0.9, -4.66), Vector2(2.4, 1.6), Color(1.0, 0.5, 0.12, 0.45))   # brilho suave atrás das chamas
+	_flame(Vector3(0, 0.2, -4.68), 1.3, 1.1, 30)
+	_flame(Vector3(0.1, 0.2, -4.7), 0.8, 0.8, 16)
 	_box(Vector3(0, 0.12, -4.72), Vector3(1.5, 0.12, 0.2), Color(0.20, 0.10, 0.05))   # lenha
 	var fire := OmniLight3D.new()
 	fire.light_color = Color(1.0, 0.55, 0.25)

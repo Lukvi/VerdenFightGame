@@ -835,3 +835,5 @@ Classificação: [C] nomes/falas/ultimates do briefing do responsável; [A] adap
 - Opções > Acessibilidade > "Cores da barra de vida": PADRÃO ou DALTONISMO (azul → amarelo → magenta). Chave `opt/colorblind`; `HudDraw.colorblind` lido em `FightScene3D._ready`. Só a barra de vida (e a mini-barra do parceiro) muda; as cores das barras de recurso/energia não.
 - Masmorra: ossos e crânios com forma própria (haste com extremidades, abóbada e órbitas). Taverna: brilho suave atrás das chamas e chamas menores.
 - Não testei a paleta de daltonismo em captura.
+
+- Fogo de partículas (`Stage3D._flame`, CPUParticles3D aditivo com textura macia): substitui os triângulos nas tochas de todas as arenas antigas e na lareira da Taverna. Paleta de daltonismo conferida em captura (barras azuis).
