@@ -28,7 +28,7 @@ const FightOverlay = preload("res://Game/UI/FightOverlay.gd")
 const GameAudio = preload("res://Game/Core/GameAudio.gd")
 
 signal exit_requested(action: String)   ## "menu" | "select"
-const PAUSE_ITEMS := ["Continuar", "Reiniciar luta", "Lista de golpes (F5–F8)", "Ajustes de áudio", "Voltar ao menu"]
+const PAUSE_ITEMS := ["Continuar", "Reiniciar luta", "Lista de golpes (F5–F8)", "Ajustes de áudio", "Modo foto", "Voltar ao menu"]
 const PAUSE_AUDIO := [["Música", "music", -40.0], ["Efeitos", "sfx", -20.0], ["Vozes", "voice", -30.0]]   # rótulo, chave em verden.cfg, dB mínimo
 const TutorialRun = preload("res://Game/Modes/Tutorial.gd")
 const TutorialPanel = preload("res://Game/UI/TutorialPanel.gd")
@@ -235,6 +235,9 @@ const INTRO_ESTAB := 110   ## plano geral da arena
 const INTRO_CARD := 170    ## cada cartão de lutador
 const INTRO_FINAL := 70    ## guarda + ROUND/LUTE
 var pause_open := false
+var photo_open := false   ## modo foto: HUD oculto, câmera livre, salva PNG em user://fotos
+var photo_off := Vector3.ZERO
+var photo_roll := 0.0
 var pause_idx := 0
 var pause_sub := false   ## painel de ajustes de áudio aberto dentro da pausa
 var pause_aidx := 0
@@ -545,6 +548,9 @@ func _ui_input() -> bool:
 		train_sel = 0
 		audio.sfx("ui_select")
 		return true
+	if pause_open and photo_open:
+		_photo_input()
+		return true
 	if pause_open:
 		if pause_sub:
 			_pause_audio_input()
@@ -573,6 +579,10 @@ func _ui_input() -> bool:
 					pause_sub = true
 					pause_aidx = 0
 				4:
+					photo_open = true
+					photo_off = Vector3.ZERO
+					photo_roll = 0.0
+				5:
 					exit_requested.emit("menu")
 		return true
 	if _nav("pause"):
@@ -2072,8 +2082,53 @@ func _refit_fov() -> void:
 	cam.fov = UiFit.fit_fov(fov_d, get_viewport().get_visible_rect().size)
 
 
+## Modo foto: setas/WASD movem a câmera, Q/E (ou LB/RB) aproximam e afastam, Z/C inclinam, Enter/A tira a foto, Esc/B volta.
+func _photo_input() -> void:
+	hud.visible = false
+	help.visible = false
+	fx_ui.visible = false
+	var sp := 0.06
+	if Input.is_action_pressed("nav_left"): photo_off.x -= sp
+	if Input.is_action_pressed("nav_right"): photo_off.x += sp
+	if Input.is_action_pressed("nav_up"): photo_off.y += sp
+	if Input.is_action_pressed("nav_down"): photo_off.y -= sp
+	if Input.is_key_pressed(KEY_Q) or Input.is_joy_button_pressed(0, JOY_BUTTON_LEFT_SHOULDER): photo_off.z -= sp
+	if Input.is_key_pressed(KEY_E) or Input.is_joy_button_pressed(0, JOY_BUTTON_RIGHT_SHOULDER): photo_off.z += sp
+	if Input.is_key_pressed(KEY_Z): photo_roll -= 0.6
+	if Input.is_key_pressed(KEY_C): photo_roll += 0.6
+	photo_off = photo_off.clamp(Vector3(-8, -3, -6), Vector3(8, 5, 8))
+	photo_roll = clampf(photo_roll, -25.0, 25.0)
+	if _nav("nav_ok"):
+		_photo_save()
+	elif _nav("pause") or _nav("nav_back"):
+		_photo_exit()
+
+
+func _photo_exit() -> void:
+	photo_open = false
+	fx_ui.visible = true
+	audio.sfx("ui_back")
+
+
+func _photo_save() -> void:
+	DirAccess.make_dir_recursive_absolute("user://fotos")
+	var t := Time.get_datetime_dict_from_system()
+	var path := "user://fotos/verden_%04d%02d%02d_%02d%02d%02d.png" % [t["year"], t["month"], t["day"], t["hour"], t["minute"], t["second"]]
+	var img := get_viewport().get_texture().get_image()
+	img.save_png(path)
+	photo_saved = path
+	audio.sfx("ui_select")
+	_toast("FOTO SALVA", true)
+
+
+var photo_saved := ""
+
+
 func _update_camera(snap: bool) -> void:
 	_update_camera_inner(snap)
+	if photo_open:
+		cam.translate_object_local(photo_off)
+		cam.rotate_object_local(Vector3(0, 0, 1), deg_to_rad(photo_roll))
 	var hk: float = hit_fov if sim.cine == null else 0.0
 	hit_fov *= 0.88
 	if absf(hit_fov) < 0.01:

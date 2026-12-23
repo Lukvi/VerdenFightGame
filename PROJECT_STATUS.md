@@ -854,3 +854,7 @@ Classificação: [C] nomes/falas/ultimates do briefing do responsável; [A] adap
 - Opções: descrições das linhas 15 px e mais contraste (confirmado nas abas Áudio/Vídeo/Jogabilidade; Controles e Acessibilidade não recapturadas).
 - Avisos em jogo (toasts): fonte serifada do jogo, dourado, entrada com pop (capturado). Rótulo "DARDOS" do Dan corrigido (folga da barra, capturado).
 - Cartão de apresentação individual em duplas: mostra "COM <parceiro>" e "CONTRA <time adversário>" (capturado com cortes desligados à força). Cartões de ultimate e finalização seguem só com o lutador ativo.
+
+## Modo foto
+- Pause → "Modo foto": HUD e interface somem, câmera livre (setas/WASD movem, Q/E ou LB/RB aproximam/afastam, Z/C inclinam, Enter/A salva, Esc/B volta). PNG em user://fotos/verden_AAAAMMDD_HHMMSS.png, aviso "FOTO SALVA".
+- Verificado por captura forçada (deslocamento, inclinação, salvamento, saída restaurando HUD). Entrada real por teclado/controle não testada por humano.

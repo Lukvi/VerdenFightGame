@@ -98,7 +98,7 @@ func _draw() -> void:
 			var la: float = clampf((float(card["t"]) - 0.25) * 4.0, 0.0, 1.0) * out
 			if scene.text_level >= 1:
 				draw_string(Fonts.title(500), Vector2(bx, 692), "“%s”" % String(card["line"]), al, 800.0, 22, Color(0.92, 0.9, 0.96, la))
-	if scene.pause_open:
+	if scene.pause_open and not scene.photo_open:
 		var pk := minf(1.0, float(scene.get_meta("pause_k", 0.0)) + 0.12)
 		scene.set_meta("pause_k", pk)
 		var pe := MenuKit.ease_out(pk)
