@@ -852,3 +852,4 @@ Classificação: [C] nomes/falas/ultimates do briefing do responsável; [A] adap
 - Textos das opções mais curtos e claros.
 - Não confirmado: Opções (abas), galeria e toasts em jogo após o ajuste de fontes; nada testado por humano.
 - Opções: descrições das linhas 15 px e mais contraste (confirmado nas abas Áudio/Vídeo/Jogabilidade; Controles e Acessibilidade não recapturadas).
+- Avisos em jogo (toasts): fonte serifada do jogo, dourado, entrada com pop (capturado). Observação: no HUD do Dan o rótulo "DARDOS" encosta no início da barra.
