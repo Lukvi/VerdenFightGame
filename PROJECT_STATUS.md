@@ -843,3 +843,11 @@ Classificação: [C] nomes/falas/ultimates do briefing do responsável; [A] adap
 - HUD: o selo "CPU DIFÍCIL" se sobrepunha à barra de recurso; agora fica abaixo dela (selo de forma logo depois).
 - Tela de resultado: "1 HITS" → "1 HIT"; stats mais compactos e menu um pouco mais abaixo (antes o menu encostava no último valor). Título "VITÓRIA DA DUPLA · A + B" conferido numa captura forçada.
 - Observação: um fim de partida real tem finisher (~300+ quadros) antes da tela de resultado; não é travamento.
+
+## Polimento de interface e textos (fantasia sombria e elegante)
+- MenuKit.text: sombra só em texto claro (texto escuro sobre dourado ficava borrado).
+- Versus: nomes ajustados à largura do painel, slogans e linha da arena maiores.
+- Seleção: painéis de info movidos abaixo do divisor do cabeçalho (y=128).
+- HUD: rótulos pequenos (energia, forma, CPU, trocar) aumentados para 14–16 px; capturado em dupla na Taverna, sem sobreposição.
+- Textos das opções mais curtos e claros.
+- Não confirmado: Opções (abas), galeria e toasts em jogo após o ajuste de fontes; nada testado por humano.

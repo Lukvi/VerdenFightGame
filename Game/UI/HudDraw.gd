@@ -180,9 +180,9 @@ func _draw() -> void:
 		var nx := x0 - 4.0 if left else x0 + w + 4.0 - 320.0
 		_txt(tf, Vector2(nx, y + h + 30.0), nm, HORIZONTAL_ALIGNMENT_LEFT if left else HORIZONTAL_ALIGNMENT_RIGHT, 320.0, 24, Color(0.97, 0.93, 0.84), 5)
 		if form_tag[i] != "" and text_level >= 1:
-			_txt(lf, Vector2(nx, y + h + (85.0 if cpu_tag[i] != "" else 67.0)), form_tag[i], HORIZONTAL_ALIGNMENT_LEFT if left else HORIZONTAL_ALIGNMENT_RIGHT, 320.0, 14, Color(1.0, 0.86, 0.45), 3)
+			_txt(lf, Vector2(nx, y + h + (85.0 if cpu_tag[i] != "" else 67.0)), form_tag[i], HORIZONTAL_ALIGNMENT_LEFT if left else HORIZONTAL_ALIGNMENT_RIGHT, 320.0, 16, Color(1.0, 0.86, 0.45), 3)
 		if cpu_tag[i] != "" and text_level >= 1:
-			_txt(lf, Vector2(nx, y + h + 67.0), cpu_tag[i], HORIZONTAL_ALIGNMENT_LEFT if left else HORIZONTAL_ALIGNMENT_RIGHT, 320.0, 14, Color(0.65, 0.88, 1.0), 3)
+			_txt(lf, Vector2(nx, y + h + 67.0), cpu_tag[i], HORIZONTAL_ALIGNMENT_LEFT if left else HORIZONTAL_ALIGNMENT_RIGHT, 320.0, 16, Color(0.65, 0.88, 1.0), 3)
 		# retrato com moldura chanfrada e cantoneiras
 		var pw := 128.0
 		var ph := 112.0
@@ -216,11 +216,11 @@ func _draw() -> void:
 			draw_rect(Rect2(br.position + Vector2(0, bh + 4.0), Vector2(bw * bp, 6.0)), _hp_top(bp))
 			if text_level >= 1:
 				var tk: String = HelpOverlay.key_name("p1_tag" if left else "p2_tag")
-				_txt(lf, Vector2(bx + (bw + 8.0 if left else -78.0), 138.0), "TROCAR" if ready else ("FORA" if bp <= 0.0 else "..."), HORIZONTAL_ALIGNMENT_LEFT if left else HORIZONTAL_ALIGNMENT_RIGHT, 70.0, 13, Color(1.0, 0.9, 0.55) if ready else Color(0.6, 0.55, 0.5), 3)
+				_txt(lf, Vector2(bx + (bw + 8.0 if left else -78.0), 138.0), "TROCAR" if ready else ("FORA" if bp <= 0.0 else "..."), HORIZONTAL_ALIGNMENT_LEFT if left else HORIZONTAL_ALIGNMENT_RIGHT, 74.0, 15, Color(1.0, 0.9, 0.55) if ready else Color(0.6, 0.55, 0.5), 3)
 				if sim.can_assist(i):
-					_txt(lf, Vector2(bx + (bw + 8.0 if left else -118.0), 170.0), "↓+[" + tk + "] ASSISTE", HORIZONTAL_ALIGNMENT_LEFT if left else HORIZONTAL_ALIGNMENT_RIGHT, 110.0, 12, Color(0.65, 0.9, 1.0), 3)
+					_txt(lf, Vector2(bx + (bw + 8.0 if left else -118.0), 170.0), "↓+[" + tk + "] ASSISTE", HORIZONTAL_ALIGNMENT_LEFT if left else HORIZONTAL_ALIGNMENT_RIGHT, 120.0, 14, Color(0.65, 0.9, 1.0), 3)
 				if ready:
-					_txt(lf, Vector2(bx + (bw + 8.0 if left else -78.0), 154.0), "[" + tk + "]", HORIZONTAL_ALIGNMENT_LEFT if left else HORIZONTAL_ALIGNMENT_RIGHT, 70.0, 13, Color(0.8, 0.85, 1.0), 3)
+					_txt(lf, Vector2(bx + (bw + 8.0 if left else -78.0), 154.0), "[" + tk + "]", HORIZONTAL_ALIGNMENT_LEFT if left else HORIZONTAL_ALIGNMENT_RIGHT, 74.0, 15, Color(0.8, 0.85, 1.0), 3)
 		# pips de round (losangos com brilho)
 		for k in 2:
 			var cx := (x0 + w - 12.0 - k * 24.0) if left else (x0 + 12.0 + k * 24.0)
@@ -305,7 +305,7 @@ func _draw() -> void:
 						_fill_grad(_para(qx, qx + pw2 * f2, ry, 11.0, -4.0), col.lightened(0.25), col.darkened(0.3))
 					_outline(rr, GOLD.darkened(0.3), 1.0)
 				if text_level >= 1:
-					_txt(lf, Vector2(x0 + 22.0 + mxv * (pw2 + 4.0) + 4.0 if left else x0 + w - 22.0 - mxv * (pw2 + 4.0) - 84.0, ry + 11.0), lab, HORIZONTAL_ALIGNMENT_LEFT if left else HORIZONTAL_ALIGNMENT_RIGHT, 80.0, 14, col.lightened(0.35), 3)
+					_txt(lf, Vector2(x0 + 22.0 + mxv * (pw2 + 4.0) + 4.0 if left else x0 + w - 22.0 - mxv * (pw2 + 4.0) - 84.0, ry + 11.0), lab, HORIZONTAL_ALIGNMENT_LEFT if left else HORIZONTAL_ALIGNMENT_RIGHT, 92.0, 16, col.lightened(0.35), 3)
 			else:
 				var bw := 230.0
 				var bx := x0 + 22.0 if left else x0 + w - 22.0 - bw
@@ -314,7 +314,7 @@ func _draw() -> void:
 				_fill_grad(_para(bx, bx + bw * clampf(cur / mxv, 0.0, 1.0), ry, 11.0, -4.0), col.lightened(0.25), col.darkened(0.3))
 				_outline(bb, GOLD.darkened(0.3), 1.0)
 				if text_level >= 1:
-					_txt(lf, Vector2(bx + bw + 10.0 if left else bx - 90.0, ry + 11.0), lab, HORIZONTAL_ALIGNMENT_LEFT if left else HORIZONTAL_ALIGNMENT_RIGHT, 80.0, 14, col.lightened(0.35), 3)
+					_txt(lf, Vector2(bx + bw + 10.0 if left else bx - 90.0, ry + 11.0), lab, HORIZONTAL_ALIGNMENT_LEFT if left else HORIZONTAL_ALIGNMENT_RIGHT, 92.0, 16, col.lightened(0.35), 3)
 			ry += 18.0
 		if fl.data.has("elegance"):   # Elegância Arcana (Varhen): barra fina verde; pulsa enquanto ativa
 			var ecol := Color(0.4, 1.0, 0.55)
@@ -327,7 +327,7 @@ func _draw() -> void:
 				_fill_grad(_para(ex, ex + ew * clampf(fl.elegance / 100.0, 0.0, 1.0), ry + 2.0, 7.0, -3.0), ecol.lightened(0.3 if eact else 0.1), ecol.darkened(0.35))
 			_outline(eb, ecol.lightened(0.2) if eact else GOLD.darkened(0.3), 1.5 if eact else 1.0)
 			if text_level >= 1:
-				_txt(lf, Vector2(ex + ew + 10.0 if left else ex - 90.0, ry + 10.0), "ELEGÂNCIA", HORIZONTAL_ALIGNMENT_LEFT if left else HORIZONTAL_ALIGNMENT_RIGHT, 80.0, 13, ecol.lightened(0.3), 3)
+				_txt(lf, Vector2(ex + ew + 10.0 if left else ex - 90.0, ry + 10.0), "ELEGÂNCIA", HORIZONTAL_ALIGNMENT_LEFT if left else HORIZONTAL_ALIGNMENT_RIGHT, 90.0, 15, ecol.lightened(0.3), 3)
 			ry += 14.0
 		# combo
 		var c: Dictionary = combo[i]

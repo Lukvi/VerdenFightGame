@@ -33,7 +33,9 @@ static func stagger(t: float, i: int, step := 0.07, dur := 0.45) -> float:
 static func text(c: Control, s: String, p: Vector2, size: int, col: Color, w := -1.0, al := HORIZONTAL_ALIGNMENT_LEFT, font: Font = null, shadow := true) -> void:
 	var f: Font = font if font != null else Fonts.title(600)
 	if shadow:
-		c.draw_string(f, p + Vector2(2, 2), s, al, w, size, Color(0, 0, 0, col.a * 0.7))
+		var lum := col.r * 0.3 + col.g * 0.59 + col.b * 0.11
+		if lum > 0.4:   # sombra só sob texto claro; texto escuro (sobre dourado) fica nítido, sem borrão
+			c.draw_string(f, p + Vector2(1.5, 2), s, al, w, size, Color(0, 0, 0, col.a * (0.65 if size >= 22 else 0.5)))
 	c.draw_string(f, p, s, al, w, size, col)
 
 

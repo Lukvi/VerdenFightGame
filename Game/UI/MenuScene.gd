@@ -993,7 +993,7 @@ func _opt_rows(tab: int) -> Array:
 			return [
 				{"label": "Volume da música", "kind": "slider", "v": _pct(float(settings["music"]), -40.0), "text": "%d%%" % int(_pct(float(settings["music"]), -40.0) * 100.0), "desc": "Volume das trilhas de menu e de luta."},
 				{"label": "Volume dos efeitos", "kind": "slider", "v": _pct(float(settings["sfx"]), -20.0), "text": "%d%%" % int(_pct(float(settings["sfx"]), -20.0) * 100.0), "desc": "Golpes, bloqueios, ultimates e sons de interface."},
-				{"label": "Volume das vozes", "kind": "slider", "v": _pct(float(settings["voice"]), -30.0), "text": "%d%%" % int(_pct(float(settings["voice"]), -30.0) * 100.0), "desc": "Falas e dublagem dos lutadores (arquivos em Audio/Voice)."},
+				{"label": "Volume das vozes", "kind": "slider", "v": _pct(float(settings["voice"]), -30.0), "text": "%d%%" % int(_pct(float(settings["voice"]), -30.0) * 100.0), "desc": "Falas dos lutadores durante a luta."},
 				{"label": "Volume do ambiente", "kind": "slider", "v": _pct(float(settings["ambient"]), -30.0), "text": ("MUDO" if float(settings["ambient"]) <= -30.0 else "%d%%" % int(_pct(float(settings["ambient"]), -30.0) * 100.0)), "desc": "Vento, chuva, mar e fogo das arenas. No mínimo, desliga."},
 			]
 		1:
@@ -1589,8 +1589,8 @@ func _draw_modes() -> void:
 	_back_button(scr_t * 2.0)
 	var dt := get_process_delta_time()
 	var cards := [
-		{"title": "CONTRA A CPU", "sub": "Desafie a inteligência artificial", "txt": "Enfrente um adversário controlado pela IA. Escolha a dificuldade: o jogo lê seus golpes e reage ao seu estilo.", "keys": "Jogador 1: teclado ou controle"},
-		{"title": "COMBATE LOCAL", "sub": "Dois jogadores", "txt": "Duelo no mesmo teclado ou com controle. Cada jogador tem seu próprio conjunto de comandos e medidor de Vestígio.", "keys": "P1: WASD + J K L I U O   ·   P2: setas + , . / ; ' ]"},
+		{"title": "CONTRA A CPU", "sub": "Desafie a inteligência artificial", "txt": "Enfrente um adversário controlado pela IA. Escolha a dificuldade: a CPU observa seus golpes e reage ao seu estilo.", "keys": "Jogador 1: teclado ou controle"},
+		{"title": "COMBATE LOCAL", "sub": "Dois jogadores", "txt": "Duelo no mesmo teclado ou com controle. Cada jogador tem seus próprios comandos e a sua barra de energia.", "keys": "P1: WASD + J K L I U O   ·   P2: setas + , . / ; ' ]"},
 	]
 	for i in 2:
 		var k := MenuKit.stagger(scr_t - 0.15, i, 0.12, 0.55)
@@ -1719,9 +1719,9 @@ func _draw_select() -> void:
 				who1 = lbl
 	var pk := MenuKit.ease_out((scr_t - 0.15) * 2.0)
 	if shown0 >= 0:
-		_info_panel(26, shown0, who0, pk, 0, 112.0, conf0)
+		_info_panel(26, shown0, who0, pk, 0, 128.0, conf0)
 	if shown1 >= 0:
-		_info_panel(914, shown1, who1, pk, 1, 112.0, conf1)
+		_info_panel(914, shown1, who1, pk, 1, 128.0, conf1)
 	# explosão dourada ao confirmar
 	if conf_t < 0.9:
 		var cxp := 640.0 + (-185.0 if conf_side == 0 else 185.0)
@@ -1876,13 +1876,13 @@ func _draw_versus() -> void:
 	if pb != null:
 		ui.draw_texture_rect(pb, Rect2(1156 + slide, ya + 4, 84, 84), false)
 	_text("JOGADOR 1" if mode != "watch" else "CPU 1", Vector2(140 - slide, ya + 28), 15, ca, 300, HORIZONTAL_ALIGNMENT_LEFT, Fonts.label(true))
-	_text_fit(String(ra["name"]).to_upper(), Vector2(140 - slide, ya + 70), 40, Color(1, 0.96, 0.88), 400, HORIZONTAL_ALIGNMENT_LEFT, Fonts.title(900), 22)
+	_text_fit(String(ra["name"]).to_upper(), Vector2(140 - slide, ya + 70), 40, Color(1, 0.96, 0.88), 350, HORIZONTAL_ALIGNMENT_LEFT, Fonts.title(900), 22)
 	var opp := "JOGADOR 2" if (mode == "versus" or (mode == "tournament" and tour_players == 2)) else ("CPU — " + String(FighterAI.LEVEL_NAMES[cpu_level]) if mode in ["cpu", "watch"] else "BONECO DE TREINO")
 	_text(opp, Vector2(1140 + slide, ya + 28), 15, cb, 300, HORIZONTAL_ALIGNMENT_RIGHT, Fonts.label(true))
-	_text_fit(String(rb["name"]).to_upper(), Vector2(740 + slide, ya + 70), 40, Color(1, 0.96, 0.88), 400, HORIZONTAL_ALIGNMENT_RIGHT, Fonts.title(900), 22)
+	_text_fit(String(rb["name"]).to_upper(), Vector2(790 + slide, ya + 70), 40, Color(1, 0.96, 0.88), 350, HORIZONTAL_ALIGNMENT_RIGHT, Fonts.title(900), 22)
 	# tagline de cada um
-	_text(String(ra["tag"]), Vector2(40 - slide, ya + 126), 16, Color(0.8, 0.74, 0.95), 420, HORIZONTAL_ALIGNMENT_LEFT, Fonts.label(true))
-	_text(String(rb["tag"]), Vector2(820 + slide, ya + 126), 16, Color(0.8, 0.74, 0.95), 420, HORIZONTAL_ALIGNMENT_RIGHT, Fonts.label(true))
+	_text(String(ra["tag"]), Vector2(40 - slide, ya + 130), 19, Color(0.9, 0.85, 1.0), 420, HORIZONTAL_ALIGNMENT_LEFT, Fonts.label(true))
+	_text(String(rb["tag"]), Vector2(820 + slide, ya + 130), 19, Color(0.9, 0.85, 1.0), 420, HORIZONTAL_ALIGNMENT_RIGHT, Fonts.label(true))
 	# emblema VS e rachadura central
 	var vk := MenuKit.ease_back((scr_t - 0.35) / 0.6)
 	var cx := 640.0
@@ -1905,7 +1905,7 @@ func _draw_versus() -> void:
 	var aname := String(arenas[arena_cur]["name"]) if arena_cur < arenas.size() else ""
 	var bk := MenuKit.ease_out((scr_t - 0.6) / 0.5)
 	MenuKit.divider(ui, 640, 618, 640.0 * bk, bk)
-	_text(String(MODE_NAMES.get(mode, "")) + "  ·  " + aname, Vector2(0, 648), 18, Color(0.88, 0.84, 0.95, bk), 1280, HORIZONTAL_ALIGNMENT_CENTER, Fonts.label(true))
+	_text(String(MODE_NAMES.get(mode, "")) + "  ·  " + aname, Vector2(0, 648), 20, Color(0.95, 0.9, 1.0, bk), 1280, HORIZONTAL_ALIGNMENT_CENTER, Fonts.label(true))
 	var br := Rect2(480, 662, 320, 38)
 	rects.append({"r": br, "act": "fight"})
 	var pulse := 0.65 + 0.35 * sin(tt * 4.0)
