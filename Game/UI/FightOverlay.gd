@@ -88,6 +88,8 @@ func _draw() -> void:
 			var bx := 80.0 if left else 400.0
 			var slide: float = (1.0 - clampf(float(card["t"]) * 5.0, 0.0, 1.0)) * (-60.0 if left else 60.0)
 			var tagl := String(card["tag"])
+			if String(card.get("with", "")) != "":
+				tagl += "   ·   COM " + String(card["with"])
 			if String(card.get("vs", "")) != "":
 				tagl += "   ·   CONTRA " + String(card["vs"])
 			if scene.text_level >= 1:

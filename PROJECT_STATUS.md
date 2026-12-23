@@ -853,3 +853,4 @@ Classificação: [C] nomes/falas/ultimates do briefing do responsável; [A] adap
 - Não confirmado: Opções (abas), galeria e toasts em jogo após o ajuste de fontes; nada testado por humano.
 - Opções: descrições das linhas 15 px e mais contraste (confirmado nas abas Áudio/Vídeo/Jogabilidade; Controles e Acessibilidade não recapturadas).
 - Avisos em jogo (toasts): fonte serifada do jogo, dourado, entrada com pop (capturado). Rótulo "DARDOS" do Dan corrigido (folga da barra, capturado).
+- Cartão de apresentação individual em duplas: mostra "COM <parceiro>" e "CONTRA <time adversário>" (capturado com cortes desligados à força). Cartões de ultimate e finalização seguem só com o lutador ativo.

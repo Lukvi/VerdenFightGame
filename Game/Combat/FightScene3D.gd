@@ -1317,6 +1317,11 @@ func _training_rules() -> void:
 
 
 ## Nome do lado `i` para os cartões: "A" ou, em duplas, "A + B" (parceiro vem de partner_ids).
+func _partner_name(i: int) -> String:
+	var pid := String(partner_ids[i]) if i < partner_ids.size() else ""
+	return String(roster[pid].get("name", pid)).to_upper() if pid != "" and roster.has(pid) else ""
+
+
 func _team_label(i: int) -> String:
 	var n := String(sim.f[i].data["name"]).to_upper()
 	var pid := String(partner_ids[i]) if i < partner_ids.size() else ""
@@ -1350,7 +1355,7 @@ func _intro_cards() -> void:
 			var vl: Dictionary = intro_lines.get(ids[side], {})
 			if vl.has(ids[1 - side]):
 				line = String(vl[ids[1 - side]])
-			intro_card = {"side": side, "t": tt, "name": sim.f[side].data["name"], "tag": info.get("tag", ""), "line": line, "vs": String(sim.f[1 - side].data["name"]).to_upper()}
+			intro_card = {"side": side, "t": tt, "name": sim.f[side].data["name"], "tag": info.get("tag", ""), "line": line, "vs": _team_label(1 - side), "with": _partner_name(side)}
 		if e == 0:
 			audio.sfx("gong")
 		if e == INTRO_ESTAB or e == INTRO_ESTAB + INTRO_CARD:
