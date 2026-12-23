@@ -19,6 +19,7 @@ var form_tag := ["", ""]   # forma atual (Caesar) e despertar
 var text_level := 1   ## 0 mínimo, 1 reduzido, 2 completo (Opções)
 var banner := ""
 var sub_banner := ""
+var flair := ""   ## linha de destaque sob o banner (ROUND FINAL / PERFEITO); aparece também no texto REDUZIDO
 
 const RES_COL := {"water": Color(0.3, 0.75, 1.0), "vapor": Color(0.85, 0.9, 0.95), "darts": Color(0.95, 0.75, 0.35), "nevoa": Color(0.95, 0.15, 0.25), "chi": Color(1.0, 0.9, 0.55), "runa": Color(0.95, 0.75, 0.3), "fulgor": Color(0.95, 0.2, 0.22), "lumina": Color(1.0, 0.88, 0.45), "fio": Color(0.6, 0.85, 0.9), "vestigio": Color(0.7, 0.45, 1.0)}
 const RES_LAB := {"water": "ÁGUA", "vapor": "VAPOR", "darts": "DARDOS", "nevoa": "NÉVOA", "chi": "CHI", "runa": "RUNA", "fulgor": "FULGOR", "lumina": "LUMINA", "fio": "FIO", "vestigio": "VESTÍGIO"}
@@ -354,7 +355,9 @@ func _draw() -> void:
 	# banners
 	if banner != "":
 		_txt(Fonts.title(800), Vector2(0, size.y * 0.42), banner, HORIZONTAL_ALIGNMENT_CENTER, size.x, 96, Color(1.0, 0.92, 0.62), 10)
-	if sub_banner != "" and text_level >= 2:
+	if flair != "" and text_level >= 1:
+		_txt(Fonts.title(700), Vector2(0, size.y * 0.42 + 52.0), flair, HORIZONTAL_ALIGNMENT_CENTER, size.x, 30, Color(1.0, 0.86, 0.45), 5)
+	elif sub_banner != "" and text_level >= 2:
 		_txt(Fonts.title(500), Vector2(0, size.y * 0.42 + 52.0), sub_banner, HORIZONTAL_ALIGNMENT_CENTER, size.x, 28, Color(0.93, 0.93, 0.98), 5)
 
 

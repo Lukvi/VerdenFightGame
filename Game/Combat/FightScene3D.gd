@@ -443,6 +443,9 @@ func _new_round() -> void:
 	cut_shots = IntroCut.shots(String(ids[0]), String(ids[1])) if long_intro else []
 	intro_len = (INTRO_ESTAB + (IntroCut.total(cut_shots) if not cut_shots.is_empty() else INTRO_CARD * 2) + INTRO_FINAL) if long_intro else INTRO_FRAMES
 	intro = intro_len
+	if wins[0] == 1 and wins[1] == 1 and mode != "training" and not long_intro:   # round decisivo: impacto na abertura
+		audio.sfx("hit_heavy", -3.0, 0.55)
+		PostFx.pulse(0.6)
 	intro_card = {}
 	result = {}
 	ko_played = false
@@ -1814,14 +1817,18 @@ func _update_banner() -> void:
 	if fin_ui != null:
 		fin_ui.fin_title = fin_kind if fin_title_t > 0 else ""
 		fin_ui.fin_title_t = fin_title_t
+	hud.flair = ""
 	if match_over:
 		return
 	if intro > 0:
-		hud.banner = ("" if not intro_card.is_empty() else ("ROUND %d" % round_no if intro > 50 else "LUTE!"))
+		var decisive: bool = wins[0] == 1 and wins[1] == 1 and mode != "training"
+		hud.banner = ("" if not intro_card.is_empty() else (("ROUND FINAL" if decisive else "ROUND %d" % round_no) if intro > 50 else "LUTE!"))
 		hud.sub_banner = ""
+		hud.flair = "QUEM CAIR, PERDE" if (decisive and intro > 50 and intro_card.is_empty()) else ""
 	elif fin_wait > 0:
 		hud.banner = "K.O." if (fin_wait > FIN_CLOSE_FROM or echo != null) else ""   # no close do vencedor o banner sairia por cima do rosto
 		hud.sub_banner = "  ·  ".join(fin_ctx.get("tags", []))
+		hud.flair = "PERFEITO" if sim.winner >= 0 and sim.winner <= 1 and sim.f[sim.winner].hp >= sim.f[sim.winner].max_hp else ""   # round sem perder vida
 	elif sim.cine != null and sim.cine.get("finisher", false):
 		hud.banner = ""
 		hud.sub_banner = ""
