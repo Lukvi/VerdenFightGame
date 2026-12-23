@@ -858,3 +858,4 @@ Classificação: [C] nomes/falas/ultimates do briefing do responsável; [A] adap
 ## Modo foto
 - Pause → "Modo foto": HUD e interface somem, câmera livre (setas/WASD movem, Q/E ou LB/RB aproximam/afastam, Z/C inclinam, Enter/A salva, Esc/B volta). PNG em user://fotos/verden_AAAAMMDD_HHMMSS.png, aviso "FOTO SALVA".
 - Verificado por captura forçada (deslocamento, inclinação, salvamento, saída restaurando HUD). Entrada real por teclado/controle não testada por humano.
+- Modo daltônico: agora também capturado com vida média (55% azul) e baixa (18% magenta), rastro de dano laranja legível. Nota: a ultimate não tem cartão com nome/retrato de propósito (UltFx.start limpa cut_in).
