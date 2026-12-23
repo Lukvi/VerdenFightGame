@@ -305,7 +305,7 @@ func _draw() -> void:
 						_fill_grad(_para(qx, qx + pw2 * f2, ry, 11.0, -4.0), col.lightened(0.25), col.darkened(0.3))
 					_outline(rr, GOLD.darkened(0.3), 1.0)
 				if text_level >= 1:
-					_txt(lf, Vector2(x0 + 22.0 + mxv * (pw2 + 4.0) + 4.0 if left else x0 + w - 22.0 - mxv * (pw2 + 4.0) - 84.0, ry + 11.0), lab, HORIZONTAL_ALIGNMENT_LEFT if left else HORIZONTAL_ALIGNMENT_RIGHT, 92.0, 16, col.lightened(0.35), 3)
+					_txt(lf, Vector2(x0 + 22.0 + mxv * (pw2 + 4.0) + 4.0 if left else x0 + w - 22.0 - mxv * (pw2 + 4.0) - 102.0, ry + 11.0), lab, HORIZONTAL_ALIGNMENT_LEFT if left else HORIZONTAL_ALIGNMENT_RIGHT, 92.0, 16, col.lightened(0.35), 3)
 			else:
 				var bw := 230.0
 				var bx := x0 + 22.0 if left else x0 + w - 22.0 - bw
@@ -314,7 +314,7 @@ func _draw() -> void:
 				_fill_grad(_para(bx, bx + bw * clampf(cur / mxv, 0.0, 1.0), ry, 11.0, -4.0), col.lightened(0.25), col.darkened(0.3))
 				_outline(bb, GOLD.darkened(0.3), 1.0)
 				if text_level >= 1:
-					_txt(lf, Vector2(bx + bw + 10.0 if left else bx - 90.0, ry + 11.0), lab, HORIZONTAL_ALIGNMENT_LEFT if left else HORIZONTAL_ALIGNMENT_RIGHT, 92.0, 16, col.lightened(0.35), 3)
+					_txt(lf, Vector2(bx + bw + 10.0 if left else bx - 100.0, ry + 11.0), lab, HORIZONTAL_ALIGNMENT_LEFT if left else HORIZONTAL_ALIGNMENT_RIGHT, 92.0, 16, col.lightened(0.35), 3)
 			ry += 18.0
 		if fl.data.has("elegance"):   # Elegância Arcana (Varhen): barra fina verde; pulsa enquanto ativa
 			var ecol := Color(0.4, 1.0, 0.55)
