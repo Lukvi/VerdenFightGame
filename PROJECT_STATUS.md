@@ -851,3 +851,4 @@ Classificação: [C] nomes/falas/ultimates do briefing do responsável; [A] adap
 - HUD: rótulos pequenos (energia, forma, CPU, trocar) aumentados para 14–16 px; capturado em dupla na Taverna, sem sobreposição.
 - Textos das opções mais curtos e claros.
 - Não confirmado: Opções (abas), galeria e toasts em jogo após o ajuste de fontes; nada testado por humano.
+- Opções: descrições das linhas 15 px e mais contraste (confirmado nas abas Áudio/Vídeo/Jogabilidade; Controles e Acessibilidade não recapturadas).

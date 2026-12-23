@@ -2052,7 +2052,7 @@ func _draw_options() -> void:
 			ui.draw_rect(Rect2(rr.position.x + (1.0 - kk) * 60.0, rr.position.y, 4, rr.size.y), Color(MenuKit.GOLD, f2 * kk))
 			var ox := (1.0 - kk) * 60.0
 			_text(String(rw["label"]), Vector2(rr.position.x + 22 + ox, ry + 28), 22, Color(1, 0.95, 0.8, kk) if s else Color(0.82, 0.8, 0.86, kk), 340, HORIZONTAL_ALIGNMENT_LEFT, Fonts.title(600))
-			_text(String(rw["desc"]), Vector2(rr.position.x + 22 + ox, ry + 50), 14, Color(0.72, 0.7, 0.8, kk * (0.5 + 0.5 * f2)), 380, HORIZONTAL_ALIGNMENT_LEFT, Fonts.label())
+			_text(String(rw["desc"]), Vector2(rr.position.x + 22 + ox, ry + 50), 15, Color(0.8, 0.78, 0.88, kk * (0.72 + 0.28 * f2)), 440, HORIZONTAL_ALIGNMENT_LEFT, Fonts.label())
 			var vx := rr.position.x + 430.0 + ox
 			match String(rw["kind"]):
 				"slider":
